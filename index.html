@@ -609,15 +609,24 @@
   .srcitem .srcbtn{flex:1;min-width:0;border-radius:12px 0 0 12px;white-space:nowrap;overflow:hidden}
   .srcitem .srcbtn span{white-space:nowrap}
   .srcup{
-    flex:none;width:44px;min-height:50px;cursor:pointer;
+    flex:none;width:54px;min-height:50px;align-self:stretch;cursor:pointer;
     border:1.5px solid var(--line);border-left:none;border-radius:0 12px 12px 0;
     background:var(--bg);color:#2f6bff;
     display:flex;align-items:center;justify-content:center;padding:0;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+    -webkit-user-select:none;user-select:none;
   }
-  .srcup svg{width:22px;height:22px}
+  .srcup svg{width:24px;height:24px;pointer-events:none}
   .srcitem.active .srcup{background:#2f6bff;border-color:#2f6bff;color:#fff}
   .srcup:active{filter:brightness(.92)}
-  .upfileinput{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+  .srcup:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+  /* Visually hidden but NOT display:none and NOT the hidden attribute:
+     iOS Safari refuses to open the file picker for a hidden file input,
+     even from a label tap or a programmatic click in a user gesture. */
+  .upfileinput{
+    position:absolute;left:0;top:0;width:1px;height:1px;margin:-1px;
+    opacity:0;overflow:hidden;
+  }
   .upoverlay{
     position:fixed;inset:0;z-index:80;background:rgba(10,14,20,.55);
     display:flex;align-items:flex-end;justify-content:center;padding:12px;
@@ -668,9 +677,9 @@
     font-size:17px;line-height:1.4;overflow-wrap:anywhere;
   }
   @media (max-width:560px){
-    .srcup{width:34px}
-    .srcitem .srcbtn{font-size:16px;padding:6px 8px}
-    .srcitem .srcbtn span{font-size:12.5px}
+    .srcup{width:54px}
+    .srcitem .srcbtn{font-size:15px;padding:6px 7px}
+    .srcitem .srcbtn span{font-size:11.5px;letter-spacing:-.2px}
   }
 </style>
 <style>
@@ -867,11 +876,11 @@
       <div class="srcswitch" role="group" aria-label="Inventory source">
         <div class="srcitem active" data-srcwrap="wh20">
           <button type="button" class="srcbtn" data-src="wh20" aria-pressed="true">Warehouse 20<span id="wh20Date">Latest · 13 Dec 2026</span></button>
-          <button type="button" class="srcup" data-upload="wh20" aria-label="Upload new Warehouse 20 files" title="Upload new Warehouse 20 files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M6.5 9.5L12 4l5.5 5.5"/><path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11A2.5 2.5 0 0 0 20 18.5V17"/></svg></button>
+          <label class="srcup" for="uploadInput" data-upload="wh20" tabindex="0" role="button" aria-label="Upload new Warehouse 20 files" title="Upload new Warehouse 20 files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M6.5 9.5L12 4l5.5 5.5"/><path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11A2.5 2.5 0 0 0 20 18.5V17"/></svg></label>
         </div>
         <div class="srcitem" data-srcwrap="adv">
           <button type="button" class="srcbtn" data-src="adv" aria-pressed="false">WH48<span id="advDate">27 Nov 2026</span></button>
-          <button type="button" class="srcup" data-upload="adv" aria-label="Upload new WH48 files" title="Upload new WH48 files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M6.5 9.5L12 4l5.5 5.5"/><path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11A2.5 2.5 0 0 0 20 18.5V17"/></svg></button>
+          <label class="srcup" for="uploadInput" data-upload="adv" tabindex="0" role="button" aria-label="Upload new WH48 files" title="Upload new WH48 files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M6.5 9.5L12 4l5.5 5.5"/><path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11A2.5 2.5 0 0 0 20 18.5V17"/></svg></label>
         </div>
       </div>
       <button type="button" class="menucard" id="menuSearch">
@@ -1028,7 +1037,9 @@
       </div>
     </div>
   </div>
-  <input type="file" id="uploadInput" class="upfileinput" multiple hidden aria-label="Upload inventory files">
+  <input type="file" id="uploadInput" class="upfileinput" multiple
+         accept=".pdf,.xlsx,.xls,.csv,.json,.txt,.docx,.zip,application/pdf"
+         aria-label="Upload inventory files">
 
 
   <div class="upoverlay guideoverlay" id="guideOverlay" hidden>
@@ -2623,13 +2634,31 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
   var uploadToken = 0;
 
   function sourceName(key){ return key === "adv" ? "WH48" : "Warehouse 20"; }
-  function openUpload(key){
-    uploadKey = key;
-    uploadInput.value = "";
-    uploadInput.click();
-  }
+  /* The upload arrows are <label for="uploadInput">, not buttons: tapping
+     one natively activates the file input, which is the path iOS Safari
+     reliably allows. A programmatic input.click() on a hidden input is
+     silently blocked there — that was the dead-arrow bug. So on tap we
+     only record which source is being replaced (and clear any previous
+     pick so re-choosing the same files still fires "change"), stop the
+     tap reaching anything else, and let the label's own default action
+     open the picker — never preventDefault here. */
   Array.prototype.forEach.call(document.querySelectorAll("[data-upload]"), function(b){
-    b.addEventListener("click", function(){ openUpload(b.getAttribute("data-upload")); });
+    b.addEventListener("click", function(e){
+      e.stopPropagation();
+      uploadKey = b.getAttribute("data-upload");
+      uploadInput.value = "";
+    });
+    /* Keyboard: labels are focusable (tabindex) but Enter/Space do not
+       natively activate them, so open the picker synchronously inside
+       the key gesture. */
+    b.addEventListener("keydown", function(e){
+      if(e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+      e.preventDefault();
+      e.stopPropagation();
+      uploadKey = b.getAttribute("data-upload");
+      uploadInput.value = "";
+      uploadInput.click();
+    });
   });
   uploadInput.addEventListener("change", function(){
     var files = Array.prototype.slice.call(uploadInput.files || []);
@@ -3813,18 +3842,23 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
   updateSourceLabels();
   renderAbout();
   startState();
-  window.__applyShared=function(key,value){applyUploaded(key,{records:value.records,dateLabel:value.dateLabel,emptyList:value.emptyList||null,emptyMissingSections:value.emptyMissingSections},{save:false,notice:false,switchTo:false})}; loadSavedSources();
+  window.__applyShared=function(key,value){
+    if(!value||!value.records||!value.records.length)return;
+    var sharedSort=dateLabelSort(value.dateLabel), curSort=dateLabelSort(SOURCES[key].dateLabel);
+    if(sharedSort&&curSort&&sharedSort<curSort)return;
+    if(value.rackUniverse&&value.rackUniverse.length)RACK_UNIVERSE=value.rackUniverse;
+    applyUploaded(key,{records:value.records,dateLabel:value.dateLabel||SOURCES[key].dateLabel,emptyList:value.emptyList||null,emptyMissingSections:value.emptyMissingSections},{save:false,notice:false,switchTo:false});
+  };
+  loadSavedSources();
 })();
 </script>
 <script>
-(function(){
- var SB="https://rwmjbnslwhvvlvajasfr.supabase.co",K="sb_publishable_1WHkM40GgGx5YmVqslzolw_8ohG-5Hb";
- function wh(k){return k==="wh20"?"warehouse20":"wh48"}
- function iso(label){var m=String(label||"").match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/);if(!m)return new Date().toISOString().slice(0,10);var mon={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12}[m[2].toUpperCase()];return m[3]+"-"+String(mon).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0")}
- window.__sbPush=function(k,v){var d=iso(v.dateLabel);fetch(SB+"/rest/v1/reports",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},body:JSON.stringify({id:wh(k)+"/"+d,warehouse:wh(k),report_date:d,data:v,updated_by:"cpm-inventory-query"})}).catch(function(){})};
- window.__sbPull=function(){["warehouse20","wh48"].forEach(function(w){fetch(SB+"/rest/v1/reports?warehouse=eq."+w+"&order=report_date.desc&limit=1",{headers:{apikey:K,Authorization:"Bearer "+K}}).then(function(r){return r.json()}).then(function(rows){if(rows&&rows[0]&&rows[0].data&&window.__applyShared)window.__applyShared(w==="warehouse20"?"wh20":"adv",rows[0].data)}).catch(function(){})})};
- setTimeout(function(){if(window.__sbPull)window.__sbPull()},1500);
-})();
+(function(){var SB="https://rwmjbnslwhvvlvajasfr.supabase.co",K="sb_publishable_1WHkM40GgGx5YmVqslzolw_8ohG-5Hb";
+function wh(k){return k==="wh20"?"warehouse20":"wh48"}
+function iso(l){var m=String(l||"").match(/^(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})$/);if(!m)return new Date().toISOString().slice(0,10);var mo={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12}[m[2].toUpperCase()]||1;return m[3]+"-"+String(mo).padStart(2,"0")+"-"+String(+m[1]).padStart(2,"0")}
+window.__sbPush=function(k,v){var d=iso(v.dateLabel);fetch(SB+"/rest/v1/reports",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},body:JSON.stringify({id:wh(k)+"/"+d,warehouse:wh(k),report_date:d,data:v,updated_by:"cpm-inventory-query"})}).catch(function(){})};
+window.__sbPull=function(){["warehouse20","wh48"].forEach(function(w){fetch(SB+"/rest/v1/reports?warehouse=eq."+w+"&order=report_date.desc&limit=1",{headers:{apikey:K,Authorization:"Bearer "+K}}).then(function(r){return r.json()}).then(function(rows){if(rows&&rows[0]&&rows[0].data&&window.__applyShared)window.__applyShared(w==="warehouse20"?"wh20":"adv",rows[0].data)}).catch(function(){})})};
+setTimeout(function(){if(window.__sbPull)window.__sbPull()},1500);})();
 </script>
 </body>
 </html>
