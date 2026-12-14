@@ -609,7 +609,8 @@
   .srcitem .srcbtn{flex:1;min-width:0;border-radius:12px 0 0 12px;white-space:nowrap;overflow:hidden}
   .srcitem .srcbtn span{white-space:nowrap}
   .srcup{
-    flex:none;width:54px;min-height:50px;align-self:stretch;cursor:pointer;
+    flex:none;width:56px;min-height:56px;align-self:stretch;cursor:pointer;
+    font:inherit;-webkit-appearance:none;appearance:none;
     border:1.5px solid var(--line);border-left:none;border-radius:0 12px 12px 0;
     background:var(--bg);color:#2f6bff;
     display:flex;align-items:center;justify-content:center;padding:0;
@@ -620,12 +621,43 @@
   .srcitem.active .srcup{background:#2f6bff;border-color:#2f6bff;color:#fff}
   .srcup:active{filter:brightness(.92)}
   .srcup:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
-  /* Visually hidden but NOT display:none and NOT the hidden attribute:
-     iOS Safari refuses to open the file picker for a hidden file input,
-     even from a label tap or a programmatic click in a user gesture. */
-  .upfileinput{
-    position:absolute;left:0;top:0;width:1px;height:1px;margin:-1px;
-    opacity:0;overflow:hidden;
+  /* ---------- saved-reports directory popup ---------- */
+  .dirlist{display:grid;gap:8px;margin-top:14px}
+  .dirrow{
+    font:inherit;width:100%;min-height:64px;text-align:left;cursor:pointer;
+    display:flex;align-items:center;gap:10px;padding:12px 14px;
+    background:var(--bg);color:var(--ink);
+    border:1.5px solid var(--line);border-radius:12px;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .dirrow:active{filter:brightness(.94)}
+  .dirrowmain{flex:1;min-width:0}
+  .dirrowtitle{display:block;font-size:19px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+  .dirrowmeta{display:block;font-size:15px;color:var(--ink-3);line-height:1.35;margin-top:2px;overflow-wrap:anywhere}
+  .dirchev{flex:none;font-size:28px;line-height:1;color:var(--ink-3)}
+  .dirempty{margin-top:14px;font-size:17px;color:var(--ink-2)}
+  .direrror{margin-top:14px;font-size:17px;line-height:1.4;color:var(--ink-2)}
+  .dirretry{
+    font:inherit;font-size:17px;font-weight:600;min-height:52px;min-width:130px;
+    margin-top:12px;padding:10px 18px;border-radius:12px;cursor:pointer;
+    background:#2f6bff;color:#fff;border:1.5px solid #2f6bff;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .dirretry:active{filter:brightness(.92)}
+  .dirupload{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .diruplabel{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    min-height:56px;padding:12px 16px;border-radius:12px;cursor:pointer;
+    background:#2f6bff;color:#fff;font-size:19px;font-weight:700;text-align:center;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+    -webkit-user-select:none;user-select:none;
+  }
+  .diruplabel:active{filter:brightness(.92)}
+  .dirfileinput{
+    display:block;width:100%;min-height:52px;margin-top:10px;
+    font:inherit;font-size:16px;color:var(--ink);
+    background:var(--bg);border:1.5px solid var(--line);border-radius:12px;
+    padding:12px;
   }
   .upoverlay{
     position:fixed;inset:0;z-index:80;background:rgba(10,14,20,.55);
@@ -876,11 +908,11 @@
       <div class="srcswitch" role="group" aria-label="Inventory source">
         <div class="srcitem active" data-srcwrap="wh20">
           <button type="button" class="srcbtn" data-src="wh20" aria-pressed="true">Warehouse 20<span id="wh20Date">Latest · 13 Dec 2026</span></button>
-          <label class="srcup" for="uploadInput" data-upload="wh20" tabindex="0" role="button" aria-label="Upload new Warehouse 20 files" title="Upload new Warehouse 20 files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M6.5 9.5L12 4l5.5 5.5"/><path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11A2.5 2.5 0 0 0 20 18.5V17"/></svg></label>
+          <button type="button" class="srcup" data-upload="wh20" aria-label="Open Warehouse 20 saved reports" title="Warehouse 20 saved reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M6.5 9.5L12 4l5.5 5.5"/><path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11A2.5 2.5 0 0 0 20 18.5V17"/></svg></button>
         </div>
         <div class="srcitem" data-srcwrap="adv">
           <button type="button" class="srcbtn" data-src="adv" aria-pressed="false">WH48<span id="advDate">27 Nov 2026</span></button>
-          <label class="srcup" for="uploadInput" data-upload="adv" tabindex="0" role="button" aria-label="Upload new WH48 files" title="Upload new WH48 files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M6.5 9.5L12 4l5.5 5.5"/><path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11A2.5 2.5 0 0 0 20 18.5V17"/></svg></label>
+          <button type="button" class="srcup" data-upload="adv" aria-label="Open WH48 saved reports" title="WH48 saved reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M6.5 9.5L12 4l5.5 5.5"/><path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11A2.5 2.5 0 0 0 20 18.5V17"/></svg></button>
         </div>
       </div>
       <button type="button" class="menucard" id="menuSearch">
@@ -1037,9 +1069,23 @@
       </div>
     </div>
   </div>
-  <input type="file" id="uploadInput" class="upfileinput" multiple
-         accept=".pdf,.xlsx,.xls,.csv,.json,.txt,.docx,.zip,application/pdf"
-         aria-label="Upload inventory files">
+  <div class="upoverlay" id="dirOverlay" hidden>
+    <div class="upsheet" role="dialog" aria-modal="true" aria-labelledby="dirTitle">
+      <h2 class="uptitle" id="dirTitle">Saved reports</h2>
+      <p class="upsub" id="dirSub">Saved reports — tap one to load it.</p>
+      <div id="dirBody" aria-live="polite"></div>
+      <div class="dirupload">
+        <label class="diruplabel" for="uploadInput" id="dirUploadLabel">Upload new report file</label>
+        <input type="file" id="uploadInput" class="dirfileinput" multiple
+               accept=".pdf,.xlsx,.xls,.csv,.json,.txt,.docx,.zip,application/pdf"
+               aria-label="Upload new report file">
+        <p class="upsub" id="dirUploadNote">PDF, Excel, CSV, JSON, TXT, Word or ZIP — you can pick more than one file.</p>
+      </div>
+      <div class="upactions">
+        <button type="button" class="upcancel" id="dirClose">Close</button>
+      </div>
+    </div>
+  </div>
 
 
   <div class="upoverlay guideoverlay" id="guideOverlay" hidden>
@@ -2613,8 +2659,9 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
   renderHomeStats();
 
   /* ---------- source upload: Warehouse 20 and WH48 ----------
-     Tapping the arrow on a source (or tapping the selected source again)
-     opens the file picker for MULTIPLE files in ANY format. Files are
+     Tapping the arrow on a source opens that warehouse's saved-reports
+     directory popup; inside it, "Upload new report file" opens the
+     file picker for MULTIPLE files in ANY format. Files are
      parsed in the app — PDF report text, Excel/CSV tables, JSON in the
      inventory-data format, plain-text reports, Word/ZIP containers — and
      combined into one new dataset for that source only, deduplicated by
@@ -2632,37 +2679,244 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
   var uploadKey = "wh20";
   var pendingUpload = null;
   var uploadToken = 0;
+  var dirOverlay = document.getElementById("dirOverlay");
+  var dirTitleEl = document.getElementById("dirTitle");
+  var dirSubEl = document.getElementById("dirSub");
+  var dirBodyEl = document.getElementById("dirBody");
+  var dirCloseBtn = document.getElementById("dirClose");
+  var dirUploadLabel = document.getElementById("dirUploadLabel");
+  var dirUploadNote = document.getElementById("dirUploadNote");
+  var dirKey = "wh20";
+  var dirToken = 0;
 
   function sourceName(key){ return key === "adv" ? "WH48" : "Warehouse 20"; }
-  /* The upload arrows are <label for="uploadInput">, not buttons: tapping
-     one natively activates the file input, which is the path iOS Safari
-     reliably allows. A programmatic input.click() on a hidden input is
-     silently blocked there — that was the dead-arrow bug. So on tap we
-     only record which source is being replaced (and clear any previous
-     pick so re-choosing the same files still fires "change"), stop the
-     tap reaching anything else, and let the label's own default action
-     open the picker — never preventDefault here. */
+
+  /* ----- shared reports directory (Supabase reports table) -----
+     Rows are keyed warehouse20/YYYY-MM-DD or wh48/YYYY-MM-DD.
+     The publishable key below is the same one the shared-report
+     wiring has always used; it only reaches the reports table. */
+  var SB_URL = "https://rwmjbnslwhvvlvajasfr.supabase.co";
+  var SB_KEY = "sb_publishable_1WHkM40GgGx5YmVqslzolw_8ohG-5Hb";
+  function sbWarehouse(key){ return key === "adv" ? "wh48" : "warehouse20"; }
+  function sbKeyForWarehouse(w){ return w === "wh48" ? "adv" : "wh20"; }
+  function sbIsoDate(label){
+    var m = String(label || "").match(/^(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})$/);
+    if(!m) return new Date().toISOString().slice(0, 10);
+    var mo = MONTHS[m[2].toUpperCase()] || 1;
+    return m[3] + "-" + (mo < 10 ? "0" : "") + mo + "-" +
+      (+m[1] < 10 ? "0" : "") + (+m[1]);
+  }
+  function sbFetch(path, opts){
+    opts = opts || {};
+    var headers = {apikey:SB_KEY, Authorization:"Bearer " + SB_KEY};
+    if(opts.headers){
+      for(var h in opts.headers) headers[h] = opts.headers[h];
+    }
+    var init = {method:opts.method || "GET", headers:headers};
+    if(opts.body) init.body = opts.body;
+    var timer = null;
+    if(window.AbortController){
+      var ctrl = new AbortController();
+      init.signal = ctrl.signal;
+      timer = setTimeout(function(){ ctrl.abort(); }, 20000);
+    }
+    return fetch(SB_URL + path, init).then(function(r){
+      if(timer) clearTimeout(timer);
+      if(!r.ok) throw new Error("request failed (" + r.status + ")");
+      return r.json();
+    }, function(err){
+      if(timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+  /* Push a confirmed upload to the shared directory, keyed by
+     warehouse/report date, so every device sees the same report. */
+  window.__sbPush = function(key, value){
+    var d = sbIsoDate(value.dateLabel);
+    sbFetch("/rest/v1/reports", {
+      method:"POST",
+      headers:{"Content-Type":"application/json",
+               Prefer:"resolution=merge-duplicates"},
+      body:JSON.stringify({
+        id:sbWarehouse(key) + "/" + d,
+        warehouse:sbWarehouse(key),
+        report_date:d,
+        data:value,
+        updated_by:"cpm-inventory-query"
+      })
+    }).catch(function(){});
+  };
+  /* Pull the newest shared report for each warehouse on load. */
+  window.__sbPull = function(){
+    ["warehouse20", "wh48"].forEach(function(w){
+      sbFetch("/rest/v1/reports?warehouse=eq." + w +
+              "&select=id,warehouse,report_date,data" +
+              "&order=report_date.desc&limit=1")
+      .then(function(rows){
+        if(rows && rows[0] && rows[0].data && window.__applyShared)
+          window.__applyShared(sbKeyForWarehouse(w), rows[0].data);
+      }).catch(function(){});
+    });
+  };
+  /* The upload arrows are real buttons with a big tap target. Tapping
+     one opens the saved-reports directory popup for that warehouse —
+     it never triggers a file input itself, so nothing about the tap
+     depends on a hidden input (the old dead-arrow bug). The file
+     picker lives inside the popup as a visible, labelled input. */
   Array.prototype.forEach.call(document.querySelectorAll("[data-upload]"), function(b){
     b.addEventListener("click", function(e){
-      e.stopPropagation();
-      uploadKey = b.getAttribute("data-upload");
-      uploadInput.value = "";
-    });
-    /* Keyboard: labels are focusable (tabindex) but Enter/Space do not
-       natively activate them, so open the picker synchronously inside
-       the key gesture. */
-    b.addEventListener("keydown", function(e){
-      if(e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
       e.preventDefault();
       e.stopPropagation();
-      uploadKey = b.getAttribute("data-upload");
-      uploadInput.value = "";
-      uploadInput.click();
+      openDirectory(b.getAttribute("data-upload"));
     });
+  });
+  /* Tapping the "Upload new report file" label natively activates the
+     visible file input — the path iOS Safari reliably allows. Only
+     record which warehouse it is for and clear any previous pick so
+     re-choosing the same files still fires "change"; never
+     preventDefault here. */
+  dirUploadLabel.addEventListener("click", function(){
+    uploadKey = dirKey;
+    uploadInput.value = "";
+  });
+  uploadInput.addEventListener("click", function(){
+    uploadKey = dirKey;
   });
   uploadInput.addEventListener("change", function(){
     var files = Array.prototype.slice.call(uploadInput.files || []);
-    if(files.length) handleUploadFiles(uploadKey, files);
+    if(!files.length) return;
+    closeDirectory();
+    handleUploadFiles(uploadKey, files);
+  });
+
+  /* ----- directory popup ----- */
+  function isoDateLabel(iso){
+    var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if(!m) return String(iso || "");
+    return (+m[3]) + " " + MON_TITLE[(+m[2]) - 1] + " " + m[1];
+  }
+  function updatedLabel(v){
+    if(!v) return "";
+    var d = new Date(v);
+    if(isNaN(d.getTime())) return String(v);
+    try{
+      return d.toLocaleString(undefined, {
+        day:"numeric", month:"short", year:"numeric",
+        hour:"numeric", minute:"2-digit"
+      });
+    }catch(e){ return d.toString(); }
+  }
+  function openDirectory(key){
+    dirKey = key === "adv" ? "adv" : "wh20";
+    uploadKey = dirKey;
+    uploadInput.value = "";
+    dirTitleEl.textContent = sourceName(dirKey) + " reports";
+    dirSubEl.textContent = "Saved reports for " + sourceName(dirKey) +
+      " — tap one to load it.";
+    dirUploadNote.textContent = "For " + sourceName(dirKey) +
+      " · PDF, Excel, CSV, JSON, TXT, Word or ZIP — you can pick more than one file.";
+    dirOverlay.hidden = false;
+    loadDirectory(dirKey);
+  }
+  function closeDirectory(){
+    dirToken++;
+    dirOverlay.hidden = true;
+  }
+  dirCloseBtn.addEventListener("click", closeDirectory);
+  dirOverlay.addEventListener("click", function(e){
+    if(e.target === dirOverlay) closeDirectory();
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && !dirOverlay.hidden) closeDirectory();
+  });
+  function dirLoading(text){
+    dirBodyEl.innerHTML = "<div class='upreading'><span class='upspin'></span>" +
+      "<span>" + esc(text) + "</span></div>";
+  }
+  function dirError(text, retryAttr){
+    dirBodyEl.innerHTML = "<div class='direrror'><p>" + esc(text) + "</p>" +
+      "<button type='button' class='dirretry' " + retryAttr + ">Retry</button></div>";
+  }
+  function loadDirectory(key){
+    var token = ++dirToken;
+    var w = sbWarehouse(key);
+    dirLoading("Loading saved reports…");
+    var path = "/rest/v1/reports?warehouse=eq." + w +
+      "&select=id,warehouse,report_date,updated_at" +
+      "&order=report_date.desc";
+    sbFetch(path).catch(function(){
+      /* If the table has no updated_at column, list without it. */
+      return sbFetch("/rest/v1/reports?warehouse=eq." + w +
+        "&select=id,warehouse,report_date&order=report_date.desc");
+    }).then(function(rows){
+      if(token !== dirToken || dirOverlay.hidden) return;
+      rows = Array.isArray(rows) ? rows.slice() : [];
+      rows.sort(function(a, b){
+        return String(b.report_date || b.id || "")
+          .localeCompare(String(a.report_date || a.id || ""));
+      });
+      if(!rows.length){
+        dirBodyEl.innerHTML = "<p class='dirempty'>No saved reports yet</p>";
+        return;
+      }
+      var h = "<div class='dirlist'>";
+      rows.forEach(function(row){
+        var id = row.id || (w + "/" + row.report_date);
+        var when = updatedLabel(row.updated_at || row.updatedAt);
+        h += "<button type='button' class='dirrow' data-dir-id='" + esc(id) + "'>" +
+          "<span class='dirrowmain'>" +
+          "<span class='dirrowtitle'>" + esc(sourceName(key)) + " · " +
+            esc(isoDateLabel(row.report_date)) + "</span>" +
+          "<span class='dirrowmeta'>" + esc(id) +
+            (when ? " · Updated " + esc(when) : "") + "</span>" +
+          "</span><span class='dirchev' aria-hidden='true'>&#8250;</span></button>";
+      });
+      h += "</div>";
+      dirBodyEl.innerHTML = h;
+    }).catch(function(){
+      if(token !== dirToken || dirOverlay.hidden) return;
+      dirError("Could not load saved reports. Check your connection and try again.",
+               "data-dir-retry='1'");
+    });
+  }
+  function loadDirectoryReport(id){
+    var token = ++dirToken;
+    var key = dirKey;
+    dirLoading("Loading report…");
+    sbFetch("/rest/v1/reports?id=eq." + encodeURIComponent(id) +
+            "&select=id,warehouse,report_date,data&limit=1")
+    .then(function(rows){
+      if(token !== dirToken) return;
+      var row = rows && rows[0];
+      var value = row && row.data;
+      if(!value || !value.records || !value.records.length)
+        throw new Error("empty report");
+      if(!value.dateLabel) value.dateLabel = isoDateLabel(row.report_date);
+      closeDirectory();
+      /* Apply through the shared-report path, save it on this device
+         so it persists, and show the confirmation notice. */
+      window.__applyShared(key, value,
+        {force:true, save:true, notice:true, switchTo:true});
+      showSearch();
+    }).catch(function(){
+      if(token !== dirToken || dirOverlay.hidden) return;
+      dirError("Could not load that report. Check your connection and try again.",
+               "data-dir-retry-report='" + esc(id) + "'");
+    });
+  }
+  dirBodyEl.addEventListener("click", function(e){
+    var t = e.target;
+    while(t && t !== dirBodyEl && !t.getAttribute("data-dir-id") &&
+          !t.getAttribute("data-dir-retry") &&
+          !t.getAttribute("data-dir-retry-report"))
+      t = t.parentNode;
+    if(!t || t === dirBodyEl) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if(t.getAttribute("data-dir-id")) loadDirectoryReport(t.getAttribute("data-dir-id"));
+    else if(t.getAttribute("data-dir-retry-report"))
+      loadDirectoryReport(t.getAttribute("data-dir-retry-report"));
+    else loadDirectory(dirKey);
   });
   function closeUpload(){
     uploadToken++;
@@ -3789,7 +4043,8 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
       emptyMissingSections:key === "wh20" ? (SOURCES.wh20.emptyMissingSections || []) : null,
       rackUniverse:RACK_UNIVERSE, savedAt:Date.now()
     };
-    if(window.__sbPush)window.__sbPush(key,value); return idbPut(key, value).catch(function(){
+    if(window.__sbPush) window.__sbPush(key, value);
+    return idbPut(key, value).catch(function(){
       localStorage.setItem("inventory-query-upload-" + key, JSON.stringify(value));
     });
   }
@@ -3842,23 +4097,34 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
   updateSourceLabels();
   renderAbout();
   startState();
-  window.__applyShared=function(key,value){
-    if(!value||!value.records||!value.records.length)return;
-    var sharedSort=dateLabelSort(value.dateLabel), curSort=dateLabelSort(SOURCES[key].dateLabel);
-    if(sharedSort&&curSort&&sharedSort<curSort)return;
-    if(value.rackUniverse&&value.rackUniverse.length)RACK_UNIVERSE=value.rackUniverse;
-    applyUploaded(key,{records:value.records,dateLabel:value.dateLabel||SOURCES[key].dateLabel,emptyList:value.emptyList||null,emptyMissingSections:value.emptyMissingSections},{save:false,notice:false,switchTo:false});
+  /* Shared-report apply path: used by the on-load pull (newest shared
+     report wins, never an older one) and by tapping a report in the
+     directory popup (force: load exactly the report tapped, save it
+     on this device, and show the confirmation notice). */
+  window.__applyShared = function(key, value, opts){
+    if(!value || !value.records || !value.records.length) return;
+    opts = opts || {};
+    if(!opts.force){
+      var sharedSort = dateLabelSort(value.dateLabel);
+      var curSort = dateLabelSort(SOURCES[key].dateLabel);
+      if(sharedSort && curSort && sharedSort < curSort) return;
+    }
+    if(value.rackUniverse && value.rackUniverse.length)
+      RACK_UNIVERSE = value.rackUniverse;
+    applyUploaded(key, {
+      records:value.records,
+      dateLabel:value.dateLabel || SOURCES[key].dateLabel,
+      emptyList:value.emptyList || null,
+      emptyMissingSections:value.emptyMissingSections
+    }, {
+      save:!!opts.save,
+      notice:!!opts.notice,
+      switchTo:opts.switchTo === true
+    });
   };
   loadSavedSources();
+  setTimeout(function(){ if(window.__sbPull) window.__sbPull(); }, 1500);
 })();
-</script>
-<script>
-(function(){var SB="https://rwmjbnslwhvvlvajasfr.supabase.co",K="sb_publishable_1WHkM40GgGx5YmVqslzolw_8ohG-5Hb";
-function wh(k){return k==="wh20"?"warehouse20":"wh48"}
-function iso(l){var m=String(l||"").match(/^(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})$/);if(!m)return new Date().toISOString().slice(0,10);var mo={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12}[m[2].toUpperCase()]||1;return m[3]+"-"+String(mo).padStart(2,"0")+"-"+String(+m[1]).padStart(2,"0")}
-window.__sbPush=function(k,v){var d=iso(v.dateLabel);fetch(SB+"/rest/v1/reports",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},body:JSON.stringify({id:wh(k)+"/"+d,warehouse:wh(k),report_date:d,data:v,updated_by:"cpm-inventory-query"})}).catch(function(){})};
-window.__sbPull=function(){["warehouse20","wh48"].forEach(function(w){fetch(SB+"/rest/v1/reports?warehouse=eq."+w+"&order=report_date.desc&limit=1",{headers:{apikey:K,Authorization:"Bearer "+K}}).then(function(r){return r.json()}).then(function(rows){if(rows&&rows[0]&&rows[0].data&&window.__applyShared)window.__applyShared(w==="warehouse20"?"wh20":"adv",rows[0].data)}).catch(function(){})})};
-setTimeout(function(){if(window.__sbPull)window.__sbPull()},1500);})();
 </script>
 </body>
 </html>
