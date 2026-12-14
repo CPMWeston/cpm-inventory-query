@@ -937,6 +937,12 @@
   .guideclose:active{filter:brightness(.94)}
   .guideclose:focus-visible{outline-color:var(--accent)}
   .guidesheet .startstate{border:none;box-shadow:none;padding:0}
+  .guidesheet .startstate h3{
+    margin:22px 0 2px;font-size:20px;line-height:1.25;color:var(--ink);
+  }
+  .guidesheet .startstate h3:first-child{margin-top:2px}
+  .guidesheet .startstate p{margin:6px 0}
+  .guidesheet .guideaisles{font-weight:700;color:var(--ink);overflow-wrap:anywhere}
   .guidecopy{
     margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
     font-size:16px;color:var(--ink-2);line-height:1.5;text-align:left;
@@ -2359,20 +2365,50 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
   /* The user guide lives behind the circled ? at the top right;
      the main page itself shows no guide text. */
   function guideHtml(){
-    return "<div class='startstate'><b>Search by any one detail.</b>" +
-      "<ul><li><b>Pallet ID</b> — the 7-digit skid number gives you that one skid.</li>" +
-      "<li><b>SKU</b> — every skid of that product, oldest to newest best-before, each with its TI-HI. " +
-      "Under the skid results, switch between <b>List view</b> and <b>Rack view</b>: Rack view draws the aisle racking with your skids highlighted in amber (the number in the slot is its cases; tap a highlighted slot for skid ID, cases, best-before and hold). If the skids span more than one aisle, tap the aisle pills to switch aisle.</li>" +
-      "<li><b>Fast-moving SKUs</b> — Fast-moving by 2026 outbound movement (Issues + XFER Out); tap a SKU to see its skids. SKU results show a Movement 2026 line (Opening, Issues, Receipts, XFER In, XFER Out, Production, Closing).</li>" +
-      SRC.whHint +
-      "<li><b>Best-before</b> — try “APR 2026” or “08 APR 2026”.</li>" +
-      "<li><b>Quantity</b> — pick the Quantity chip and a case count.</li>" +
-       "<li><b>Hold status</b> — type “held”, or use the On Hold dropdown to pick a hold description.</li>" +
-      "<li><b>Location</b> — tap the Location chip and use the dropdown bars: area (Cooler, Freezer or CUA), aisle, level (Top, Middle or Floor), position (Front or Back), then the exact location.</li>" +
-      "<li><b>Empty locations</b> — tap the Empty locations chip (or type “empty”) for the empty slots — " + fmtN(EMPTY.length) + " slots with no skid in the latest report" +
+    return "<div class='startstate'>" +
+      "<h3>1. Warehouse reports</h3><ul>" +
+      "<li>Tap anywhere on the <b>Warehouse 20</b> or <b>WH48</b> card to open that warehouse's <b>saved-report directory</b>. The latest report is loaded by default.</li>" +
+      "<li>Tap a <b>report date</b> in the directory to load that report and go to Search. To search the report already loaded, tap <b>Search Warehouse 20</b> or <b>Search WH48</b> in the directory.</li>" +
+      "<li>Tap <b>Upload new report file</b> below the saved reports to add a new report for that warehouse. You can pick more than one PDF, Excel, CSV, JSON, TXT, Word or ZIP file; check the confirmation summary before you tap <b>Replace</b>.</li>" +
+      "<li>Warehouse 20 and WH48 are separate reports and are never combined. WH48 has no rack locations and no hold status in its file.</li>" +
+      "</ul>" +
+      "<h3>2. Search inventory</h3><ul>" +
+      "<li><b>SKU</b> — every skid of that product, oldest to newest best-before; skids with no best-before are last.</li>" +
+      "<li><b>Pallet ID / skid ID</b> — the 7-digit skid number gives you that one skid.</li>" +
+      "<li><b>Location</b> — tap the Location chip, then pick area (Cooler, Freezer or CUA), aisle, level (Top, Middle or Floor), position (Front or Back) and the exact location. <b>Browse by location</b> in the main menu opens the same bars.</li>" +
+      "<li><b>Hold</b> — tap <b>On hold</b> in the main menu, use the On Hold dropdown in Search to pick a hold reason, or type “held”.</li>" +
+      "<li><b>Empty locations</b> — tap <b>Empty locations</b> in the main menu or Search, or type “empty”, for the " + fmtN(EMPTY.length) + " Warehouse 20 slots with no skid in the loaded report" +
       (emptyMissingNote() ? " (" + emptyMissingNote() + ")" : "") +
-      "; narrow it with the Location dropdown bars, or switch to Rack view to see them drawn in the double-depth racking (Front / Back).</li>" +
-      "<li><b>Product name</b> — part of the word is enough.</li>" +
+      ". Narrow the list with the Location bars.</li>" +
+      "<li>You can also search by part of a <b>product name</b>, a <b>best-before</b> date such as “APR 2026”, or a <b>quantity</b> in cases.</li>" +
+      "</ul>" +
+      "<h3>3. SKU results — List view / Rack view</h3><ul>" +
+      "<li>Under the SKU skid results, use the <b>List view / Rack view</b> toggle. List view shows the skids oldest to newest best-before.</li>" +
+      "<li>Rack view draws the aisle racking with your skids highlighted in amber. The number in a highlighted slot is its cases; a red inner ring means on hold. Tap a highlighted slot for skid ID, cases, best-before and hold.</li>" +
+      "<li>If the skids are in more than one aisle, tap the aisle pills to switch aisle. Skids with no rack location (for example CUA) stay in List view.</li>" +
+      "<li>Empty locations have the same List view / Rack view toggle.</li>" +
+      "</ul>" +
+      "<h3>4. Reading the rack</h3><ul>" +
+      "<li><b>Swipe left / right</b> inside the rack box — the bays run in one continuous row. The <b>Top / Middle / Floor</b> and <b>Front / Back</b> labels stay pinned on the left and do not move; only the bays move.</li>" +
+      "<li>Each level pair has the same colour: <b>Top Back + Top Front</b>, <b>Middle Back + Middle Front</b>, and <b>Floor Back + Floor Front</b>. Front is the aisle side; Back is the slot behind it.</li>" +
+      "<li>Green <b>○</b> is empty, a dark slot has a skid, and <b>—</b> means no slot in the report. Tap a slot for its location and details.</li>" +
+      "<li><b>Bay 1 at the right</b> — count right to left in these aisles: <span class='guideaisles'>C-B, C-D, C-F, C-G, C-I, F-B, F-D, F-F, F-H, F-K, F-O, F-Q, F-S, F-U, F-W, F-Y</span>.</li>" +
+      "<li><b>Bay 1 at the left</b> — count left to right in every other aisle, including <b>C-H</b>.</li>" +
+      "</ul>" +
+      "<h3>5. Shelf life — SL and SHORT-DATED</h3><ul>" +
+      "<li><b>SL</b> — the product's full shelf life, in days.</li>" +
+      "<li><b>Min to DC</b> — the minimum remaining days the DC will accept. The app uses the highest Min to DC on file for the SKU.</li>" +
+      "<li><b>SL Left</b> — days from today to the skid's best-before date.</li>" +
+      "<li><b>Sales SL</b> — SL Left minus Min to DC: the days left before the skid reaches the DC minimum.</li>" +
+      "<li><b>SHORT-DATED</b> — SL Left is below Min to DC (Sales SL is negative), so the skid is already under the DC minimum. A <b>—</b> means the value is not on file or the skid has no best-before date, so short-dated cannot be checked for it.</li>" +
+      "</ul>" +
+      "<h3>6. Fast-moving SKUs</h3><ul>" +
+      "<li><b>Fast-moving SKUs</b> are ranked highest to lowest by <b>2026 outbound movement</b> — Issues + XFER Out. Tap a SKU to see its skids.</li>" +
+      "<li>SKU results also show the <b>Movement 2026</b> line: Opening, Issues, Receipts, XFER In, XFER Out, Production and Closing.</li>" +
+      "</ul>" +
+      "<h3>7. Transfer</h3><ul>" +
+      "<li><b>Transfer</b> in the main menu opens the Transfer app.</li>" +
+      "<li><b>Load Transfer Monitoring</b> is the supervisor view of loaders and transfer progress.</li>" +
       "</ul>" +
       "<section class='guidecopy' aria-label='Copyright and ownership'>" +
       "<h3>Copyright &amp; ownership</h3>" +
