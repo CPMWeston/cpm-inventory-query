@@ -604,23 +604,31 @@
     .fields{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
   }
 
-  /* ---------- source upload ---------- */
-  .srcitem{display:flex;min-width:0}
-  .srcitem .srcbtn{flex:1;min-width:0;border-radius:12px 0 0 12px;white-space:nowrap;overflow:hidden}
-  .srcitem .srcbtn span{white-space:nowrap}
-  .srcup{
-    flex:none;width:56px;min-height:56px;align-self:stretch;cursor:pointer;
-    font:inherit;-webkit-appearance:none;appearance:none;
-    border:1.5px solid var(--line);border-left:none;border-radius:0 12px 12px 0;
-    background:var(--bg);color:#2f6bff;
-    display:flex;align-items:center;justify-content:center;padding:0;
+  /* ---------- source cards: the WHOLE card is one button ---------- */
+  .srcitem{
+    display:flex;min-width:0;width:100%;margin:0;padding:0;
+    font:inherit;text-align:left;cursor:pointer;
+    -webkit-appearance:none;appearance:none;
+    background:transparent;border:none;border-radius:12px;
     -webkit-tap-highlight-color:transparent;touch-action:manipulation;
     -webkit-user-select:none;user-select:none;
   }
-  .srcup svg{width:24px;height:24px;pointer-events:none}
+  /* label and arrow are visual only — every tap lands on the card */
+  .srcitem>*{pointer-events:none}
+  .srcitem .srcbtn{flex:1;min-width:0;border-radius:12px 0 0 12px;white-space:nowrap;overflow:hidden}
+  .srcitem .srcbtn span{white-space:nowrap}
+  .srcitem.active .srcbtn{background:#2f6bff;border-color:#2f6bff;color:#fff}
+  .srcitem.active .srcbtn span{color:rgba(255,255,255,.85)}
+  .srcup{
+    flex:none;width:56px;min-height:56px;align-self:stretch;
+    border:1.5px solid var(--line);border-left:none;border-radius:0 12px 12px 0;
+    background:var(--bg);color:#2f6bff;
+    display:flex;align-items:center;justify-content:center;padding:0;
+  }
+  .srcup svg{width:24px;height:24px}
   .srcitem.active .srcup{background:#2f6bff;border-color:#2f6bff;color:#fff}
-  .srcup:active{filter:brightness(.92)}
-  .srcup:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+  .srcitem:active{filter:brightness(.94)}
+  .srcitem:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
   /* ---------- saved-reports directory popup ---------- */
   .dirlist{display:grid;gap:8px;margin-top:14px}
   .dirrow{
@@ -659,6 +667,15 @@
     background:var(--bg);border:1.5px solid var(--line);border-radius:12px;
     padding:12px;
   }
+  .dirsearch{
+    display:block;width:100%;min-height:56px;margin-top:14px;padding:12px 16px;
+    font:inherit;font-size:19px;font-weight:700;text-align:center;cursor:pointer;
+    background:var(--ink);color:var(--bg);
+    border:1.5px solid var(--ink);border-radius:12px;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .dirsearch:active{filter:brightness(.92)}
+  .dirsearch:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
   .upoverlay{
     position:fixed;inset:0;z-index:80;background:rgba(10,14,20,.55);
     display:flex;align-items:flex-end;justify-content:center;padding:12px;
@@ -907,14 +924,16 @@
         <span class="mchev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
       </a>
       <div class="srcswitch" role="group" aria-label="Inventory source">
-        <div class="srcitem active" data-srcwrap="wh20">
-          <button type="button" class="srcbtn" data-src="wh20" aria-pressed="true">Warehouse 20<span id="wh20Date">Latest · 13 Dec 2026</span></button>
-          <button type="button" class="srcup" data-upload="wh20" aria-label="Open Warehouse 20 saved reports" title="Warehouse 20 saved reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M6.5 9.5L12 4l5.5 5.5"/><path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11A2.5 2.5 0 0 0 20 18.5V17"/></svg></button>
-        </div>
-        <div class="srcitem" data-srcwrap="adv">
-          <button type="button" class="srcbtn" data-src="adv" aria-pressed="false">WH48<span id="advDate">27 Nov 2026</span></button>
-          <button type="button" class="srcup" data-upload="adv" aria-label="Open WH48 saved reports" title="WH48 saved reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M6.5 9.5L12 4l5.5 5.5"/><path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11A2.5 2.5 0 0 0 20 18.5V17"/></svg></button>
-        </div>
+        <button type="button" class="srcitem active" data-srcwrap="wh20" data-src="wh20"
+                aria-haspopup="dialog" aria-label="Warehouse 20 — open saved reports">
+          <span class="srcbtn">Warehouse 20<span id="wh20Date">Latest · 13 Dec 2026</span></span>
+          <span class="srcup" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M6.5 9.5L12 4l5.5 5.5"/><path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11A2.5 2.5 0 0 0 20 18.5V17"/></svg></span>
+        </button>
+        <button type="button" class="srcitem" data-srcwrap="adv" data-src="adv"
+                aria-haspopup="dialog" aria-label="WH48 — open saved reports">
+          <span class="srcbtn">WH48<span id="advDate">27 Nov 2026</span></span>
+          <span class="srcup" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M6.5 9.5L12 4l5.5 5.5"/><path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11A2.5 2.5 0 0 0 20 18.5V17"/></svg></span>
+        </button>
       </div>
       <button type="button" class="menucard" id="menuSearch">
         <span class="micon mi-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
@@ -1082,6 +1101,7 @@
                aria-label="Upload new report file">
         <p class="upsub" id="dirUploadNote">PDF, Excel, CSV, JSON, TXT, Word or ZIP — you can pick more than one file.</p>
       </div>
+      <button type="button" class="dirsearch" id="dirSearch">Search Warehouse 20</button>
       <div class="upactions">
         <button type="button" class="upcancel" id="dirClose">Close</button>
       </div>
@@ -1891,12 +1911,11 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
     else h += "<span class='heldstat'><b>" + fmtN(heldN) + "</b> on hold</span>";
     srcStatsEl.innerHTML = h;
   }
-  var srcBtns = Array.prototype.slice.call(document.querySelectorAll(".srcbtn[data-src]"));
+  var srcBtns = Array.prototype.slice.call(document.querySelectorAll(".srcitem[data-src]"));
   function setSource(key){
     if(!SOURCES[key]) return;
     SRC = SOURCES[key];
     DATA = SRC.data;
-    srcBtns.forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-src") === key ? "true" : "false"); });
     Array.prototype.forEach.call(document.querySelectorAll(".srcitem[data-srcwrap]"), function(w){
       w.classList.toggle("active", w.getAttribute("data-srcwrap") === key);
     });
@@ -1915,12 +1934,16 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
     renderSrcStats();
     startState();
   }
+  /* The ENTIRE Warehouse 20 / WH48 card is one button: tapping anywhere
+     on it — label, date or the arrow (visual only) — opens that
+     warehouse's saved-reports directory popup. It never jumps to
+     Search and never focuses the search box, so no keyboard pops up.
+     Searching that warehouse is the popup's own Search button.
+     openDirectory is declared further down in this same scope; by the
+     time a tap happens it is fully initialised. */
   srcBtns.forEach(function(b){
     b.addEventListener("click", function(){
-      var k = b.getAttribute("data-src");
-      if(k !== SRC.key) setSource(k);
-      showSearch(); /* warehouse buttons live in the main menu: open that warehouse */
-      qEl.focus();
+      openDirectory(b.getAttribute("data-src"));
     });
   });
 
@@ -2660,8 +2683,10 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
   renderHomeStats();
 
   /* ---------- source upload: Warehouse 20 and WH48 ----------
-     Tapping the arrow on a source opens that warehouse's saved-reports
-     directory popup; inside it, "Upload new report file" opens the
+     Tapping anywhere on a Warehouse 20 / WH48 card opens that
+     warehouse's saved-reports directory popup; inside it, the saved
+     reports are listed by date (tap one to load it), "Upload new
+     report file" below the list opens the
      file picker for MULTIPLE files in ANY format. Files are
      parsed in the app — PDF report text, Excel/CSV tables, JSON in the
      inventory-data format, plain-text reports, Word/ZIP containers — and
@@ -2685,6 +2710,7 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
   var dirSubEl = document.getElementById("dirSub");
   var dirBodyEl = document.getElementById("dirBody");
   var dirCloseBtn = document.getElementById("dirClose");
+  var dirSearchBtn = document.getElementById("dirSearch");
   var dirUploadLabel = document.getElementById("dirUploadLabel");
   var dirUploadNote = document.getElementById("dirUploadNote");
   var dirKey = "wh20";
@@ -2763,18 +2789,11 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
       }).catch(function(){});
     });
   };
-  /* The upload arrows are real buttons with a big tap target. Tapping
-     one opens the saved-reports directory popup for that warehouse —
-     it never triggers a file input itself, so nothing about the tap
-     depends on a hidden input (the old dead-arrow bug). The file
-     picker lives inside the popup as a visible, labelled input. */
-  Array.prototype.forEach.call(document.querySelectorAll("[data-upload]"), function(b){
-    b.addEventListener("click", function(e){
-      e.preventDefault();
-      e.stopPropagation();
-      openDirectory(b.getAttribute("data-upload"));
-    });
-  });
+  /* The whole Warehouse 20 / WH48 card opens this directory popup
+     (handler with the source switcher above); the arrow on the card
+     is visual only. The card tap never triggers a file input itself,
+     so nothing about it depends on a hidden input. The file picker
+     lives inside the popup as a visible, labelled input. */
   /* Tapping the "Upload new report file" label natively activates the
      visible file input — the path iOS Safari reliably allows. Only
      record which warehouse it is for and clear any previous pick so
@@ -2820,6 +2839,7 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
       " — tap one to load it.";
     dirUploadNote.textContent = "For " + sourceName(dirKey) +
       " · PDF, Excel, CSV, JSON, TXT, Word or ZIP — you can pick more than one file.";
+    dirSearchBtn.textContent = "Search " + sourceName(dirKey);
     dirOverlay.hidden = false;
     loadDirectory(dirKey);
   }
@@ -2827,6 +2847,15 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
     dirToken++;
     dirOverlay.hidden = true;
   }
+  /* The popup's Search button is how a warehouse is picked for
+     searching: select that source and go to Search. No focus call —
+     the keyboard opens only when the user taps the search box. */
+  dirSearchBtn.addEventListener("click", function(){
+    var key = dirKey;
+    closeDirectory();
+    if(key !== SRC.key) setSource(key);
+    showSearch();
+  });
   dirCloseBtn.addEventListener("click", closeDirectory);
   dirOverlay.addEventListener("click", function(e){
     if(e.target === dirOverlay) closeDirectory();
