@@ -662,6 +662,7 @@
   .upoverlay{
     position:fixed;inset:0;z-index:80;background:rgba(10,14,20,.55);
     display:flex;align-items:flex-end;justify-content:center;padding:12px;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px), 12px);
   }
   .upoverlay[hidden]{display:none!important}
   .upsheet{
@@ -2722,7 +2723,11 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
     }
     return fetch(SB_URL + path, init).then(function(r){
       if(timer) clearTimeout(timer);
-      if(!r.ok) throw new Error("request failed (" + r.status + ")");
+      if(!r.ok){
+        var err = new Error("request failed (" + r.status + ")");
+        err.status = r.status;
+        throw err;
+      }
       return r.json();
     }, function(err){
       if(timer) clearTimeout(timer);
@@ -2844,8 +2849,12 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
     var path = "/rest/v1/reports?warehouse=eq." + w +
       "&select=id,warehouse,report_date,updated_at" +
       "&order=report_date.desc";
-    sbFetch(path).catch(function(){
-      /* If the table has no updated_at column, list without it. */
+    sbFetch(path).catch(function(err){
+      /* If the table has no updated_at column (an HTTP error from
+         Supabase), list without it. A network failure or timeout has
+         no status — retrying the same directory would only double
+         the wait, so surface it straight away. */
+      if(!err || !err.status) throw err;
       return sbFetch("/rest/v1/reports?warehouse=eq." + w +
         "&select=id,warehouse,report_date&order=report_date.desc");
     }).then(function(rows){
