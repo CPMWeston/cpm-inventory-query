@@ -877,6 +877,17 @@
     cursor:default;font-size:13px;
   }
   .rackcell.sel{outline:3px solid var(--accent);outline-offset:1px}
+  /* Skid-results rack view: the searched skids, bright amber with the
+     case count in the slot; a red inner ring means on hold. */
+  .rackcell.hit{
+    background:#f59e0b;border-color:#b45309;color:#231300;
+    font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;
+  }
+  .rackcell.hit.heldhit{box-shadow:inset 0 0 0 3px #dc2626}
+  .racklegend .sw.hit{background:#f59e0b;border-color:#b45309}
+  .rackaisle.skidpill b{color:#b45309}
+  .rackaisle.skidpill[aria-pressed="true"] b{color:#ffe1a8}
+  .skidracknote{font-size:15.5px;color:var(--ink-2);line-height:1.4;margin-top:10px}
   .rackblock .rackrow.lvlsep,.racklabels .racklabelrow.lvlsep{margin-top:8px}
   .rackdetail{
     margin-top:14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;
@@ -1214,6 +1225,8 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
   var emptyOnly = false;
   var emptyView = "list"; /* "list" | "rack" — graphical double-depth rack view */
   var rackAisle = null;   /* aisle shown in rack view; null = first aisle with space */
+  var skidView = "list";  /* skid results: "list" | "rack" (searched skids highlighted) */
+  var skidRackAisle = null; /* aisle shown in skid rack view; null = oldest skid's aisle */
   var MAXSHOW = 300;
 
   /* ---------- sources: two separate reports, never merged ----------
@@ -2256,6 +2269,11 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
     });
     h += "</tbody></table></div>";
     h += "<h3 class='tabletitle'>Skids — oldest to newest best-before</h3>";
+    h += skidToggleHtml();
+    if(skidView === "rack"){
+      h += skidRackHtml(g);
+      return {html:h, rows:g.length};
+    }
     h += "<div class='tablecard'><table class='invtable skidtable'><thead><tr>" +
       "<th>SKU</th><th>Location + Quantity</th><th>Best-Before</th>" +
       "</tr></thead><tbody>";
@@ -2343,7 +2361,8 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
   function guideHtml(){
     return "<div class='startstate'><b>Search by any one detail.</b>" +
       "<ul><li><b>Pallet ID</b> — the 7-digit skid number gives you that one skid.</li>" +
-      "<li><b>SKU</b> — every skid of that product, oldest to newest best-before, each with its TI-HI.</li>" +
+      "<li><b>SKU</b> — every skid of that product, oldest to newest best-before, each with its TI-HI. " +
+      "Under the skid results, switch between <b>List view</b> and <b>Rack view</b>: Rack view draws the aisle racking with your skids highlighted in amber (the number in the slot is its cases; tap a highlighted slot for skid ID, cases, best-before and hold). If the skids span more than one aisle, tap the aisle pills to switch aisle.</li>" +
       "<li><b>Fast-moving SKUs</b> — Fast-moving by 2026 outbound movement (Issues + XFER Out); tap a SKU to see its skids. SKU results show a Movement 2026 line (Opening, Issues, Receipts, XFER In, XFER Out, Production, Closing).</li>" +
       SRC.whHint +
       "<li><b>Best-before</b> — try “APR 2026” or “08 APR 2026”.</li>" +
@@ -2552,12 +2571,196 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
     if(recs.length){
       var lines = recs.slice(0, 3).map(function(r){
         return "Skid " + esc(r[F.pid]) + " · SKU " + esc(r[F.sku]) + " · " +
-          fmtN(+r[F.qty] || 0) + " cases";
+          fmtN(+r[F.qty] || 0) + " cases · Best-before " + (r[F.bb] ? esc(r[F.bb]) : "—") +
+          " · " + (r[F.held] ? "<b>ON HOLD</b>" + (r[F.hold] ? " (" + esc(r[F.hold]) + ")" : "")
+            : r[F.held] === null ? "Hold not in file" : "Available") +
+          (slInfo(r).short ? " · <b>SHORT-DATED</b>" : "");
       }).join("<br>");
       if(recs.length > 3) lines += "<br>+" + fmtN(recs.length - 3) + " more skids at this location";
       return head + " — has a skid<br>" + lines;
     }
     return head + " — not on the empty list and no skid at this location in the latest report.";
+  }
+  /* ---------- skid results: List view / Rack view ----------
+     The same graphical rack as the empty-locations view (continuous bay
+     swipe, pinned Top / Middle / Floor Front / Back labels, one colour
+     per level box, Bay 1 direction rule), drawn for the aisle(s) that
+     contain the searched skids. Those skids are highlighted amber with
+     their case count in the slot; every other slot is its normal empty
+     / occupied / no-slot state. Aisle pills switch aisle when the skids
+     span more than one, with the skid count per aisle. */
+  function skidToggleHtml(){
+    return "<div class='viewtoggle' role='group' aria-label='Skid results view'>" +
+      "<button type='button' data-skidview='list' aria-pressed='" + (skidView === "list") + "'>" +
+      "List view<span>Oldest to newest best-before</span></button>" +
+      "<button type='button' data-skidview='rack' aria-pressed='" + (skidView === "rack") + "'>" +
+      "Rack view<span>Your skids highlighted in the racking</span></button></div>";
+  }
+  var RACK_LOC_RE = /^([CF]-[A-Z]) (\d+) (Top|Middle|Floor)( Back)?$/;
+  function skidRackHtml(g){
+    var sorted = g.slice().sort(bbCmp);
+    var perAisle = {}, hitByLoc = {}, nonRack = {}, nonRackN = 0;
+    sorted.forEach(function(r){
+      var m = (r[F.loc] || "").match(RACK_LOC_RE);
+      if(!m){
+        nonRackN++;
+        var key = r[F.loc] ? r[F.loc] : "No location in report";
+        nonRack[key] = (nonRack[key] || 0) + 1;
+        return;
+      }
+      perAisle[m[1]] = (perAisle[m[1]] || 0) + 1;
+      (hitByLoc[r[F.loc]] = hitByLoc[r[F.loc]] || []).push(r);
+    });
+    var nonRackHtml = "";
+    if(nonRackN){
+      var parts = Object.keys(nonRack).sort().map(function(k){
+        return esc(k) + " × " + fmtN(nonRack[k]);
+      }).join(" · ");
+      nonRackHtml = "<p class='skidracknote'><b>" + fmtN(nonRackN) + "</b> skid" +
+        (nonRackN === 1 ? "" : "s") + " not in the racking (" + parts +
+        ") — see List view for " + (nonRackN === 1 ? "it" : "them") + ".</p>";
+    }
+    var aisles = Object.keys(perAisle).sort();
+    if(!aisles.length){
+      return "<section class='rackcard'><div class='aislehead'><h3>Rack view</h3></div>" +
+        "<p class='rackstats'>None of these skids has a rack location in this report, " +
+        "so there is no aisle to draw.</p>" + nonRackHtml + "</section>";
+    }
+    if(!skidRackAisle || !perAisle[skidRackAisle]){
+      var oldest = sorted.filter(function(r){ return RACK_LOC_RE.test(r[F.loc] || ""); })[0];
+      skidRackAisle = oldest[F.loc].match(RACK_LOC_RE)[1];
+    }
+    var aisle = skidRackAisle;
+    var bayOneLeft = !BAY_ONE_RIGHT[aisle];
+    var aisleHits = sorted.filter(function(r){
+      var m = (r[F.loc] || "").match(RACK_LOC_RE);
+      return m && m[1] === aisle;
+    });
+    var aisleCases = aisleHits.reduce(function(a, r){ return a + (+r[F.qty] || 0); }, 0);
+    var sec = aisleHits[0][F.section] || (AISLEGRID[aisle] || {}).sec || "";
+    var emptySet = {}, occSet = {}, uniSet = {};
+    EMPTY.forEach(function(x){ emptySet[x.loc] = 1; });
+    INV.forEach(function(r){
+      if(RACK_LOC_RE.test(r[F.loc] || "")) occSet[r[F.loc]] = 1;
+    });
+    var baySeen = {}, bays = [], hasBack = false;
+    function noteBay(loc){
+      var m = loc.match(RACK_LOC_RE);
+      if(!m || m[1] !== aisle) return;
+      if(m[4]) hasBack = true;
+      var b = +m[2];
+      if(!baySeen[b]){ baySeen[b] = 1; bays.push(b); }
+    }
+    RACK_UNIVERSE.forEach(function(loc){
+      var m = loc.match(RACK_LOC_RE);
+      if(m && m[1] === aisle) uniSet[loc] = 1;
+      noteBay(loc);
+    });
+    EMPTY.forEach(function(x){ noteBay(x.loc); });
+    Object.keys(occSet).forEach(noteBay);
+    aisleHits.forEach(function(r){ noteBay(r[F.loc]); });
+    bays.sort(function(a, b){ return a - b; });
+    var allBays = [];
+    for(var bn = bays[0]; bn <= bays[bays.length - 1]; bn++) allBays.push(bn);
+    var html = "<div class='rackaisles' role='group' aria-label='Aisle containing your skids'>";
+    aisles.forEach(function(a){
+      html += "<button type='button' class='rackaisle skidpill' data-skidrackaisle='" + esc(a) +
+        "' aria-pressed='" + (a === aisle) + "'>" + esc(a) + " <b>" + fmtN(perAisle[a]) + "</b></button>";
+    });
+    html += "</div>";
+    html += "<section class='rackcard'><div class='aislehead'><h3>Aisle " + esc(aisle) +
+      " — rack view</h3><span>" + esc(sec) + " · " + fmtN(aisleHits.length) + " of your skid" +
+      (aisleHits.length === 1 ? "" : "s") + " here</span></div>";
+    html += "<p class='rackstats'><b>" + fmtN(aisleHits.length) + "</b> skid" +
+      (aisleHits.length === 1 ? "" : "s") + " · <b>" + fmtN(aisleCases) + "</b> cases in this aisle" +
+      (aisles.length > 1 ? " · " + fmtN(sorted.length - nonRackN) + " in the racking across " +
+        fmtN(aisles.length) + " aisles" : "") +
+      ". Tap a highlighted slot for its skid ID, cases, best-before and hold.</p>";
+    html += "<p class='rackstats'>Bay <b>1</b> starts at the <b>" +
+      (bayOneLeft ? "left" : "right") + "</b> in this aisle — bay numbers increase " +
+      (bayOneLeft ? "left to right" : "right to left") + ".</p>";
+    html += "<div class='racklegend'>" +
+      "<span><span class='sw hit'></span>Your skid — number is its cases</span>" +
+      "<span><span class='sw empty'></span>Empty</span>" +
+      "<span><span class='sw occ'></span>Other skid</span>" +
+      "<span><span class='sw none'></span>— no slot in report</span></div>";
+    var levels = ["Top", "Middle", "Floor"];
+    var sides = hasBack ? ["Back", "Front"] : ["Front"];
+    var displayBays = bayOneLeft ? allBays : allBays.slice().reverse();
+    if(displayBays.length > 6){
+      html += "<p class='rackswipehint'>↔ Swipe left / right — bays run continuously from " +
+        displayBays[0] + " to " + displayBays[displayBays.length - 1] + ".</p>";
+    }
+    var oldestLoc = aisleHits[0][F.loc];
+    var labelsHtml = "<div class='racklabels' aria-hidden='true'>" +
+      "<div class='racklabelrow rackbaylabel'><span class='rackrowlabel'>Bay</span></div>";
+    var cellsHtml = "<div class='rackblock' style='--cols:" + displayBays.length + "'>";
+    cellsHtml += "<div class='rackrow rackbayrow'>";
+    displayBays.forEach(function(b){ cellsHtml += "<span class='rackbay'>" + b + "</span>"; });
+    cellsHtml += "</div>";
+    levels.forEach(function(level){
+      sides.forEach(function(side, sideIdx){
+        var sep = (level !== "Top" && sideIdx === 0) ? " lvlsep" : "";
+        var rowCls = "row-" + level.toLowerCase() + "-" + side.toLowerCase() + sep;
+        labelsHtml += "<div class='racklabelrow " + rowCls + "'>" +
+          "<span class='rackrowlabel'>" + level + "<small>" + side + "</small></span></div>";
+        cellsHtml += "<div class='rackrow " + rowCls + "'>";
+        displayBays.forEach(function(b){
+          var loc = aisle + " " + b + " " + level + (side === "Back" ? " Back" : "");
+          var hitsHere = hitByLoc[loc];
+          if(hitsHere){
+            var cases = hitsHere.reduce(function(a, r){ return a + (+r[F.qty] || 0); }, 0);
+            var heldHere = hitsHere.some(function(r){ return r[F.held]; });
+            var label = loc + ", your skid" + (hitsHere.length === 1 ? "" : "s") + ": " +
+              hitsHere.map(function(r){
+                return "skid " + r[F.pid] + ", " + r[F.qty] + " cases" +
+                  (r[F.bb] ? ", best-before " + r[F.bb] : "") +
+                  (r[F.held] ? ", on hold" : "");
+              }).join("; ");
+            cellsHtml += "<button type='button' class='rackcell hit" +
+              (heldHere ? " heldhit" : "") + (loc === oldestLoc ? " sel" : "") +
+              "' data-loc='" + esc(loc) + "' aria-label='" + esc(label) + "'>" +
+              fmtN(cases) + (hitsHere.length > 1 ? "×" + hitsHere.length : "") + "</button>";
+          } else if(emptySet[loc]){
+            cellsHtml += "<button type='button' class='rackcell empty" +
+              "' data-loc='" + esc(loc) + "' aria-label='" + esc(loc) + ", empty'>○</button>";
+          } else if(occSet[loc]){
+            cellsHtml += "<button type='button' class='rackcell occ" + (side === "Back" ? " back" : "") +
+              "' data-loc='" + esc(loc) + "' aria-label='" + esc(loc) + ", has another skid'>■</button>";
+          } else if(uniSet[loc]){
+            cellsHtml += "<button type='button' class='rackcell unknown" +
+              "' data-loc='" + esc(loc) + "' aria-label='" + esc(loc) + ", not listed empty or occupied'>?</button>";
+          } else {
+            cellsHtml += "<span class='rackcell none' aria-hidden='true'>—</span>";
+          }
+        });
+        cellsHtml += "</div>";
+      });
+    });
+    labelsHtml += "</div>";
+    cellsHtml += "</div>";
+    html += "<div class='rackwrap'>" + labelsHtml +
+      "<div class='rackscroll' tabindex='0' role='region' aria-label='Aisle " + esc(aisle) +
+      " bays " + displayBays[0] + " to " + displayBays[displayBays.length - 1] +
+      ", swipe left or right to scroll bays'>" + cellsHtml + "</div></div>";
+    html += "<div class='rackdetail' id='rackDetail'><b>Oldest in this aisle</b> — " +
+      rackDetailHtml(oldestLoc) + "</div>";
+    html += nonRackHtml;
+    html += "</section>";
+    return html;
+  }
+  /* Centre the bay strip on the oldest highlighted skid in the aisle
+     shown, so it is on screen without swiping to find it. Only the
+     strip scrolls — the page and the pinned labels do not move. */
+  function focusSkidRack(){
+    var cell = resultsEl.querySelector(".rackcell.hit.sel") ||
+               resultsEl.querySelector(".rackcell.hit");
+    if(!cell) return;
+    var scroller = cell.closest(".rackscroll");
+    if(!scroller) return;
+    var cellRect = cell.getBoundingClientRect(), scrRect = scroller.getBoundingClientRect();
+    scroller.scrollLeft += (cellRect.left - scrRect.left) -
+      (scrRect.width - cellRect.width) / 2;
   }
   function runEmptySearch(){
     var q = qEl.value.trim().toUpperCase();
@@ -2748,6 +2951,7 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
         " matches — narrow the search (full pallet ID, SKU, or a more specific location) to see the rest.</p>";
     }
     resultsEl.innerHTML = html;
+    if(skidView === "rack") focusSkidRack();
   }
 
   /* Fast-moving SKUs: ranked by actual 2026 outbound movement,
@@ -2837,26 +3041,34 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
 
   var debounce = null;
   qEl.addEventListener("input", function(){
+    skidRackAisle = null;
     if(locPick){ locPick = null; locExactEl.selectedIndex = -1; }
     clearTimeout(debounce);
     debounce = setTimeout(runSearch, 220);
   });
   resultsEl.addEventListener("click", function(e){
+    var sv = e.target.closest("button[data-skidview]");
+    if(sv){ skidView = sv.getAttribute("data-skidview"); runSearch(); return; }
+    var sa = e.target.closest("button[data-skidrackaisle]");
+    if(sa){ skidRackAisle = sa.getAttribute("data-skidrackaisle"); runSearch(); return; }
     var vb = e.target.closest("button[data-emptyview]");
     if(vb){ emptyView = vb.getAttribute("data-emptyview"); runEmptySearch(); return; }
     var ab = e.target.closest("button[data-rackaisle]");
     if(ab){ rackAisle = ab.getAttribute("data-rackaisle"); runEmptySearch(); return; }
     var rc = e.target.closest("button.rackcell[data-loc]");
     if(rc){
-      var prev = resultsEl.querySelector(".rackcell.sel");
+      var card = rc.closest(".rackcard");
+      var prev = (card || resultsEl).querySelector(".rackcell.sel");
       if(prev) prev.classList.remove("sel");
       rc.classList.add("sel");
-      var detail = document.getElementById("rackDetail");
+      var detail = (card && card.querySelector(".rackdetail")) ||
+        document.getElementById("rackDetail");
       if(detail) detail.innerHTML = rackDetailHtml(rc.getAttribute("data-loc"));
       return;
     }
     var fs = e.target.closest("button[data-fastsku]");
     if(fs){
+      skidRackAisle = null;
       setField("sku");
       qEl.value = fs.getAttribute("data-fastsku");
       runSearch();
