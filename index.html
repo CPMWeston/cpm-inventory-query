@@ -2370,17 +2370,18 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
      says so; a bay/level/side the report has no slot for shows "—",
      and aisles with no Back slots in the report draw Front rows only.
      Bay numbering direction follows the physical racking: in the marked
-     aisles below Bay 1 starts at the LEFT and bay numbers increase
-     left-to-right; in every other aisle Bay 1 starts at the RIGHT and
-     bay numbers increase right-to-left, so the whole aisle displays in
-     descending order with every slot still under its own bay number. */
-  var BAY_ONE_LEFT = {"C-A":1, "C-C":1, "C-F":1, "C-G":1, "C-H":1,
-    "F-C":1, "F-G":1, "F-J":1, "F-N":1, "F-P":1, "F-S":1, "F-T":1, "F-X":1};
+     aisles below Bay 1 starts at the RIGHT and bay numbers increase
+     right-to-left, so the whole aisle displays in descending order with
+     every slot still under its own bay number; in every other aisle
+     Bay 1 starts at the LEFT and bay numbers increase left-to-right. */
+  var BAY_ONE_RIGHT = {"C-B":1, "C-D":1, "C-F":1, "C-H":1,
+    "F-B":1, "F-D":1, "F-F":1, "F-H":1, "F-K":1, "F-O":1, "F-Q":1,
+    "F-S":1, "F-U":1, "F-W":1, "F-Y":1};
   function rackViewHtml(hits, perAisle){
     var aisles = Object.keys(perAisle).sort();
     if(!rackAisle || !perAisle[rackAisle]) rackAisle = aisles[0];
     var aisle = rackAisle;
-    var bayOneLeft = !!BAY_ONE_LEFT[aisle];
+    var bayOneLeft = !BAY_ONE_RIGHT[aisle];
     var hitSet = {}, emptySet = {}, occSet = {}, uniSet = {};
     hits.forEach(function(s){ hitSet[s.loc] = 1; });
     var aisleEmpty = [];
