@@ -5073,5 +5073,21 @@ cameraGranted().then(function(g){ if(g) openReportCamera(); });
   requestLock();
 })();
 </script>
+
+<script id="drag-drop-upload">
+(function(){
+  var ids=['fileReportFile', 'fileReportPhoto', 'fileResume'];
+  function targetInput(){ for(var i=0;i<ids.length;i++){ var el=document.getElementById(ids[i]); if(el && el.offsetParent!==null) return el; } return document.getElementById(ids[0]); }
+  ['dragenter','dragover'].forEach(function(ev){ document.addEventListener(ev,function(e){ e.preventDefault(); document.body.style.outline='4px dashed #0a7'; }); });
+  ['dragleave','drop'].forEach(function(ev){ document.addEventListener(ev,function(e){ e.preventDefault(); document.body.style.outline=''; }); });
+  document.addEventListener('drop',function(e){
+    var files=e.dataTransfer && e.dataTransfer.files;
+    if(!files || !files.length) return;
+    var input=targetInput(); if(!input) return;
+    try{ input.files=files; }catch(err){}
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+})();
+</script>
 </body>
 </html>
