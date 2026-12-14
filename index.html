@@ -802,19 +802,32 @@
   .rackswipehint{
     font-size:14.5px;font-weight:600;color:var(--ink-2);margin-top:12px;line-height:1.35;
   }
+  /* The layer/depth labels live OUTSIDE the swipeable bay strip, in a
+     fixed-width column that can neither shrink nor scroll, so Top /
+     Middle / Floor + Front / Back never move while the bays swipe
+     left / right beside them. The wrap clips to the card width so the
+     bay strip can never push the page (or the labels) sideways. */
+  body{overflow-x:clip}
   .rackwrap{
-    display:grid;grid-template-columns:60px minmax(0,1fr);
-    align-items:start;margin-top:8px;
+    display:flex;align-items:flex-start;margin-top:8px;
+    width:100%;max-width:100%;overflow:hidden;position:relative;
   }
-  .racklabels{display:flex;flex-direction:column;gap:0;position:relative;z-index:2}
+  .racklabels{
+    display:flex;flex-direction:column;gap:0;
+    flex:0 0 62px;width:62px;min-width:62px;
+    position:relative;z-index:3;background:var(--surface);
+    box-shadow:5px 0 7px -5px rgba(0,0,0,.35);
+  }
   .racklabelrow{
-    height:46px;padding:4px 2px 4px 6px;border-radius:0;
+    height:46px;padding:4px 2px 4px 6px;border-radius:0;width:100%;
     display:flex;align-items:center;
   }
-  .racklabelrow.rackbaylabel{height:26px}
+  .racklabelrow.rackbaylabel{height:26px;background:var(--surface)}
   .rackscroll{
-    overflow-x:auto;overflow-y:hidden;min-width:0;
+    flex:1 1 auto;min-width:0;max-width:100%;
+    overflow-x:auto;overflow-y:hidden;
     -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+    touch-action:pan-x pan-y;
     scrollbar-width:thin;padding-bottom:6px;
   }
   .rackblock{
@@ -845,7 +858,7 @@
     font-size:14.5px;font-weight:600;text-align:center;color:var(--rack-label-3);padding:1px 0;
   }
   .rackrowlabel{
-    font-size:13.5px;font-weight:700;color:var(--ink-2);
+    font-size:13.5px;font-weight:700;color:var(--ink-2);white-space:nowrap;
     display:flex;flex-direction:column;justify-content:center;line-height:1.15;padding-right:2px;
   }
   .rackrowlabel small{font-size:12px;font-weight:600;color:var(--rack-label-3)}
@@ -872,7 +885,7 @@
     bottom:calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
   }
   @media (max-width:560px){
-    .rackwrap{grid-template-columns:52px minmax(0,1fr)}
+    .racklabels{flex-basis:56px;width:56px;min-width:56px}
     .racklabelrow{height:44px;padding:3px 1px 3px 5px}
     .racklabelrow.rackbaylabel{height:26px}
     .rackrow{grid-template-columns:repeat(var(--cols,7),minmax(42px,1fr));gap:3px;height:44px;padding:3px 4px 3px 1px}
