@@ -795,19 +795,43 @@
   .racklegend .sw.empty.other{opacity:.45}
   .racklegend .sw.occ{background:var(--rack-occ);border-color:var(--rack-occ)}
   .racklegend .sw.none{background:var(--rack-none)}
+  /* One continuous bay row: level labels stay fixed on the left while
+     the bays swipe left / right inside the box, bay numbers running
+     continuously (no stacked blocks of 7). */
+  .rackswipehint{
+    font-size:14.5px;font-weight:600;color:var(--ink-2);margin-top:12px;line-height:1.35;
+  }
+  .rackwrap{
+    display:grid;grid-template-columns:60px minmax(0,1fr);
+    align-items:start;margin-top:8px;
+  }
+  .racklabels{display:flex;flex-direction:column;gap:4px;position:relative;z-index:2}
+  .racklabelrow{
+    height:46px;padding:4px 2px 4px 6px;border-radius:10px 0 0 10px;
+    display:flex;align-items:center;
+  }
+  .racklabelrow.rackbaylabel{height:26px}
+  .rackscroll{
+    overflow-x:auto;overflow-y:hidden;min-width:0;
+    -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+    scrollbar-width:thin;padding-bottom:6px;
+  }
   .rackblock{
-    display:flex;flex-direction:column;gap:4px;margin-top:14px;
+    display:flex;flex-direction:column;gap:4px;
+    width:max-content;min-width:100%;
   }
   .rackrow{
-    display:grid;grid-template-columns:60px repeat(var(--cols,7),minmax(0,1fr));
-    gap:4px;align-items:stretch;padding:4px 6px;border-radius:10px;
+    display:grid;grid-template-columns:repeat(var(--cols,7),minmax(50px,1fr));
+    gap:4px;align-items:stretch;height:46px;padding:4px 6px 4px 2px;
+    border-radius:0 10px 10px 0;
   }
-  .rackrow.row-top-back{background:var(--rack-row-top-back)}
-  .rackrow.row-top-front{background:var(--rack-row-top-front)}
-  .rackrow.row-middle-back{background:var(--rack-row-middle-back)}
-  .rackrow.row-middle-front{background:var(--rack-row-middle-front)}
-  .rackrow.row-floor-back{background:var(--rack-row-floor-back)}
-  .rackrow.row-floor-front{background:var(--rack-row-floor-front)}
+  .rackrow.rackbayrow{height:26px;padding-top:2px;padding-bottom:2px;align-items:center}
+  .rackrow.row-top-back,.racklabelrow.row-top-back{background:var(--rack-row-top-back)}
+  .rackrow.row-top-front,.racklabelrow.row-top-front{background:var(--rack-row-top-front)}
+  .rackrow.row-middle-back,.racklabelrow.row-middle-back{background:var(--rack-row-middle-back)}
+  .rackrow.row-middle-front,.racklabelrow.row-middle-front{background:var(--rack-row-middle-front)}
+  .rackrow.row-floor-back,.racklabelrow.row-floor-back{background:var(--rack-row-floor-back)}
+  .rackrow.row-floor-front,.racklabelrow.row-floor-front{background:var(--rack-row-floor-front)}
   .rackbay{
     font-family:"IBM Plex Mono",ui-monospace,monospace;
     font-size:14.5px;font-weight:600;text-align:center;color:var(--rack-label-3);padding:1px 0;
@@ -832,7 +856,7 @@
     cursor:default;font-size:13px;
   }
   .rackcell.sel{outline:3px solid var(--accent);outline-offset:1px}
-  .rackblock .rackrow.lvlsep{margin-top:8px}
+  .rackblock .rackrow.lvlsep,.racklabels .racklabelrow.lvlsep{margin-top:8px}
   .rackdetail{
     margin-top:14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;
     padding:10px 12px;font-size:16.5px;line-height:1.42;overflow-wrap:anywhere;
@@ -840,7 +864,11 @@
     bottom:calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
   }
   @media (max-width:560px){
-    .rackrow{grid-template-columns:52px repeat(var(--cols,7),minmax(0,1fr));gap:3px;padding:3px 4px}
+    .rackwrap{grid-template-columns:52px minmax(0,1fr)}
+    .racklabelrow{height:44px;padding:3px 1px 3px 5px}
+    .racklabelrow.rackbaylabel{height:26px}
+    .rackrow{grid-template-columns:repeat(var(--cols,7),minmax(42px,1fr));gap:3px;height:44px;padding:3px 4px 3px 1px}
+    .rackrow.rackbayrow{height:26px}
     .rackrowlabel{font-size:12.5px}
     .rackcell{min-height:36px}
     .viewtoggle button{font-size:16.5px}
@@ -919,12 +947,12 @@
     </header>
 
     <nav class="menu" aria-label="Main menu">
-      <a class="menucard" href="transfer.html">
+      <a class="menucard" href="https://cpmweston.github.io/transfer/">
         <span class="micon mi-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span>
         <span class="mtext"><span class="mtitle">Transfer</span></span>
         <span class="mchev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
       </a>
-      <a class="menucard" href="monitoring.html">
+      <a class="menucard" href="../load-transfer-monitoring/">
         <span class="micon mi-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2"/></svg></span>
         <span class="mtext"><span class="mtitle">Load Transfer Monitoring</span>
         <span class="msub">Supervisor view — loaders &amp; transfer progress</span></span>
@@ -2421,53 +2449,57 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
       (filtered ? "<span><span class='sw empty other'></span>Empty, outside your filter</span>" : "") +
       "<span><span class='sw occ'></span>Has a skid</span>" +
       "<span><span class='sw none'></span>— no slot in report</span></div>";
-    var cols = Math.min(7, allBays.length);
     var levels = ["Top", "Middle", "Floor"];
     var sides = hasBack ? ["Back", "Front"] : ["Front"];
     /* The whole aisle displays in bay order from its starting side:
        ascending left-to-right when Bay 1 is at the left, and the full
        sequence reversed (descending left-to-right, Bay 1 at the far
-       right) when Bay 1 is at the right. A short final block pads on
-       the side opposite Bay 1 so the bays stay aligned. */
+       right) when Bay 1 is at the right. All bays sit in ONE
+       continuous horizontal row inside the box: swipe left / right to
+       scroll through the bay numbers continuously, with the
+       Top / Middle / Floor Front / Back labels fixed on the left. */
     var displayBays = bayOneLeft ? allBays : allBays.slice().reverse();
-    for(var start = 0; start < displayBays.length; start += 7){
-      var chunk = displayBays.slice(start, start + 7);
-      var padCount = cols - chunk.length;
-      var padBefore = bayOneLeft ? 0 : padCount;
-      var padAfter = bayOneLeft ? padCount : 0;
-      html += "<div class='rackblock' style='--cols:" + cols + "'>";
-      html += "<div class='rackrow rackbayrow'><span class='rackrowlabel'>Bay</span>";
-      for(var padB = 0; padB < padBefore; padB++) html += "<span></span>";
-      chunk.forEach(function(b){ html += "<span class='rackbay'>" + b + "</span>"; });
-      for(var pad = 0; pad < padAfter; pad++) html += "<span></span>";
-      html += "</div>";
-      levels.forEach(function(level){
-        sides.forEach(function(side, sideIdx){
-          var sep = (level !== "Top" && sideIdx === 0) ? " lvlsep" : "";
-          html += "<div class='rackrow row-" + level.toLowerCase() + "-" + side.toLowerCase() + sep + "'>";
-          html += "<span class='rackrowlabel'>" + level + "<small>" + side + "</small></span>";
-          for(var padB2 = 0; padB2 < padBefore; padB2++) html += "<span></span>";
-          chunk.forEach(function(b){
-            var loc = aisle + " " + b + " " + level + (side === "Back" ? " Back" : "");
-            if(emptySet[loc]){
-              html += "<button type='button' class='rackcell empty" + (hitSet[loc] ? "" : " other") +
-                "' data-loc='" + esc(loc) + "' aria-label='" + esc(loc) + ", empty'>○</button>";
-            } else if(occSet[loc]){
-              html += "<button type='button' class='rackcell occ" + (side === "Back" ? " back" : "") +
-                "' data-loc='" + esc(loc) + "' aria-label='" + esc(loc) + ", has a skid'>■</button>";
-            } else if(uniSet[loc]){
-              html += "<button type='button' class='rackcell unknown" +
-                "' data-loc='" + esc(loc) + "' aria-label='" + esc(loc) + ", not listed empty or occupied'>?</button>";
-            } else {
-              html += "<span class='rackcell none' aria-hidden='true'>—</span>";
-            }
-          });
-          for(var pad2 = 0; pad2 < padAfter; pad2++) html += "<span></span>";
-          html += "</div>";
-        });
-      });
-      html += "</div>";
+    if(displayBays.length > 6){
+      html += "<p class='rackswipehint'>↔ Swipe left / right — bays run continuously from " +
+        displayBays[0] + " to " + displayBays[displayBays.length - 1] + ".</p>";
     }
+    var labelsHtml = "<div class='racklabels' aria-hidden='true'>" +
+      "<div class='racklabelrow rackbaylabel'><span class='rackrowlabel'>Bay</span></div>";
+    var cellsHtml = "<div class='rackblock' style='--cols:" + displayBays.length + "'>";
+    cellsHtml += "<div class='rackrow rackbayrow'>";
+    displayBays.forEach(function(b){ cellsHtml += "<span class='rackbay'>" + b + "</span>"; });
+    cellsHtml += "</div>";
+    levels.forEach(function(level){
+      sides.forEach(function(side, sideIdx){
+        var sep = (level !== "Top" && sideIdx === 0) ? " lvlsep" : "";
+        var rowCls = "row-" + level.toLowerCase() + "-" + side.toLowerCase() + sep;
+        labelsHtml += "<div class='racklabelrow " + rowCls + "'>" +
+          "<span class='rackrowlabel'>" + level + "<small>" + side + "</small></span></div>";
+        cellsHtml += "<div class='rackrow " + rowCls + "'>";
+        displayBays.forEach(function(b){
+          var loc = aisle + " " + b + " " + level + (side === "Back" ? " Back" : "");
+          if(emptySet[loc]){
+            cellsHtml += "<button type='button' class='rackcell empty" + (hitSet[loc] ? "" : " other") +
+              "' data-loc='" + esc(loc) + "' aria-label='" + esc(loc) + ", empty'>○</button>";
+          } else if(occSet[loc]){
+            cellsHtml += "<button type='button' class='rackcell occ" + (side === "Back" ? " back" : "") +
+              "' data-loc='" + esc(loc) + "' aria-label='" + esc(loc) + ", has a skid'>■</button>";
+          } else if(uniSet[loc]){
+            cellsHtml += "<button type='button' class='rackcell unknown" +
+              "' data-loc='" + esc(loc) + "' aria-label='" + esc(loc) + ", not listed empty or occupied'>?</button>";
+          } else {
+            cellsHtml += "<span class='rackcell none' aria-hidden='true'>—</span>";
+          }
+        });
+        cellsHtml += "</div>";
+      });
+    });
+    labelsHtml += "</div>";
+    cellsHtml += "</div>";
+    html += "<div class='rackwrap'>" + labelsHtml +
+      "<div class='rackscroll' tabindex='0' role='region' aria-label='Aisle " + esc(aisle) +
+      " bays " + displayBays[0] + " to " + displayBays[displayBays.length - 1] +
+      ", swipe left or right to scroll bays'>" + cellsHtml + "</div></div>";
     html += "<div class='rackdetail' id='rackDetail'>Tap a slot for its location. " +
       "Green ○ is empty; Front is the aisle side and Back is the slot behind it.</div>";
     html += "</section>";
