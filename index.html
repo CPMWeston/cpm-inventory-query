@@ -739,18 +739,19 @@
   /* ---------- empty locations: graphical double-depth rack view ---------- */
   :root{
     --rack-label-3:#5d6874;
-    --rack-row-top-back:#dcecfb; --rack-row-top-front:#fde3cf;
-    --rack-row-middle-back:#e6def7; --rack-row-middle-front:#fbdfe8;
-    --rack-row-floor-back:#d3efec; --rack-row-floor-front:#f7ecc8;
+    /* One background per level box: Back and Front share it. */
+    --rack-row-top:#dcecfb;
+    --rack-row-middle:#e6def7;
+    --rack-row-floor:#d3efec;
     --rack-empty:#d9f2e2; --rack-empty-line:#1e9e62; --rack-empty-ink:#0d6b3c;
     --rack-occ:#33415c; --rack-occ-back:#202a40; --rack-none:#e8ebf1;
   }
   @media (prefers-color-scheme: dark){
     :root{
       --rack-label-3:#a8b3c2;
-      --rack-row-top-back:#24344d; --rack-row-top-front:#453122;
-      --rack-row-middle-back:#332b4d; --rack-row-middle-front:#472b38;
-      --rack-row-floor-back:#1f3d3a; --rack-row-floor-front:#45401f;
+      --rack-row-top:#24344d;
+      --rack-row-middle:#332b4d;
+      --rack-row-floor:#1f3d3a;
       --rack-empty:#123626; --rack-empty-line:#3ecf82; --rack-empty-ink:#8fe6b6;
       --rack-occ:#5b7bb4; --rack-occ-back:#3d5484; --rack-none:#262b35;
     }
@@ -805,9 +806,9 @@
     display:grid;grid-template-columns:60px minmax(0,1fr);
     align-items:start;margin-top:8px;
   }
-  .racklabels{display:flex;flex-direction:column;gap:4px;position:relative;z-index:2}
+  .racklabels{display:flex;flex-direction:column;gap:0;position:relative;z-index:2}
   .racklabelrow{
-    height:46px;padding:4px 2px 4px 6px;border-radius:10px 0 0 10px;
+    height:46px;padding:4px 2px 4px 6px;border-radius:0;
     display:flex;align-items:center;
   }
   .racklabelrow.rackbaylabel{height:26px}
@@ -817,21 +818,28 @@
     scrollbar-width:thin;padding-bottom:6px;
   }
   .rackblock{
-    display:flex;flex-direction:column;gap:4px;
+    display:flex;flex-direction:column;gap:0;
     width:max-content;min-width:100%;
   }
   .rackrow{
     display:grid;grid-template-columns:repeat(var(--cols,7),minmax(50px,1fr));
     gap:4px;align-items:stretch;height:46px;padding:4px 6px 4px 2px;
-    border-radius:0 10px 10px 0;
+    border-radius:0;
   }
   .rackrow.rackbayrow{height:26px;padding-top:2px;padding-bottom:2px;align-items:center}
-  .rackrow.row-top-back,.racklabelrow.row-top-back{background:var(--rack-row-top-back)}
-  .rackrow.row-top-front,.racklabelrow.row-top-front{background:var(--rack-row-top-front)}
-  .rackrow.row-middle-back,.racklabelrow.row-middle-back{background:var(--rack-row-middle-back)}
-  .rackrow.row-middle-front,.racklabelrow.row-middle-front{background:var(--rack-row-middle-front)}
-  .rackrow.row-floor-back,.racklabelrow.row-floor-back{background:var(--rack-row-floor-back)}
-  .rackrow.row-floor-front,.racklabelrow.row-floor-front{background:var(--rack-row-floor-front)}
+  .racklabelrow.rackbaylabel,.rackrow.rackbayrow{margin-bottom:4px}
+  /* Same background within each level box (Back + Front), different
+     between Top / Middle / Floor; the pair sits flush as one box. */
+  .rackrow.row-top-back,.rackrow.row-top-front,
+  .racklabelrow.row-top-back,.racklabelrow.row-top-front{background:var(--rack-row-top)}
+  .rackrow.row-middle-back,.rackrow.row-middle-front,
+  .racklabelrow.row-middle-back,.racklabelrow.row-middle-front{background:var(--rack-row-middle)}
+  .rackrow.row-floor-back,.rackrow.row-floor-front,
+  .racklabelrow.row-floor-back,.racklabelrow.row-floor-front{background:var(--rack-row-floor)}
+  .racklabelrow.row-top-back,.racklabelrow.row-middle-back,.racklabelrow.row-floor-back{border-radius:10px 0 0 0}
+  .racklabelrow.row-top-front,.racklabelrow.row-middle-front,.racklabelrow.row-floor-front{border-radius:0 0 0 10px}
+  .rackrow.row-top-back,.rackrow.row-middle-back,.rackrow.row-floor-back{border-radius:0 10px 0 0}
+  .rackrow.row-top-front,.rackrow.row-middle-front,.rackrow.row-floor-front{border-radius:0 0 10px 0}
   .rackbay{
     font-family:"IBM Plex Mono",ui-monospace,monospace;
     font-size:14.5px;font-weight:600;text-align:center;color:var(--rack-label-3);padding:1px 0;
