@@ -882,6 +882,12 @@
         <span class="mtext"><span class="mtitle">Transfer</span></span>
         <span class="mchev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
       </a>
+      <a class="menucard" href="monitoring.html">
+        <span class="micon mi-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2"/></svg></span>
+        <span class="mtext"><span class="mtitle">Load Transfer Monitoring</span>
+        <span class="msub">Supervisor view — loaders &amp; transfer progress</span></span>
+        <span class="mchev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+      </a>
       <div class="srcswitch" role="group" aria-label="Inventory source">
         <div class="srcitem active" data-srcwrap="wh20">
           <button type="button" class="srcbtn" data-src="wh20" aria-pressed="true">Warehouse 20<span id="wh20Date">Latest · 10 Dec 2026</span></button>
@@ -3728,8 +3734,8 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
         " data (" + fmtN(current.length) + " " + (key === "adv" ? "pallets" : "skids") +
         ", " + esc(SOURCES[key].dateLabel) + ") outright — latest report only. " +
         sourceName(key === "adv" ? "wh20" : "adv") + " is unchanged. " +
-        "The new " + sourceName(key) + " data is saved to shared storage by report date, " +
-        "so everybody gets the latest report.</div>";
+        "The new " + sourceName(key) + " data is saved in this app on this device, " +
+        "so it is still here after a reload.</div>";
     } else {
       h += "<div class='upwarn'>No skid rows could be read from those files, so " +
         sourceName(key) + " is unchanged.</div>";
@@ -3849,7 +3855,7 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
         fmtN(p.records.length) + " " + (key === "adv" ? "pallets" : "skids") +
         " · " + fmtN(Object.keys(skus).length) + " SKUs · " + fmtN(cases) +
         " cases · " + fmtN(held) + " on hold · Latest · " + esc(p.dateLabel) +
-        ". Saved to shared storage.";
+        ". Saved in this app on this device.";
       resultsEl.insertBefore(notice, resultsEl.firstChild);
     }
     if(opts.save){
@@ -3900,10 +3906,9 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
       emptyMissingSections:key === "wh20" ? (SOURCES.wh20.emptyMissingSections || []) : null,
       rackUniverse:RACK_UNIVERSE, savedAt:Date.now()
     };
-    var local = idbPut(key, value).catch(function(){
+    if(window.__sbPush)window.__sbPush(key,value); return idbPut(key, value).catch(function(){
       localStorage.setItem("inventory-query-upload-" + key, JSON.stringify(value));
     });
-    return Promise.all([local, pushSharedReport(key, p)]);
   }
   function loadSavedSource(key){
     return idbGet(key).catch(function(){ return null; }).then(function(value){
@@ -3923,68 +3928,6 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
     if(!m) return 0;
     var mon = MONTHS[m[2].toUpperCase()];
     return mon ? (+m[3]) * 10000 + mon * 100 + (+m[1]) : 0;
-  }
-
-  /* ----- shared storage (Supabase): reports by date, everybody latest ----- */
-  var SUPABASE_URL = "https://rwmjbnslwhvvlvajasfr.supabase.co";
-  var SUPABASE_KEY = "sb_publishable_1WHkM40GgGx5YmVqslzolw_8ohG-5Hb";
-  function warehouseName(key){ return key === "wh20" ? "warehouse20" : "wh48"; }
-  function isoFromLabel(label){
-    var m = String(label || "").match(/^(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})$/);
-    if(!m) return new Date().toISOString().slice(0,10);
-    var mon = MONTHS[m[2].toUpperCase()] || 1;
-    return m[3] + "-" + String(mon).padStart(2,"0") + "-" + String(+m[1]).padStart(2,"0");
-  }
-  function labelFromIso(iso){
-    var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if(!m) return iso || "";
-    var names = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-    return (+m[3]) + " " + names[(+m[2])-1] + " " + m[1];
-  }
-  function supabaseHeaders(){
-    return {"apikey":SUPABASE_KEY,"Authorization":"Bearer " + SUPABASE_KEY,"Content-Type":"application/json"};
-  }
-  function pushSharedReport(key, p){
-    var wh = warehouseName(key);
-    var iso = isoFromLabel(p.dateLabel);
-    var payload = {
-      id: wh + "/" + iso,
-      warehouse: wh,
-      report_date: iso,
-      data: {
-        records:p.records, dateLabel:p.dateLabel,
-        emptyList:key === "wh20" ? EMPTYLIST : null,
-        emptyMissingSections:key === "wh20" ? (SOURCES.wh20.emptyMissingSections || []) : null,
-        rackUniverse:RACK_UNIVERSE, savedAt:Date.now()
-      },
-      updated_at: new Date().toISOString(),
-      updated_by: "cpm-inventory-query"
-    };
-    return fetch(SUPABASE_URL + "/rest/v1/reports?on_conflict=id", {
-      method:"POST",
-      headers:Object.assign(supabaseHeaders(), {"Prefer":"resolution=merge-duplicates,return=minimal"}),
-      body:JSON.stringify(payload)
-    }).then(function(r){ if(!r.ok) throw new Error("shared save " + r.status); });
-  }
-  function pullSharedReport(key){
-    var wh = warehouseName(key);
-    var url = SUPABASE_URL + "/rest/v1/reports?warehouse=eq." + wh +
-      "&select=report_date,data&order=report_date.desc,updated_at.desc&limit=1";
-    return fetch(url, {headers:supabaseHeaders()})
-      .then(function(r){ if(!r.ok) throw new Error("shared load " + r.status); return r.json(); })
-      .then(function(rows){
-        if(!rows || !rows.length || !rows[0].data) return;
-        var value = rows[0].data;
-        if(!value.records || !value.records.length) return;
-        var label = value.dateLabel || labelFromIso(rows[0].report_date);
-        if(dateLabelSort(label) < dateLabelSort(SOURCES[key].dateLabel)) return;
-        if(value.rackUniverse && value.rackUniverse.length) RACK_UNIVERSE = value.rackUniverse;
-        applyUploaded(key, {
-          records:value.records, dateLabel:label,
-          emptyList:value.emptyList || null,
-          emptyMissingSections:value.emptyMissingSections
-        }, {save:false, notice:false, switchTo:false});
-      }).catch(function(){});
   }
   function loadSavedSources(){
     ["wh20", "adv"].forEach(function(key){
@@ -4016,25 +3959,18 @@ var MASTER = {"10000":["SF FOR 9535 COMPLIMENTS HONEY GARLIC",null,null,"FRESH",
   updateSourceLabels();
   renderAbout();
   startState();
-  loadSavedSources();
-  pullSharedReport("wh20");
-  pullSharedReport("adv");
+  window.__applyShared=function(key,value){applyUploaded(key,{records:value.records,dateLabel:value.dateLabel,emptyList:value.emptyList||null,emptyMissingSections:value.emptyMissingSections},{save:false,notice:false,switchTo:false})}; loadSavedSources();
 })();
 </script>
 
-<script id="drag-drop-upload">
+<script>
 (function(){
-  var ids=['uploadInput'];
-  function targetInput(){ for(var i=0;i<ids.length;i++){ var el=document.getElementById(ids[i]); if(el && el.offsetParent!==null) return el; } return document.getElementById(ids[0]); }
-  ['dragenter','dragover'].forEach(function(ev){ document.addEventListener(ev,function(e){ e.preventDefault(); document.body.style.outline='4px dashed #0a7'; }); });
-  ['dragleave','drop'].forEach(function(ev){ document.addEventListener(ev,function(e){ e.preventDefault(); document.body.style.outline=''; }); });
-  document.addEventListener('drop',function(e){
-    var files=e.dataTransfer && e.dataTransfer.files;
-    if(!files || !files.length) return;
-    var input=targetInput(); if(!input) return;
-    try{ input.files=files; }catch(err){}
-    input.dispatchEvent(new Event('change',{bubbles:true}));
-  });
+ var SB="https://rwmjbnslwhvvlvajasfr.supabase.co",K="sb_publishable_1WHkM40GgGx5YmVqslzolw_8ohG-5Hb";
+ function wh(k){return k==="wh20"?"warehouse20":"wh48"}
+ function iso(label){var m=String(label||"").match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/);if(!m)return new Date().toISOString().slice(0,10);var mon={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12}[m[2].toUpperCase()];return m[3]+"-"+String(mon).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0")}
+ window.__sbPush=function(k,v){var d=iso(v.dateLabel);fetch(SB+"/rest/v1/reports",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},body:JSON.stringify({id:wh(k)+"/"+d,warehouse:wh(k),report_date:d,data:v,updated_by:"cpm-inventory-query"})}).catch(function(){})};
+ window.__sbPull=function(){["warehouse20","wh48"].forEach(function(w){fetch(SB+"/rest/v1/reports?warehouse=eq."+w+"&order=report_date.desc&limit=1",{headers:{apikey:K,Authorization:"Bearer "+K}}).then(function(r){return r.json()}).then(function(rows){if(rows&&rows[0]&&rows[0].data&&window.__applyShared)window.__applyShared(w==="warehouse20"?"wh20":"adv",rows[0].data)}).catch(function(){})})};
+ setTimeout(function(){if(window.__sbPull)window.__sbPull()},1500);
 })();
 </script>
 </body>

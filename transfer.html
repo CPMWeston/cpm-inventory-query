@@ -145,8 +145,8 @@
     max-width:520px;width:100%;padding:16px}
   .shortcut-sheet p{font-size:22px;line-height:1.4;margin:0}
   .shortcut-sheet .btn{margin-top:14px;width:100%}
-  /* REPORT button menu: the one place a report is loaded from —
-     Upload file / Upload photo / Take photo / Shared folder */
+  /* REPORT button menu: Take photo / Select photo from gallery /
+     Choose a file (the shared transfers list, by number) */
   #reportSourcePopup{overflow-y:auto}
   .report-source-sheet h2{font-size:32px;margin:0;font-weight:800}
   .report-source-sheet .report-source-sub{color:var(--ink2);font-size:22px;margin:2px 0 12px}
@@ -155,8 +155,9 @@
   .report-source-sheet .report-source-btn{justify-content:flex-start;text-align:left;min-height:64px;
     flex-direction:column;align-items:flex-start;gap:0;padding:10px 14px}
   .report-source-btn small{font-size:19px;font-weight:600;color:var(--ink2);line-height:1.25}
-  .report-source-sheet #ghReportPanel{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
   .report-source-sheet #btnReportSourceClose{margin-top:14px}
+  .shared-list{display:grid;gap:8px;margin-top:12px}
+  .shared-list .status{margin-top:0}
   .report-file-input{position:absolute !important;width:1px !important;height:1px;min-height:0 !important;
     padding:0;border:0;opacity:0;pointer-events:none}
 
@@ -195,8 +196,6 @@
   .btn:disabled{opacity:.45;cursor:not-allowed}
   .btn.small{min-height:48px;padding:8px 12px;font-size:22px}
   .filepick{margin-top:8px}
-  .ghpdf-btn{display:block;width:100%;margin-top:6px;text-align:left}
-  .gh-folder-btn{display:flex;width:100%;margin-top:8px;text-decoration:none}
   .filepick label{display:block;font-size:19px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:0 0 3px}
   input[type=file]{width:100%;border:1px dashed var(--line);background:var(--surface2);color:var(--ink);
     border-radius:12px;padding:10px;font-size:24px;min-height:52px;font-family:inherit}
@@ -488,26 +487,18 @@
     <div class="tlist" id="transferList"></div>
   </section>
 
-  <!-- REPORT menu: tapping a transfer card's blue REPORT button opens
-       this sheet — the single place to load that transfer's report.
-       Upload file and Upload photo open the phone's pickers, Take
-       photo opens the report camera below, and Shared folder lists
-       the PDFs in CPMWeston/transfer-pdfs/transfers. Every choice
-       loads through the same report read as before. -->
+  <!-- REPORT menu: Take photo / Select photo from gallery /
+       Choose a file. Choose a file opens the shared transfers
+       list by transfer number. A report read from a photo is
+       uploaded to that same shared list by transfer number
+       as soon as it is read, and on every autosave after. -->
   <div class="shortcut-overlay hidden" id="reportSourcePopup" role="dialog" aria-modal="true" aria-labelledby="reportSourceTitle">
     <div class="shortcut-sheet report-source-sheet">
       <h2 id="reportSourceTitle">Load report</h2>
-      <p class="report-source-sub" id="reportSourceFor">Choose how to load this transfer's report.</p>
       <div class="report-source-options">
-        <button class="btn report-source-btn" id="btnReportUploadFile" type="button"><span>Upload file</span><small>PDF or report file from Files</small></button>
-        <button class="btn report-source-btn" id="btnReportUploadPhoto" type="button"><span>Upload photo</span><small>Photo of the report from your library</small></button>
-        <button class="btn report-source-btn" id="btnReportTakePhoto" type="button"><span>Take photo</span><small>Camera — tap 4 times, top to bottom</small></button>
-        <button class="btn report-source-btn" id="btnReportGithub" type="button" aria-expanded="false" aria-controls="ghReportPanel"><span>Shared folder</span><small>Pick a transfer report by transfer number — or drag and drop a file here</small></button>
-      </div>
-      <div id="ghReportPanel" class="hidden">
-        <div class="status" id="ghPdfStatus" style="margin-top:0">Loading the PDF list…</div>
-        <div id="ghPdfList"></div>
-        <a class="btn gh-folder-btn" href="https://github.com/CPMWeston/transfer-pdfs/tree/main/transfers" target="_blank" rel="noopener noreferrer">Open Shared folder</a>
+        <button class="btn report-source-btn" id="btnReportTakePhoto" type="button"><span>Take photo</span></button>
+        <button class="btn report-source-btn" id="btnReportUploadPhoto" type="button"><span>Select photo from gallery</span></button>
+        <button class="btn report-source-btn" id="btnReportChooseFile" type="button"><span>Choose a file</span></button>
       </div>
       <!-- No accept filter on the file input on purpose (same iOS
            UTI reason as the resume picker): every report file is
@@ -516,6 +507,19 @@
       <input class="report-file-input" type="file" id="fileReportFile" multiple aria-label="Upload a report file" />
       <input class="report-file-input" type="file" id="fileReportPhoto" accept="image/*" multiple aria-label="Upload a photo of the report" />
       <button class="btn" id="btnReportSourceClose" type="button">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Choose a file: the shared transfers, listed by transfer
+       number only. Tap one to load its report. -->
+  <div class="shortcut-overlay hidden" id="sharedDirectoryPopup" role="dialog" aria-modal="true" aria-labelledby="sharedDirectoryTitle">
+    <div class="shortcut-sheet report-source-sheet">
+      <h2 id="sharedDirectoryTitle">Choose a file</h2>
+      <div class="shared-list">
+        <div class="status" id="sharedFolderStatus"></div>
+        <div id="sharedFolderList" class="shared-list" style="margin-top:0"></div>
+      </div>
+      <button class="btn" id="btnSharedDirectoryClose" type="button">Cancel</button>
     </div>
   </div>
 
@@ -750,14 +754,14 @@
       <div class="farrow" aria-hidden="true">↓</div>
       <div class="fnode">
         <h4>Step 1 — Capture the report</h4>
-        <p>Tap the live camera screen to photograph the report. For a long report, tap <b>4 times, top to bottom</b> — the 4th tap merges the close-up sections and reads them by OCR automatically. Or tap the transfer card's blue <b>REPORT</b> button and choose <b>Upload file</b>, <b>Upload photo</b>, <b>Take photo</b> or <b>Shared folder</b>.</p>
+        <p>Tap the live camera screen to photograph the report. For a long report, tap <b>4 times, top to bottom</b> — the 4th tap merges the close-up sections and reads them by OCR automatically. Or tap the transfer card's blue <b>REPORT</b> button and choose <b>Take photo</b>, <b>Select photo from gallery</b>, or <b>Choose a file</b> — Choose a file lists the shared transfers by transfer number, tap one to load it. A report you read is uploaded to that shared list by its transfer number right away.</p>
         <p>Then check the <b>transfer number, ship date and warehouses</b>, and set <b>Door, Reefer and Trailer</b>.</p>
       </div>
       <div class="farrow" aria-hidden="true">↓</div>
       <div class="fnode">
         <h4>Step 2 — Read the skid IDs (Start Loading)</h4>
         <p>Tap the camera screen to read <b>one tag at a time</b>. Every verdict is <b>spoken out loud automatically</b> — there is no switch to turn on. Typing and voice input also work. Saying a skid ID by voice? <b>Say each digit one at a time</b>, slowly and clearly — <b>4847351</b> is spoken as <b>“four eight four seven three five one”</b>, so the app recognizes the pallet ID.</p>
-        <p>Every read — camera, typing or voice — <b>checks all open transfers at once</b>, not just the one on screen. The skid is marked loaded in the transfer it belongs to, and the banner <b>names that transfer</b>, for example <b>“Loaded — Transfer 2101585”</b>. You do not need to switch transfers first.</p>
+        <p>Every read — camera, typing or voice — <b>checks all open transfers at once</b>, not just the one on screen. The skid is marked loaded in the transfer it belongs to, and the banner <b>names that transfer</b>, for example <b>“Loaded — Transfer 2100894”</b>. You do not need to switch transfers first.</p>
         <div class="fverdicts"><span class="vok">Loaded — Transfer …</span><span class="vbad">Not on this transfer</span><span class="vwarn">Already loaded — Transfer …</span></div>
         <p>Progress <b>autosaves after every skid</b>.</p>
       </div>
@@ -784,8 +788,8 @@
     <ol>
       <li>Tap the camera box to open the camera. The <b>Transfer # prints at the top-left corner</b> of the report — it is read from the first (top) section, so keep it inside that first shot.</li>
       <li>Use the zoom (.5 / 1× / 2 / 3, or the Fine slider) so the print fills the frame. The report is captured in <b>4 close-up sections</b> — there is no button to start it: fill the frame with the <b>top</b> of the report and <b>tap the camera screen</b>, and that tap saves section 1 at once (no photo to OK, the camera stays live). Move down a little each tap, overlapping a row or two, and tap again for each next section, top to bottom. A bar under the camera counts the sections as you go; its <b>Cancel</b> stops early and keeps the sections already taken.</li>
-      <li>After the <b>4th tap</b> the app <b>merges all 4 photos and reads them by itself</b> — the process continues on its own, and there is no Read button. A row read twice is merged, not doubled — close-ups stay sharp where one whole-page photo would read blurry. You can also pick <b>2 to 4 close-up photos</b> at once with <b>REPORT → Upload photo</b> — they read together the same way, by themselves.</li>
-      <li>No paper copy? Tap <b>REPORT</b> on the transfer card: <b>Upload file</b> picks a PDF or report file from Files, <b>Upload photo</b> picks a photo from your library, and <b>Shared folder</b> lists the PDFs in the Shared folder — a PDF reads its text exactly, with no camera involved.</li>
+      <li>After the <b>4th tap</b> the app <b>merges all 4 photos and reads them by itself</b> — the process continues on its own, and there is no Read button. A row read twice is merged, not doubled — close-ups stay sharp where one whole-page photo would read blurry. You can also pick <b>2 to 4 close-up photos</b> at once with <b>REPORT → Select photo from gallery</b> — they read together the same way, by themselves.</li>
+      <li>No paper copy? Tap <b>REPORT</b> on the transfer card: <b>Take photo</b> opens the report camera, <b>Select photo from gallery</b> picks a photo of the report, and <b>Choose a file</b> lists the shared transfers by transfer number — tap one to load it with its loaded progress. A report read from a photo is uploaded to that shared list by transfer number as soon as it is read, so the team can pick it under Choose a file on any phone.</li>
       <li>Check the result: transfer number, ship date, warehouses, and every skid row (PID, best-before, qty). Fix anything wrong by tapping the field, add a missing row with <b>+ Add row</b>, then tap <b>Start Loading</b>.</li>
       <li>Fill in the header chips for this load — <b>Door</b>, <b>Trailer</b> and <b>Reefer</b> temp setting — before or while you load. The header's <b>Skids loaded</b> and <b>Cases loaded</b> totals and its status bar update by themselves as skids are marked loaded.</li>
     </ol>
@@ -794,7 +798,7 @@
     <ol>
       <li>Tap the <b>camera screen</b> and point it at the <b>printed 7-digit number</b> on a skid tag: the camera takes a <b>still photo</b> of the tag, reads the number from the photo, and turns off again — it never stays on recording while it waits. One tap per tag, and every read is checked at once. The number is read as text — it is not a barcode scan.</li>
       <li><b>Spoken verdicts — no hands, no paper.</b> There is no switch to turn on: every verdict on this step is spoken out loud <b>automatically</b>, so keep the volume up. The sound always plays <b>first</b>, then the voice. For a skid that belongs: the <b>correct chime</b>, then your recorded voice — <b>“Kasama sa transfer ang load na ito. Load mo na.”</b> — means the skid is on an open transfer and is marked loaded in it. For a skid that does not belong: the <b>error sound</b>, then your recorded voice — <b>“Hindi kasama sa transfer”</b> — means do not load it. <b>“Already loaded, transfer …”</b> is spoken when that tag was already counted in that transfer. You verify by hearing it — you never have to look at the phone or check the paper report.</li>
-      <li><b>Green banner + correct sound</b> = the skid is on one of the open transfers and is now marked loaded in that transfer — the banner shows which one, for example <b>“Loaded — Transfer 2101585”</b>. An <b>“ALREADY LOADED — Transfer …”</b> banner also names its transfer. <b>Red banner + error sound</b> = rejected — that skid is on none of the open transfers. Every read lands in the <b>Loaded</b>, <b>To load</b>, or <b>Rejected</b> list of the transfer it matched (a rejected read goes on the list of the transfer on screen).</li>
+      <li><b>Green banner + correct sound</b> = the skid is on one of the open transfers and is now marked loaded in that transfer — the banner shows which one, for example <b>“Loaded — Transfer 2100894”</b>. An <b>“ALREADY LOADED — Transfer …”</b> banner also names its transfer. <b>Red banner + error sound</b> = rejected — that skid is on none of the open transfers. Every read lands in the <b>Loaded</b>, <b>To load</b>, or <b>Rejected</b> list of the transfer it matched (a rejected read goes on the list of the transfer on screen).</li>
       <li>Tag too small or too far? Use the zoom. Keep the tag flat and inside the frame.</li>
       <li>You can also <b>type the PID</b> and tap <b>Check</b>, or <b>say the 7-digit number out loud</b> — voice input listens while you are on this step (the <b>Voice</b> button turns it off). When you say a skid ID by voice, <b>say each digit one at a time, slowly and clearly</b>, so the app recognizes the pallet ID — for example, <b>4847351</b> is spoken as <b>“four eight four seven three five one”</b>.</li>
       <li><b>Test ✓</b> and <b>Test ✗</b> play the two sounds so you know them before you start. Sounds play at maximum — keep the phone volume up too.</li>
@@ -811,7 +815,7 @@
 
     <h3>More than one transfer at once</h3>
     <p>Tap <b>+ Add transfer</b> to open another one. Each open transfer keeps its own report, skids, loaded progress, and its own door, trailer and reefer setting — the header chips swap to the transfer you switch to, and each card shows its own loading status bar with its skids and cases loaded. Tap its card in the <b>Open transfers</b> bar to switch, and the <b>×</b> on a card closes only that transfer.</p>
-    <p><b>You do not need to switch before reading a skid.</b> When several transfers are open — for example, several transfers loading into one trailer — every skid read (camera, typing or voice) <b>checks all open transfers at once</b>. If the skid is on one of them, it is marked loaded in <b>that</b> transfer, the banner shows its number (<b>“Loaded — Transfer 2101585”</b>, or <b>“ALREADY LOADED — Transfer …”</b> if it was already counted there), and the verdict is spoken out loud as always. That transfer's progress and autosave update right away, even while another transfer is on screen. If the skid is on none of the open transfers, it is rejected as before. If the last skid of a transfer that is <b>not</b> on screen is loaded this way, its card simply shows it complete — the finish sheet only opens by itself for the transfer on screen.</p>
+    <p><b>You do not need to switch before reading a skid.</b> When several transfers are open — for example, several transfers loading into one trailer — every skid read (camera, typing or voice) <b>checks all open transfers at once</b>. If the skid is on one of them, it is marked loaded in <b>that</b> transfer, the banner shows its number (<b>“Loaded — Transfer 2100894”</b>, or <b>“ALREADY LOADED — Transfer …”</b> if it was already counted there), and the verdict is spoken out loud as always. That transfer's progress and autosave update right away, even while another transfer is on screen. If the skid is on none of the open transfers, it is rejected as before. If the last skid of a transfer that is <b>not</b> on screen is loaded this way, its card simply shows it complete — the finish sheet only opens by itself for the transfer on screen.</p>
 
     <h3>Autosave, save progress &amp; resume</h3>
     <p><b>Autosave runs by itself.</b> Every time a skid is loaded (or rejected) on Step 2, the app rebuilds the full save — transfer number, ship date, warehouses, every skid row, which skids are loaded and when, and the rejected reads — and the green <b>Autosave</b> bar shows the time it saved. Where a WMS folder has been picked (desktop), the files are also written straight into <b>WMS / &lt;transfer number&gt; /</b> on every skid, with no tap needed.</p>
@@ -825,7 +829,7 @@
 
     <h3>Good to know</h3>
     <ul>
-      <li>Your transfer <b>files</b> stay on <b>your own phone</b> — they save into your Files app, and anyone else using the app on their phone gets their own separate copy and files. Loading progress is the one exception: the transfer number, door, trailer, reefer, warehouses and totals, and each skid as it is loaded or rejected, are shared automatically with the <b>Transfer Loading Monitor</b> so a supervisor can follow the load live.</li>
+      <li>Your transfer <b>files</b> save into your own Files app. Worked transfers also save to the shared list by transfer number — the skid list, loaded progress and report text — so they list under <b>REPORT → Choose a file</b> for the team and can be loaded from there on any phone. Loading progress is also shared automatically with the <b>Transfer Loading Monitor</b> so a supervisor can follow the load live.</li>
       <li>Allow <b>camera</b> access when the phone asks (and the <b>microphone</b>, if you want voice input).</li>
       <li>Use the <b>Add Transfer Verification to Home Shortcut</b> bar at the top to add Transfer Verification to your home screen — it opens full screen, with its own icon and no browser bar. In Safari: tap Share, then “Add to Home Screen”. In Google Chrome on iPhone: tap the ••• menu, then “Add to Home Screen”. In Chrome on Android: tap the ⋮ menu, then “Add to Home screen”.</li>
     </ul>
@@ -2531,6 +2535,9 @@ function readRows(){
 }
 function refreshStep1(){
   var rows=readRows();
+  /* Keep the shared list current while the report is checked and
+     fixed on Step 1 (transfer number typed, row corrected). */
+  if(currentStep===1 && rows.length && ($("fTransfer").value||"").trim()) scheduleSharedReportPush();
   $("rowsEmpty").style.display = $("skidRows").children.length? "none":"block";
   $("btnToStep2").disabled = rows.length===0;
   $("btnDownloadTemp").disabled = rows.length===0;
@@ -2648,6 +2655,7 @@ function applyReportRead(res, exact){
   if(!exact){ var fr=fixRows(rows); rows=fr.rows; fixed=fr.fixed; }
   if(rows.length){
     setRows(rows);
+    pushReportToShared(rows);
     try{ monitorEnsureTransfer(monitorSnapshotFromRows(rows, tn)); }catch(e){}
     var tot=rows.reduce(function(s,r){ return s+(parseInt(r.qty,10)||0); },0);
     /* The summary is laid out as organized rows in this same status
@@ -2979,9 +2987,9 @@ function openPdfReport(f){
   /* A PDF transfer shipping report: read its embedded text first
      (exact), falling back to OCR on the rendered pages — see
      readPdfReport. There is no photo to preview, so the camera box
-     names the file instead. The Files picker and the GitHub PDF
-     list both load through here, so a downloaded PDF is read
-     exactly like a picked one. */
+     names the file instead. The gallery picker and a dropped file both
+     load through here, so a dropped PDF is read exactly like a
+     picked one. */
   capturedBlob=f; capturedExt="pdf";
   $("reportImg").classList.add("hidden"); $("video1").classList.add("hidden");
   $("cammsg1").innerHTML="<div>PDF report: "+esc(f.name)+"</div>";
@@ -2989,24 +2997,19 @@ function openPdfReport(f){
   readPdfReport(f);
 }
 /* ---------------- REPORT button: load a report ----------------
-   The blue REPORT button on a transfer card is the single place to
-   load that transfer's report. It opens a sheet with four choices:
-   Upload file (Files picker), Upload photo (photo library), Take
-   photo (the report camera and its 4-tap section capture), and
-   Shared folder (the PDF list below). Whichever is picked, the
-   report is read the same way as before — transfer number, ship
-   date, warehouses, skid rows and totals fill Step 1 and the card
-   updates from "No report read yet". Tapping REPORT on a transfer
-   that is not on screen switches to that transfer first, so the
-   report always lands on the card that was tapped. */
+   The blue REPORT button on a transfer card opens three choices
+   only: Take photo (report camera, 4-tap sections), Select photo
+   from gallery (photo library), and Choose a file (the shared
+   transfers list by transfer number). A report read from a photo
+   uploads to that shared list by transfer number as soon as it
+   is read (pushReportToShared) and on every autosave after.
+   Tapping REPORT on a transfer that is not on screen switches to
+   that transfer first, so the report lands on the tapped card. */
 function openReportSource(id){
   if(id && id!==activeId) switchToTransfer(id);
   if(currentStep!==1) showStep(1);
-  var no=($("fTransfer").value||"").trim();
-  $("reportSourceFor").textContent=(no? "Transfer "+no+" — " : "New transfer — ")+"choose how to load its report.";
-  $("ghReportPanel").classList.add("hidden");
-  $("btnReportGithub").setAttribute("aria-expanded","false");
   $("reportSourcePopup").classList.remove("hidden");
+  try{ $("btnReportTakePhoto").focus({preventScroll:true}); }catch(e){ $("btnReportTakePhoto").focus(); }
 }
 function closeReportSource(){
   $("reportSourcePopup").classList.add("hidden");
@@ -3016,21 +3019,21 @@ $("reportSourcePopup").addEventListener("click",function(e){
   if(e.target===$("reportSourcePopup")) closeReportSource();
 });
 /* The sheet stays open behind the phone's picker: cancelling the
-   picker lands back on the four choices, picking a file closes it. */
-$("btnReportUploadFile").addEventListener("click",function(){ $("fileReportFile").click(); });
+   picker lands back on the choices, picking a file closes it. */
 $("btnReportUploadPhoto").addEventListener("click",function(){ $("fileReportPhoto").click(); });
+$("btnReportChooseFile").addEventListener("click",function(){
+  closeReportSource();
+  $("sharedDirectoryPopup").classList.remove("hidden");
+  loadSharedFolder(true);
+});
+function closeSharedDirectory(){ $("sharedDirectoryPopup").classList.add("hidden"); }
+$("btnSharedDirectoryClose").addEventListener("click",closeSharedDirectory);
+$("sharedDirectoryPopup").addEventListener("click",function(e){ if(e.target===$("sharedDirectoryPopup")) closeSharedDirectory(); });
 $("btnReportTakePhoto").addEventListener("click",function(){
   closeReportSource();
   if(currentStep!==1) showStep(1);
   $("cambox1").scrollIntoView({behavior:"smooth",block:"center"});
   openReportCamera();
-});
-$("btnReportGithub").addEventListener("click",function(){
-  var panel=$("ghReportPanel");
-  var show=panel.classList.contains("hidden");
-  panel.classList.toggle("hidden",!show);
-  this.setAttribute("aria-expanded",show?"true":"false");
-  if(show) loadGithubPdfList();
 });
 function isImageFile(f){
   return !!f && (/^image\//.test(f.type||"") || /\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name||""));
@@ -3083,14 +3086,14 @@ function handleReportFiles(picked){
     readText.then(function(text){
       var rows=parseReportText(text);
       if(rows.length) applyReportRead({text:text, rows:rows, headerText:"", digits:""}, true);
-      else $("ocrStatus").innerHTML="<b>No skid rows found in that file.</b> Tap REPORT and choose a PDF, a photo, or the Shared folder.";
+      else $("ocrStatus").innerHTML="<b>No skid rows found in that file.</b> Tap REPORT and take a photo, select a photo from the gallery, or choose a file.";
     }).catch(function(){
-      $("ocrStatus").innerHTML="<b>Couldn't open that file.</b> Tap REPORT and choose a PDF, a photo, or the Shared folder.";
+      $("ocrStatus").innerHTML="<b>Couldn't open that file.</b> Tap REPORT and take a photo, select a photo from the gallery, or choose a file.";
     });
     return;
   }
   if(!isImageFile(f)){
-    $("ocrStatus").innerHTML="<b>That file can't be read as a report.</b> Tap REPORT and choose a PDF, a photo, or the Shared folder.";
+    $("ocrStatus").innerHTML="<b>That file can't be read as a report.</b> Tap REPORT and take a photo, select a photo from the gallery, or choose a file.";
     toast("That file can't be read as a report");
     return;
   }
@@ -3107,82 +3110,246 @@ function handleReportFiles(picked){
     handleReportFiles(files);
   });
 });
+/* A report file or photo dropped on the REPORT menu still loads
+   through handleReportFiles (desktop), with no visible drop
+   area. Drops outside the menu are swallowed so the browser
+   never navigates away from the app to open the dropped file. */
+(function(){
+  var popup=$("reportSourcePopup");
+  function hasFiles(e){
+    var t=e.dataTransfer && e.dataTransfer.types;
+    return !!t && Array.prototype.indexOf.call(t,"Files")!==-1;
+  }
+  popup.addEventListener("dragover",function(e){ if(hasFiles(e)){ e.preventDefault(); e.dataTransfer.dropEffect="copy"; } });
+  popup.addEventListener("drop",function(e){
+    e.preventDefault();
+    var files=Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files)||[]);
+    if(files.length) handleReportFiles(files);
+  });
+  window.addEventListener("dragover",function(e){ if(hasFiles(e)) e.preventDefault(); });
+  window.addEventListener("drop",function(e){ if(hasFiles(e)) e.preventDefault(); });
+})();
 
-/* ---------------- Open PDF from GitHub ----------------
-   The default place for transfer PDFs: the public "transfers"
-   folder of the CPMWeston/transfer-pdfs repo on GitHub. The list
-   comes from the GitHub contents API; tapping a name downloads
-   that PDF and loads it through openPdfReport — the same read a
-   PDF picked from Files gets (same parsing, transfer number,
-   skids and totals). An empty folder or an unreachable GitHub
-   just shows a plain message here; the Upload file choice keeps
-   working either way. The list reloads when Step 1 is shown,
-   throttled so stepping back and forth does not spam the API. */
-var GH_PDF_API="https://api.github.com/repos/CPMWeston/transfer-pdfs/contents/transfers";
-var ghPdfLastLoad=0;
-function ghPdfStatus(msg){ var el=$("ghPdfStatus"); if(el) el.innerHTML=msg; }
-function loadGithubPdfList(force){
-  var list=$("ghPdfList"); if(!list) return;
-  if(!force && Date.now()-ghPdfLastLoad<60000) return;
-  ghPdfLastLoad=Date.now();
+/* ---------------- Shared transfers (Choose a file) ----------------
+   Choose a file lists the transfers saved in the shared locker
+   by transfer number, newest first — numbers only, no extra
+   text. Tapping one loads it (skid list and loaded progress,
+   exactly as resuming its autosave file does). Reports read in
+   the app upload here by transfer number as soon as they are
+   read (pushReportToShared) and on every autosave
+   (pushSharedTransfer), so the list everyone picks from is the
+   same latest list. */
+var SUPABASE_URL="https://rwmjbnslwhvvlvajasfr.supabase.co";
+var SUPABASE_KEY="sb_publishable_1WHkM40GgGx5YmVqslzolw_8ohG-5Hb";
+function supabaseHeaders(){
+  return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"};
+}
+function pushSharedTransfer(data, txt){
+  var no=String((data&&data.transfer)||"").trim();
+  if(!no) return;
+  fetch(SUPABASE_URL+"/rest/v1/transfers?on_conflict=transfer_number",{
+    method:"POST",
+    headers:Object.assign(supabaseHeaders(),{"Prefer":"resolution=merge-duplicates,return=minimal"}),
+    body:JSON.stringify({transfer_number:no,data:{progress:data,text:txt},updated_at:new Date().toISOString(),updated_by:"transfer-verification"})
+  }).then(function(){ sharedFolderLastLoad=0; }).catch(function(){});
+}
+/* Upload a just-read report to the shared list right away, keyed
+   by its transfer number, so Choose a file lists it for the team
+   without waiting for Start Loading or an autosave. Loaded flags
+   already on this transfer are kept. No transfer number read yet
+   means nothing to file it under — typing the number (or fixing a
+   row) re-runs this through scheduleSharedReportPush. */
+function pushReportToShared(rows){
+  var no=($("fTransfer").value||"").trim();
+  rows=rows||readRows();
+  if(!/^\d{7,}$/.test(no) || !rows.length) return;
+  var loadedByPid={};
+  (state.expected||[]).forEach(function(r){ if(r.loaded) loadedByPid[r.pid]=r.loadedAt||""; });
+  var anyLoaded=Object.keys(loadedByPid).length>0;
+  var data={ app:"transfer", kind:"progress", version:2, transfer:no,
+    shipDate:($("fShipDate").value||"").trim(),
+    from:cleanWh(($("fFrom").value||"").trim()), to:cleanWh(($("fTo").value||"").trim()),
+    door:state.door||"", trailer:state.trailer||"", reefer:state.reefer||"",
+    savedAt:new Date().toISOString(), progress:anyLoaded, step:currentStep,
+    skids:rows.map(function(r){ return {pid:r.pid, bb:r.bb||"", qty:r.qty||"",
+      loaded:Object.prototype.hasOwnProperty.call(loadedByPid,r.pid),
+      loadedAt:loadedByPid[r.pid]||""}; }),
+    rejected:(state.rejected||[]).map(function(r){ return {pid:r.pid, at:r.at, source:r.source||""}; }) };
+  pushSharedTransfer(data, embeddedBlock(data));
+}
+var sharedPushTimer=null;
+function scheduleSharedReportPush(){
+  if(sharedPushTimer) clearTimeout(sharedPushTimer);
+  sharedPushTimer=setTimeout(function(){ sharedPushTimer=null; pushReportToShared(); }, 800);
+}
+var sharedFolderLastLoad=0;
+function sharedFolderStatus(msg){ var el=$("sharedFolderStatus"); if(el) el.innerHTML=msg; }
+/* One shared row, whatever shape it was saved in, as the clean
+   transfer shape openSharedTransfer loads: the app's own
+   {progress:{skids:[{pid,bb,qty,loaded}]}, text} first, then the
+   flat example shape ({skids:["4847767",…], rows:[{pid}], text /
+   report_text:"…report…"} — transfer 2101585), where the report
+   text carries the best-before and quantity the bare ID list
+   lacks. Text details fill pid-only rows; the row's own transfer
+   number wins over anything read out of the text. */
+function sharedTransferData(row){
+  var raw=(row && row.data) || {};
+  var data=null;
+  try{ data=normalizeProgressData(raw.progress); }catch(e){}
+  if(!data){ try{ data=parseEmbeddedData(raw.text); }catch(e){} }
+  if(!data){ try{ data=normalizeProgressData(raw); }catch(e){} }
+  var text=raw.text || raw.report_text || "";
+  var textRows=[];
+  try{ textRows=parseReportText(text); }catch(e){}
+  if(textRows.length){
+    if(!data){
+      data={ transfer:"", shipDate:"", from:"", to:"", door:"", trailer:"", reefer:"",
+        progress:false, rejected:[],
+        skids:textRows.map(function(r){ return {pid:r.pid, bb:r.bb||"", qty:r.qty||"", loaded:false, loadedAt:""}; }) };
+    }else{
+      /* The saved list decides which skids belong; the text only
+         fills in best-before / quantity a pid-only list lacks.
+         (A worked transfer's text also names rejected scans —
+         those must never join the skid list.) */
+      var textByPid={};
+      textRows.forEach(function(r){ textByPid[r.pid]=r; });
+      data.skids.forEach(function(s){
+        var r=textByPid[s.pid]; if(!r) return;
+        if(!s.bb && r.bb) s.bb=r.bb;
+        if(!s.qty && r.qty) s.qty=r.qty;
+      });
+    }
+    if(!data.shipDate) data.shipDate=extractShipDate(text);
+    if(!data.from || !data.to){
+      var wh=extractWarehouses(text);
+      var wm=String(text).match(/warehouse\s*(\d{1,3})\s*(?:→|->|to)\s*warehouse\s*(\d{1,3})/i);
+      if(!data.from) data.from=wh.from || (wm? wm[1] : "");
+      if(!data.to) data.to=wh.to || (wm? wm[2] : "");
+    }
+  }
+  if(data && !data.transfer && row && row.transfer_number) data.transfer=String(row.transfer_number).trim();
+  return (data && data.skids && data.skids.length)? data : null;
+}
+function sharedTransferSummary(row){
+  var data=null;
+  try{ data=sharedTransferData(row); }catch(e){}
+  var skids=(data && data.skids) || [];
+  var loaded=skids.filter(function(s){ return s && s.loaded; }).length;
+  var bits=[];
+  if(skids.length) bits.push(skids.length+" skids · "+loaded+" loaded");
+  if(row && row.updated_at){
+    var d=new Date(row.updated_at);
+    if(!isNaN(d)) bits.push("updated "+d.toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}));
+  }
+  return bits.join(" · ");
+}
+function loadSharedFolder(force){
+  var list=$("sharedFolderList"); if(!list) return;
+  if(!force && list.children.length && Date.now()-sharedFolderLastLoad<60000) return;
+  sharedFolderLastLoad=Date.now();
   list.innerHTML="";
-  ghPdfStatus("Loading the PDF list…");
-  fetch(GH_PDF_API,{headers:{"Accept":"application/vnd.github+json"}}).then(function(r){
+  sharedFolderStatus("Loading…");
+  fetch(SUPABASE_URL+"/rest/v1/transfers?select=transfer_number,updated_at,data&order=updated_at.desc&limit=50",
+        {headers:supabaseHeaders()}).then(function(r){
     if(!r.ok) throw new Error("http "+r.status);
     return r.json();
-  }).then(function(items){
-    var pdfs=(items||[]).filter(function(it){
-      return it && it.type==="file" && /\.pdf$/i.test(it.name||"") && it.download_url;
-    });
-    if(!pdfs.length){
-      ghPdfStatus("No PDFs in the Shared folder yet — choose Upload file or Upload photo above instead.");
+  }).then(function(rows){
+    rows=(rows||[]).filter(function(row){ return row && String(row.transfer_number||"").trim(); });
+    if(!rows.length){
+      sharedFolderStatus("No files yet.");
       return;
     }
-    ghPdfStatus(pdfs.length===1? "1 PDF in the Shared folder — tap it to open it:"
-                                : pdfs.length+" PDFs in the Shared folder — tap one to open it:");
-    pdfs.forEach(function(it){
+    sharedFolderStatus("");
+    rows.forEach(function(row){
       var b=document.createElement("button");
-      b.type="button"; b.className="btn ghpdf-btn";
-      b.textContent=it.name;
-      b.addEventListener("click",function(){ openGithubPdf(it, b); });
+      b.type="button"; b.className="btn report-source-btn shared-transfer-btn";
+      var title=document.createElement("span");
+      title.textContent="Transfer "+row.transfer_number;
+      var sub=document.createElement("small");
+      sub.textContent=sharedTransferSummary(row) || "Tap to load this transfer";
+      b.appendChild(title); b.appendChild(sub);
+      b.addEventListener("click",function(){ openSharedTransfer(row, b); });
       list.appendChild(b);
     });
   }).catch(function(){
-    ghPdfStatus("Couldn't reach the Shared folder — check the connection, or choose Upload file above.");
+    sharedFolderStatus("Couldn't load the list — check the connection.");
     var b=document.createElement("button");
     b.type="button"; b.className="btn"; b.style.marginTop="6px";
     b.textContent="Try again";
-    b.addEventListener("click",function(){ loadGithubPdfList(true); });
+    b.addEventListener("click",function(){ loadSharedFolder(true); });
     list.appendChild(b);
   });
 }
-function openGithubPdf(it, btn){
-  ghPdfStatus("Downloading "+esc(it.name)+"…");
+function openSharedTransfer(row, btn){
+  var data=null;
+  try{ data=sharedTransferData(row); }catch(e){}
+  if(!data || !data.skids || !data.skids.length){
+    sharedFolderStatus("Transfer "+esc(String((row&&row.transfer_number)||""))+" has no skid list saved yet.");
+    return;
+  }
+  /* A row saved in any other shape (the flat example format) is
+     re-saved in the app's exact format as it loads, so the shared
+     list holds one format from then on. */
+  var rawProg=row && row.data && row.data.progress;
+  if(!(rawProg && rawProg.skids && rawProg.skids.length)){
+    var exact={ app:"transfer", kind:"progress", version:2, transfer:data.transfer,
+      shipDate:data.shipDate||"", from:cleanWh(data.from), to:cleanWh(data.to),
+      door:data.door||"", trailer:data.trailer||"", reefer:data.reefer||"",
+      savedAt:new Date().toISOString(), progress:!!data.progress, step:data.progress?2:1,
+      skids:data.skids.map(function(s){ return {pid:s.pid, bb:s.bb||"", qty:s.qty||"",
+        loaded:!!s.loaded, loadedAt:s.loadedAt||""}; }),
+      rejected:(data.rejected||[]).map(function(r){ return {pid:r.pid, at:r.at, source:r.source||""}; }) };
+    pushSharedTransfer(exact, embeddedBlock(exact));
+  }
   if(btn) btn.disabled=true;
-  fetch(it.download_url).then(function(r){
-    if(!r.ok) throw new Error("http "+r.status);
-    return r.blob();
-  }).then(function(blob){
-    var f=null;
-    try{ f=new File([blob], it.name, {type:"application/pdf"}); }catch(e){}
-    if(!f){
-      ghPdfStatus("This browser couldn't open that PDF — choose Upload file above instead.");
-      if(btn) btn.disabled=false;
-      return;
-    }
-    /* The same preamble the Files picker runs before a read. */
-    stopCamera();
-    $("frame1").classList.remove("guide");
-    pendingPhoto=null; pendingSource=null; hideCapActions();
-    multiMode=false; sectionPhotos=[]; renderSectionStrip();
-    ghPdfStatus("Opened "+esc(it.name)+" from shared folder.");
-    closeReportSource();
-    openPdfReport(f);
-  }).catch(function(){
-    ghPdfStatus("That PDF couldn't be downloaded — check the connection and try again, or choose Upload file above.");
-    if(btn) btn.disabled=false;
-  });
+  closeReportSource(); closeSharedDirectory();
+  stopCamera();
+  /* Load as its own open transfer, the same way resuming an
+     autosave file does: switch to it if it is already open, add a
+     new open transfer if the current one has work in it, reuse a
+     fresh untouched one. */
+  var existing=null;
+  if(data.transfer){
+    for(var xi=0;xi<transfers.length;xi++){ if(transfers[xi].transferNo===String(data.transfer)) existing=transfers[xi]; }
+  }
+  var curT=getActive();
+  if(existing && existing.id!==activeId){ captureFormToTransfer(curT); loadTransfer(existing); }
+  else if(!existing){
+    var curBusy= curT && (curT.transferNo || (curT.draftRows&&curT.draftRows.length) || (curT.expected&&curT.expected.length)
+      || $("fTransfer").value.trim() || readRows().length || state.expected.length);
+    if(curBusy){ captureFormToTransfer(curT); var nt=newTransferObj(); transfers.push(nt); loadTransfer(nt); }
+  }
+  if(data.transfer) $("fTransfer").value=data.transfer;
+  if(data.shipDate) $("fShipDate").value=data.shipDate;
+  if(data.from) $("fFrom").value=data.from;
+  if(data.to) $("fTo").value=data.to;
+  state.door=data.door||""; state.trailer=data.trailer||""; state.reefer=data.reefer||""; syncHeroDockFields();
+  $("mTransfer").textContent=$("fTransfer").value.trim()||"—"; updateRoute();
+  if(data.progress){
+    state.transferNo=$("fTransfer").value.trim(); state.shipDate=$("fShipDate").value.trim();
+    state.from=(whVal($("fFrom").value)==="—" ? "20" : whVal($("fFrom").value)); state.to=whVal($("fTo").value);
+    state.expected=data.skids.map(function(s){
+      return {pid:String(s.pid||"").replace(/\D/g,""), bb:s.bb||"", qty:(s.qty==null?"":String(s.qty)), loaded:!!s.loaded, loadedAt:s.loadedAt||""};
+    }).filter(function(r){ return r.pid; });
+    state.rejected=(data.rejected||[]).filter(function(r){ return r && r.pid; });
+    setRows(state.expected.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty}; }));
+    showStep(2); renderVerify();
+    primeVoiceClips(); /* the tap that picked the transfer unlocks the verdict clips */
+    var done=state.expected.filter(function(r){ return r.loaded; }).length;
+    resumeStatus("<b>Loaded transfer "+esc(state.transferNo||"")+" </b> — "+done+" of "+state.expected.length+" skids already loaded. Loading continues on Step 2.");
+    toast("Transfer "+(state.transferNo||"")+" loaded — "+done+" of "+state.expected.length+" loaded");
+  }else{
+    setRows(data.skids);
+    showStep(1);
+    resumeStatus("<b>Loaded transfer "+esc(data.transfer||"")+" </b> — "+data.skids.length+" skids. Check the rows, then tap <b>Start Loading</b>.");
+    toast(data.skids.length+" skids loaded");
+  }
+  var at2=getActive(); if(at2) captureFormToTransfer(at2);
+  autosaveProgress();
+  try{ monitorEnsureTransfer(monitorSnapshotFor(getActive())); }catch(e){}
+  renderTransferList();
 }
+
 $("btnAddRow").addEventListener("click",function(){ addRow("","",""); refreshStep1(); });
 $("btnParsePaste").addEventListener("click",function(){
   var txt=$("pasteText").value;
@@ -3192,7 +3359,7 @@ $("btnParsePaste").addEventListener("click",function(){
   if(sd && !$("fShipDate").value) $("fShipDate").value=sd;
   applyWarehouses(extractWarehouses(txt), true);
   rows=fixRows(rows).rows;
-  if(rows.length){ setRows(rows); toast(rows.length+" skids read from pasted text"); }
+  if(rows.length){ setRows(rows); pushReportToShared(rows); toast(rows.length+" skids read from pasted text"); }
   else toast("No 7-digit skid IDs found in that text");
 });
 $("btnDownloadTemp").addEventListener("click",function(){
@@ -3209,6 +3376,7 @@ $("btnDownloadTemp").addEventListener("click",function(){
     if(id==="fTransfer"){
       /* Keep the hero status bar's transfer number in step. */
       if(state.expected && state.expected.length){ var ht3=heroTotalsFromExpected(); setHeroProgress(ht3.loaded, ht3.total, ht3.loadedCases, ht3.totalCases); }
+      if(currentStep===1) scheduleSharedReportPush();
       else refreshStep1();
     }
   });
@@ -3483,7 +3651,6 @@ function showStep(n){
     $("panel"+i).classList.toggle("hidden", i!==n);
   });
   renderTransferList();
-  if(n===1){ loadGithubPdfList(); }
   if(n!==2){ stopScanning(); }
   window.scrollTo({top:0,behavior:"smooth"});
   if(n===2 && state.expected.length){
@@ -4613,57 +4780,90 @@ function normalizeProgressData(d){
   /* Accept every file shape this app has ever saved: the progress
      .json, the capture transfer-<no>.json (rows only, no loaded
      flags), and the data parsed back out of a finished .txt report.
-     Returns one clean shape, or null when there is nothing to
-     resume. Field-name and type differences (transfer vs
-     transferNo, numeric qty, a "—" warehouse) are ironed out here
-     so a file saved by any version opens in this one. */
+     Also accept the flat shape a shared-folder row can arrive in
+     (transfer 2101585's example row): no progress wrapper, skids as
+     bare ID strings next to pid-only rows, transfer_number /
+     transferNumber for the number, and a repeated skid at the end
+     (the report's note line naming it again). Returns one clean
+     shape, or null when there is nothing to resume. Field-name and
+     type differences (transfer vs transferNo, numeric qty, a "—"
+     warehouse) are ironed out here so a file saved by any version
+     opens in this one. */
   if(!d || typeof d!=="object") return null;
-  var skidsIn=d.skids || d.rows || d.expected || null;
-  if(!skidsIn || !skidsIn.length) return null;
-  var skids=[];
-  skidsIn.forEach(function(s){
-    if(!s) return;
-    var pid=String(s.pid!=null? s.pid : (s.id!=null? s.id : "")).replace(/\D/g,"");
-    if(!pid) return;
-    skids.push({ pid:pid, bb:String(s.bb!=null? s.bb : (s.bestBefore||"")).trim(),
-      qty:(s.qty==null? "" : String(s.qty).replace(/[^\d]/g,"")),
-      loaded:!!(s.loaded || s.isLoaded), loadedAt:s.loadedAt||"" });
+  /* Unwrap a shared row's {progress:…} / {data:…} envelope when the
+     envelope itself carries no skid list of its own. */
+  if(!d.skids && !d.rows && !d.expected){
+    if(d.progress && typeof d.progress==="object") return normalizeProgressData(d.progress);
+    if(d.data && typeof d.data==="object") return normalizeProgressData(d.data);
+    return null;
+  }
+  /* Merge every list the shape carries (skids / rows / expected),
+     deduped by PID: a pid-only entry and a detailed entry for the
+     same skid become one row with the details kept. */
+  var skids=[], byPid={};
+  ["skids","rows","expected"].forEach(function(key){
+    var list=d[key];
+    if(!list || !list.length) return;
+    list.forEach(function(s){
+      if(s==null) return;
+      var pid, bb="", qty="", loaded=false, loadedAt="";
+      if(typeof s==="string" || typeof s==="number"){
+        pid=String(s).replace(/\D/g,"");
+      }else{
+        pid=String(s.pid!=null? s.pid : (s.id!=null? s.id :
+          (s.skid!=null? s.skid : (s.skid_id!=null? s.skid_id : (s.skidId||""))))).replace(/\D/g,"");
+        bb=String(s.bb!=null? s.bb : (s.bestBefore!=null? s.bestBefore :
+          (s.best_before!=null? s.best_before : (s["best-before"]||"")))).trim();
+        var q=s.qty!=null? s.qty : (s.quantity!=null? s.quantity : s.cases);
+        qty=(q==null? "" : String(q).replace(/[^\d]/g,""));
+        loaded=!!(s.loaded || s.isLoaded);
+        loadedAt=s.loadedAt||"";
+      }
+      if(!pid) return;
+      var prev=byPid[pid];
+      if(prev){
+        if(!prev.bb && bb) prev.bb=bb;
+        if(!prev.qty && qty) prev.qty=qty;
+        if(loaded && !prev.loaded){ prev.loaded=true; prev.loadedAt=loadedAt; }
+        return;
+      }
+      var row={ pid:pid, bb:bb, qty:qty, loaded:loaded, loadedAt:loadedAt };
+      byPid[pid]=row; skids.push(row);
+    });
   });
   if(!skids.length) return null;
   var rej=[];
   (d.rejected||[]).forEach(function(r){
     if(r && r.pid) rej.push({ pid:String(r.pid).replace(/\D/g,""), at:r.at||"", source:r.source||"resumed file" });
   });
-  return { transfer:String(d.transfer!=null? d.transfer : (d.transferNo!=null? d.transferNo : "")).trim(),
-    shipDate:String(d.shipDate||"").trim(),
-    from:cleanWh(d.from), to:cleanWh(d.to),
+  var transferNo=d.transfer!=null? d.transfer : (d.transferNo!=null? d.transferNo :
+    (d.transferNumber!=null? d.transferNumber : (d.transfer_number!=null? d.transfer_number : "")));
+  return { transfer:String(transferNo).trim(),
+    shipDate:String(d.shipDate||d.ship_date||"").trim(),
+    from:cleanWh(d.from!=null? d.from : (d.fromWh!=null? d.fromWh : d.from_warehouse)),
+    to:cleanWh(d.to!=null? d.to : (d.toWh!=null? d.toWh : d.to_warehouse)),
     door:String(d.door||"").trim(), trailer:String(d.trailer||"").trim(), reefer:String(d.reefer||"").trim(),
-    progress:!!(d.progress || d.kind==="progress" || skids.some(function(s){ return s.loaded; })),
+    /* An explicit progress flag wins: a just-read report saved with
+       progress:false (nothing loaded yet) opens on Step 1 to be
+       checked, not straight into loading. Shapes with no flag fall
+       back to kind / any loaded skid. */
+    progress:(typeof d.progress==="boolean")? d.progress :
+      !!(d.kind==="progress" || skids.some(function(s){ return s.loaded; })),
     skids:skids, rejected:rej };
 }
 function autosaveFileName(no){ return "transfer-"+(no||"unsaved")+"-autosave.txt"; }
 function progressFileName(no){ return "transfer-progress-"+(no||"unsaved")+".json"; }
 var lastAutosave=null;
 function setAutosaveStatus(msg){ var el=$("autosaveStatus"); if(el) el.textContent=msg; }
-
-/* Shared storage: transfer shipping report by transfer number */
-var SUPABASE_URL="https://rwmjbnslwhvvlvajasfr.supabase.co";
-var SUPABASE_KEY="sb_publishable_1WHkM40GgGx5YmVqslzolw_8ohG-5Hb";
-function pushSharedTransfer(data, txt){
-  var no=String((data&&data.transfer)||"").trim();
-  if(!no) return;
-  fetch(SUPABASE_URL+"/rest/v1/transfers?on_conflict=transfer_number",{
-    method:"POST",
-    headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"},
-    body:JSON.stringify({transfer_number:no,data:{progress:data,text:txt},updated_at:new Date().toISOString(),updated_by:"transfer-verification"})
-  }).catch(function(){});
-}
 function autosaveProgress(){
   if(!state.expected.length) return;
   var data=buildProgressData();
   var txt=recordText(currentRecord(false))+embeddedBlock(data);
   lastAutosave={ data:data, txt:txt, jsonTxt:JSON.stringify(data,null,2), at:nowTime(),
     txtName:autosaveFileName(data.transfer), jsonName:progressFileName(data.transfer) };
+  /* Keep the shared list current: the worked transfer
+     saves there by transfer number, so it lists for everyone who
+     opens Load report. */
   pushSharedTransfer(data, txt);
   var loadedN=data.skids.filter(function(s){ return s.loaded; }).length;
   var no=data.transfer||"";
@@ -4915,7 +5115,6 @@ $("btnNew").addEventListener("click",function(){
 updateRoute();
 refreshStep1();
 renderTransferList();
-loadGithubPdfList();
 /* Auto-open the report camera ONLY when camera access is already
    granted — then no iOS permission prompt appears. Until it has been
    granted, the camera stays off and opens when the camera box is
@@ -5071,22 +5270,6 @@ cameraGranted().then(function(g){ if(g) openReportCamera(); });
   });
   setInterval(function(){ if(visible() && !lock) requestLock(); },20000);
   requestLock();
-})();
-</script>
-
-<script id="drag-drop-upload">
-(function(){
-  var ids=['fileReportFile', 'fileReportPhoto', 'fileResume'];
-  function targetInput(){ for(var i=0;i<ids.length;i++){ var el=document.getElementById(ids[i]); if(el && el.offsetParent!==null) return el; } return document.getElementById(ids[0]); }
-  ['dragenter','dragover'].forEach(function(ev){ document.addEventListener(ev,function(e){ e.preventDefault(); document.body.style.outline='4px dashed #0a7'; }); });
-  ['dragleave','drop'].forEach(function(ev){ document.addEventListener(ev,function(e){ e.preventDefault(); document.body.style.outline=''; }); });
-  document.addEventListener('drop',function(e){
-    var files=e.dataTransfer && e.dataTransfer.files;
-    if(!files || !files.length) return;
-    var input=targetInput(); if(!input) return;
-    try{ input.files=files; }catch(err){}
-    input.dispatchEvent(new Event('change',{bubbles:true}));
-  });
 })();
 </script>
 </body>

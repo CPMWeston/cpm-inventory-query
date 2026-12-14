@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Load Transfer Monitoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&family=Barlow+Semi+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#edf0f6; --panel:#ffffff; --panel2:#f6f8fc;
+    --ink:#101828; --muted:#5b6b82; --line:#d8e0ec;
+    --blue:#2456e6; --violet:#7b2ff7; --pink:#d81b7a;
+    --green:#128a4c; --green-bg:#e3f6ea;
+    --amber:#9a6206; --amber-bg:#fdf0d5;
+    --red:#b42318; --red-bg:#fdecea;
+    --chip:#e8edf6; --shadow:0 10px 28px rgba(16,24,40,.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a0f1e; --panel:#141b30; --panel2:#1a2340;
+      --ink:#f2f5fb; --muted:#a7b4ca; --line:#2a3656;
+      --green:#4ade80; --green-bg:#123524;
+      --amber:#fbbf24; --amber-bg:#3a2c08;
+      --red:#fda4a4; --red-bg:#3d1717;
+      --chip:#1e2a4a; --shadow:0 10px 28px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input{font:inherit}
+  button{min-height:40px;cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:16px 14px 36px}
+
+  /* ---- top status row ---- */
+  .topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 14px}
+  .live{display:inline-flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.06em;font-size:.82rem;text-transform:uppercase}
+  .dot{width:11px;height:11px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.55);animation:pulse 2s infinite}
+  .dot.err{background:#ef4444;animation:none}
+  .dot.loading{background:#f59e0b;animation:none}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.5)}70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+  @media (prefers-reduced-motion:reduce){.dot{animation:none}.spin{animation:none!important}}
+  .updated{color:var(--muted);font-weight:600;font-size:.92rem}
+  .spacer{flex:1}
+  .refresh{
+    display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;
+    background:var(--blue);color:#fff;font-weight:800;padding:9px 18px;font-size:.95rem;
+  }
+  .refresh:active{transform:translateY(1px)}
+  .refresh svg{width:17px;height:17px;flex:none}
+  .spin{animation:rot .8s linear infinite}
+  @keyframes rot{to{transform:rotate(360deg)}}
+
+  h1{font-family:"Barlow Semi Condensed","Barlow",sans-serif;font-size:1.9rem;line-height:1.05;margin:0 0 4px;font-weight:800;letter-spacing:.01em}
+  .sub{color:var(--muted);font-weight:600;margin:0 0 16px}
+
+  /* ---- summary ---- */
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+  @media(min-width:720px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 15px}
+  .stat .n{font-family:"Barlow Semi Condensed",sans-serif;font-size:1.85rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .stat .l{color:var(--muted);font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;margin-top:5px}
+  .stat .bar{height:7px;border-radius:99px;background:var(--chip);overflow:hidden;margin-top:9px}
+  .stat .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--violet),var(--pink));transition:width .5s ease}
+
+  /* ---- search + filters ---- */
+  .controls{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+  .search{position:relative}
+  .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--muted)}
+  .search input{
+    width:100%;min-height:48px;border:1px solid var(--line);border-radius:14px;
+    background:var(--panel);color:var(--ink);padding:11px 14px 11px 42px;font-weight:600;font-size:1rem;outline:none;
+  }
+  .search input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,86,230,.22)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:999px;padding:8px 16px;font-weight:800;font-size:.92rem;min-height:40px;
+  }
+  .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+  .banner{
+    display:none;border-radius:14px;padding:12px 15px;font-weight:700;margin-bottom:16px;
+    background:var(--amber-bg);color:var(--amber);border:1px solid currentColor;
+  }
+  .banner.show{display:block}
+
+  /* ---- loader groups ---- */
+  .loader{margin-bottom:26px}
+  .loader-head{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    background:var(--panel);border:1px solid var(--line);border-radius:18px;
+    padding:13px 16px;margin-bottom:12px;
+  }
+  .avatar{
+    width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;
+    color:#fff;font-weight:800;font-size:1.05rem;letter-spacing:.02em;
+  }
+  .loader-meta{min-width:0;flex:1}
+  .loader-name{font-family:"Barlow Semi Condensed",sans-serif;font-size:1.45rem;font-weight:800;line-height:1.05;overflow-wrap:anywhere}
+  .loader-sub{color:var(--muted);font-weight:700;font-size:.92rem;margin-top:2px}
+  .loader-pct{text-align:right}
+  .loader-pct .n{font-family:"Barlow Semi Condensed",sans-serif;font-size:1.7rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .loader-pct .l{color:var(--muted);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+  .loader-bar{flex-basis:100%;height:8px;border-radius:99px;background:var(--chip);overflow:hidden}
+  .loader-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--violet),var(--pink));transition:width .5s ease}
+
+  .cards{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:720px){.cards{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:1080px){.cards{grid-template-columns:repeat(3,1fr)}}
+
+  /* ---- transfer card (matches the loader app hero) ---- */
+  .card{
+    border-radius:22px;color:#fff;padding:18px 18px 16px;box-shadow:var(--shadow);
+    background:linear-gradient(118deg,#1d4fe0 0%,#5b2ee5 46%,#9333c9 72%,#d81b7a 100%);
+    display:flex;flex-direction:column;gap:12px;min-width:0;
+  }
+  .card.complete{background:linear-gradient(118deg,#0b6e4f 0%,#128a4c 55%,#1d9e75 100%)}
+  .card-top{display:flex;align-items:flex-start;gap:10px}
+  .site{font-weight:800;letter-spacing:.14em;font-size:.92rem}
+  .card-title{font-family:"Barlow Semi Condensed",sans-serif;font-weight:800;font-size:1.28rem;letter-spacing:.05em;line-height:1.1}
+  .status{
+    margin-left:auto;flex:none;font-weight:800;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;
+    background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.55);
+    padding:6px 12px;border-radius:999px;white-space:nowrap;
+  }
+  .status.done{background:#fff;color:#0b6e4f;border-color:#fff}
+  .trow{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+  .tno-wrap{flex:1;min-width:150px}
+  .tlabel{
+    display:inline-block;font-weight:800;font-size:.95rem;
+    background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.5);
+    padding:5px 14px;border-radius:999px;
+  }
+  .tno{
+    font-family:"Barlow Semi Condensed",sans-serif;font-weight:800;
+    font-size:clamp(2.4rem,9vw,3.1rem);line-height:1.02;letter-spacing:.02em;
+    font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-top:4px;
+  }
+  .dock{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:158px;flex:1;max-width:230px}
+  .dock div{
+    display:flex;align-items:baseline;gap:8px;font-weight:800;letter-spacing:.06em;
+    background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.45);
+    border-radius:999px;padding:7px 14px;font-size:.95rem;white-space:nowrap;
+  }
+  .dock b{margin-left:auto;font-size:1.08rem;font-variant-numeric:tabular-nums}
+  .dock .dash{opacity:.75}
+  .counts{display:flex;gap:8px;flex-wrap:wrap}
+  .counts span{
+    font-weight:800;font-size:1.02rem;font-variant-numeric:tabular-nums;
+    background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.45);
+    border-radius:999px;padding:7px 14px;
+  }
+  .prog{
+    background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.4);
+    border-radius:16px;padding:12px 15px 14px;
+  }
+  .prog-head{display:flex;align-items:baseline;gap:10px}
+  .prog-head .l{font-weight:800;font-size:1.15rem}
+  .prog-head .p{margin-left:auto;font-family:"Barlow Semi Condensed",sans-serif;font-weight:800;font-size:2rem;line-height:1;font-variant-numeric:tabular-nums}
+  .prog .track{height:11px;border-radius:99px;background:rgba(0,0,0,.32);overflow:hidden;margin-top:9px}
+  .prog .track i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .5s ease;min-width:0}
+  .meta{display:flex;gap:7px;flex-wrap:wrap;font-weight:700;font-size:.9rem}
+  .meta span{background:rgba(0,0,0,.22);border-radius:999px;padding:5px 11px}
+  .meta .warn{background:#f59e0b;color:#231600}
+  .meta .bad{background:#fff;color:var(--red)}
+  .skid-btn{
+    align-self:flex-start;border:1.5px solid rgba(255,255,255,.65);background:rgba(255,255,255,.14);
+    color:#fff;font-weight:800;border-radius:999px;padding:8px 16px;font-size:.95rem;
+  }
+  .skids{display:none;background:rgba(255,255,255,.96);color:#101828;border-radius:16px;padding:13px 14px;max-height:340px;overflow:auto}
+  .skids.open{display:block}
+  .skids h3{margin:2px 0 8px;font-size:.95rem;text-transform:uppercase;letter-spacing:.05em}
+  .skids h3:not(:first-child){margin-top:14px}
+  .skid{display:flex;gap:9px;align-items:baseline;padding:6px 0;border-top:1px solid #e4e9f2;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+  .skid:first-of-type{border-top:0}
+  .skid .pid{font-weight:800;font-size:1.02rem}
+  .skid .q{font-weight:700;color:#34445c}
+  .skid .bb{color:#5b6b82;font-weight:600;font-size:.9rem}
+  .skid .at{margin-left:auto;color:var(--green);font-weight:800;font-size:.9rem;white-space:nowrap}
+  .skids .none{color:#5b6b82;font-weight:600}
+
+  .empty{
+    background:var(--panel);border:1px dashed var(--line);border-radius:18px;
+    padding:34px 20px;text-align:center;color:var(--muted);font-weight:700;
+  }
+  .empty .big{font-family:"Barlow Semi Condensed",sans-serif;font-size:1.5rem;color:var(--ink);font-weight:800;margin-bottom:6px}
+  .foot{color:var(--muted);font-weight:600;font-size:.9rem;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="topbar">
+    <span class="live"><span class="dot loading" id="dot"></span><span id="liveLabel">Connecting</span></span>
+    <span class="updated" id="updated" aria-live="polite">Loading transfers…</span>
+    <span class="spacer"></span>
+    <button class="refresh" id="btnRefresh" type="button">
+      <svg id="refreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      Refresh
+    </button>
+  </div>
+
+  <h1>Supervisor board</h1>
+  <p class="sub">Every loader and every transfer they are loading, updated automatically every 15 seconds.</p>
+
+  <section class="stats" aria-label="Totals">
+    <div class="stat"><div class="n" id="stLoaders">—</div><div class="l">Loaders</div></div>
+    <div class="stat"><div class="n" id="stTransfers">—</div><div class="l">Transfers</div></div>
+    <div class="stat"><div class="n" id="stSkids">—</div><div class="l">Skids loaded</div></div>
+    <div class="stat"><div class="n" id="stPct">—</div><div class="l">Overall progress</div><div class="bar"><i id="stBar" style="width:0%"></i></div></div>
+  </section>
+
+  <div class="banner" id="banner" role="alert"></div>
+
+  <div class="controls">
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search loader, transfer, door, trailer…" autocomplete="off" aria-label="Search loader, transfer, door or trailer">
+    </label>
+    <div class="chips" role="group" aria-label="Filter by status">
+      <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
+      <button class="chip" type="button" data-filter="loading" aria-pressed="false">Loading</button>
+      <button class="chip" type="button" data-filter="notstarted" aria-pressed="false">Not started</button>
+      <button class="chip" type="button" data-filter="complete" aria-pressed="false">Complete</button>
+    </div>
+  </div>
+
+  <div id="board"></div>
+  <p class="foot" id="foot"></p>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var SUPABASE_URL = "https://rwmjbnslwhvvlvajasfr.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_1WHkM40GgGx5YmVqslzolw_8ohG-5Hb";
+  var REFRESH_MS = 15000;
+
+  var board = document.getElementById("board");
+  var dot = document.getElementById("dot");
+  var liveLabel = document.getElementById("liveLabel");
+  var updatedEl = document.getElementById("updated");
+  var banner = document.getElementById("banner");
+  var foot = document.getElementById("foot");
+
+  var transfers = [];        // normalised transfer objects
+  var filter = "all";
+  var query = "";
+  var expanded = {};         // transfer number -> skid list open
+  var lastOkAt = null;
+  var fetching = false;
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function num(v){ var n = parseInt(String(v == null ? "" : v).replace(/[^\d-]/g,""), 10); return isNaN(n) ? 0 : n; }
+  function fmt(n){ return Number(n || 0).toLocaleString("en-CA"); }
+  function pct(loaded, total){ return total ? Math.round(loaded / total * 100) : 0; }
+
+  /* Loader identity: a real name saved by the loader app wins.
+     The shared table's updated_by is currently the generic app tag
+     "transfer-verification", which is not a person — those transfers
+     group under "Unknown loader" until a loader name is saved. */
+  var GENERIC = {"transfer-verification":1,"transfer":1,"transfer verification":1,"app":1,"system":1,"unknown":1,"anon":1,"anonymous":1};
+  function cleanName(v){
+    var s = String(v == null ? "" : v).trim();
+    if(!s || GENERIC[s.toLowerCase()]) return "";
+    return s;
+  }
+  function loaderOf(row, prog, data){
+    var fields = ["loaderName","loader_name","loader","userName","user_name","username","user","loadedBy","loaded_by","operator","employeeName","employee","updatedBy","updated_by"];
+    var sources = [prog, data, row];
+    for(var i = 0; i < sources.length; i++){
+      var src = sources[i];
+      if(!src || typeof src !== "object") continue;
+      for(var j = 0; j < fields.length; j++){
+        var name = cleanName(src[fields[j]]);
+        if(name) return name;
+      }
+    }
+    return "Unknown loader";
+  }
+
+  function normalise(row){
+    var data = (row && row.data && typeof row.data === "object") ? row.data : {};
+    var prog = (data.progress && typeof data.progress === "object") ? data.progress : data;
+    var skidsIn = prog.skids || prog.rows || prog.expected || data.skids || [];
+    if(!Array.isArray(skidsIn)) skidsIn = [];
+    var skids = skidsIn.map(function(s){
+      s = s || {};
+      return {
+        pid: String(s.pid != null ? s.pid : (s.id != null ? s.id : "")).replace(/\D/g,""),
+        qty: num(s.qty != null ? s.qty : (s.cases != null ? s.cases : s.quantity)),
+        bb: String(s.bb != null ? s.bb : (s.bestBefore || "")).trim(),
+        loaded: !!(s.loaded || s.isLoaded),
+        loadedAt: String(s.loadedAt || s.loaded_at || "").trim()
+      };
+    }).filter(function(s){ return s.pid; });
+
+    var loadedSkids = skids.filter(function(s){ return s.loaded; });
+    var rejected = Array.isArray(prog.rejected) ? prog.rejected.length : 0;
+    var updatedAt = row.updated_at || prog.savedAt || data.savedAt || "";
+    var t = {
+      no: String(row.transfer_number || prog.transfer || prog.transferNo || "").trim(),
+      loader: loaderOf(row, prog, data),
+      door: String(prog.door || "").trim(),
+      trailer: String(prog.trailer || "").trim(),
+      reefer: String(prog.reefer != null ? prog.reefer : (prog.reeferTempF != null ? prog.reeferTempF : "")).trim(),
+      shipDate: String(prog.shipDate || "").trim(),
+      from: String(prog.from || "").trim(),
+      to: String(prog.to || "").trim(),
+      skids: skids,
+      totalSkids: skids.length,
+      loadedSkids: loadedSkids.length,
+      totalCases: skids.reduce(function(a,s){ return a + s.qty; }, 0),
+      loadedCases: loadedSkids.reduce(function(a,s){ return a + s.qty; }, 0),
+      rejected: rejected,
+      updatedAt: updatedAt,
+      updatedMs: updatedAt ? Date.parse(updatedAt) : 0
+    };
+    t.pct = pct(t.loadedSkids, t.totalSkids);
+    t.status = (t.totalSkids && t.loadedSkids >= t.totalSkids) ? "complete"
+             : (t.loadedSkids > 0 ? "loading" : "notstarted");
+    return t;
+  }
+
+  function ago(ms){
+    if(!ms) return "";
+    var s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+    if(s < 45) return "just now";
+    var m = Math.round(s / 60);
+    if(m < 60) return m + " min ago";
+    var h = Math.floor(m / 60);
+    if(h < 24) return h + "h " + (m % 60) + "m ago";
+    return Math.floor(h / 24) + "d ago";
+  }
+  function clockTime(ms){
+    if(!ms) return "";
+    return new Date(ms).toLocaleTimeString("en-CA", {hour:"numeric", minute:"2-digit"});
+  }
+  function initials(name){
+    var parts = String(name).trim().split(/\s+/).filter(Boolean);
+    if(!parts.length) return "?";
+    if(parts.length === 1) return parts[0].slice(0,2).toUpperCase();
+    return (parts[0][0] + parts[parts.length-1][0]).toUpperCase();
+  }
+  function avatarColor(name){
+    var h = 0;
+    for(var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
+    return "hsl(" + h + ",62%,42%)";
+  }
+  function statusLabel(t){
+    return t.status === "complete" ? "✓ Complete" : (t.status === "loading" ? "Loading" : "Not started");
+  }
+
+  function skidRows(list, showAt){
+    if(!list.length) return '<div class="none">None</div>';
+    return list.map(function(s){
+      return '<div class="skid"><span class="pid">' + esc(s.pid) + '</span>' +
+        (s.qty ? '<span class="q">' + fmt(s.qty) + ' cases</span>' : '') +
+        (s.bb ? '<span class="bb">BB ' + esc(s.bb) + '</span>' : '') +
+        (showAt && s.loadedAt ? '<span class="at">✓ ' + esc(s.loadedAt) + '</span>' : '') +
+        '</div>';
+    }).join("");
+  }
+
+  function cardHtml(t){
+    var remaining = t.totalSkids - t.loadedSkids;
+    var stale = t.status !== "complete" && t.updatedMs && (Date.now() - t.updatedMs > 20 * 60 * 1000);
+    var route = (t.from || t.to) ? ("WH " + (t.from || "—") + " → WH " + (t.to || "—")) : "";
+    var meta = [];
+    if(t.shipDate) meta.push("<span>Ship " + esc(t.shipDate) + "</span>");
+    if(route) meta.push("<span>" + esc(route) + "</span>");
+    if(t.status !== "complete" && t.totalSkids) meta.push("<span>" + fmt(remaining) + (remaining === 1 ? " skid" : " skids") + " left</span>");
+    if(t.rejected) meta.push('<span class="bad">' + fmt(t.rejected) + " rejected scan" + (t.rejected === 1 ? "" : "s") + "</span>");
+    if(t.updatedMs) meta.push("<span>Updated " + esc(clockTime(t.updatedMs)) + " · " + esc(ago(t.updatedMs)) + "</span>");
+    if(stale) meta.push('<span class="warn">No update for ' + esc(ago(t.updatedMs).replace(" ago","")) + "</span>");
+
+    var loaded = t.skids.filter(function(s){ return s.loaded; });
+    var toLoad = t.skids.filter(function(s){ return !s.loaded; });
+    var open = !!expanded[t.no];
+
+    function dockVal(v, suffix){
+      return v ? "<b>" + esc(v) + (suffix || "") + "</b>" : '<b class="dash">—</b>';
+    }
+
+    return '<article class="card' + (t.status === "complete" ? " complete" : "") + '">' +
+      '<div class="card-top"><div><div class="site">CPM WESTON</div>' +
+      '<div class="card-title">TRANSFER VERIFICATION</div></div>' +
+      '<span class="status' + (t.status === "complete" ? " done" : "") + '">' + statusLabel(t) + '</span></div>' +
+
+      '<div class="trow"><div class="tno-wrap"><span class="tlabel">Transfer</span>' +
+      '<div class="tno">' + esc(t.no || "—") + '</div></div>' +
+      '<div class="dock">' +
+        '<div>DOOR ' + dockVal(t.door) + '</div>' +
+        '<div>REEFER ' + dockVal(t.reefer, " °F") + '</div>' +
+        '<div>TRAILER ' + dockVal(t.trailer) + '</div>' +
+      '</div></div>' +
+
+      '<div class="counts">' +
+        '<span>Skids loaded ' + fmt(t.loadedSkids) + " / " + fmt(t.totalSkids) + '</span>' +
+        '<span>Cases loaded ' + fmt(t.loadedCases) + " / " + fmt(t.totalCases) + '</span>' +
+      '</div>' +
+
+      '<div class="prog"><div class="prog-head"><span class="l">loading progress</span>' +
+      '<span class="p">' + t.pct + '%</span></div>' +
+      '<div class="track" role="progressbar" aria-valuenow="' + t.pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Transfer ' + esc(t.no) + ' loading progress">' +
+      '<i style="width:' + t.pct + '%"></i></div></div>' +
+
+      (meta.length ? '<div class="meta">' + meta.join("") + '</div>' : '') +
+
+      (t.totalSkids
+        ? '<button class="skid-btn" type="button" data-skids="' + esc(t.no) + '" aria-expanded="' + open + '">' +
+            (open ? "Hide skid list" : "Skid list · " + fmt(t.loadedSkids) + " loaded, " + fmt(remaining) + " to load") +
+          '</button>' +
+          '<div class="skids' + (open ? " open" : "") + '">' +
+            "<h3>Loaded (" + fmt(loaded.length) + ")</h3>" + skidRows(loaded, true) +
+            "<h3>To load (" + fmt(toLoad.length) + ")</h3>" + skidRows(toLoad, false) +
+          '</div>'
+        : '<div class="meta"><span>No skid list saved yet</span></div>') +
+    '</article>';
+  }
+
+  function matches(t){
+    if(filter !== "all" && t.status !== filter) return false;
+    if(!query) return true;
+    var hay = [t.loader, t.no, t.door, t.trailer, t.reefer, t.shipDate].join(" ").toLowerCase();
+    return query.split(/\s+/).every(function(w){ return hay.indexOf(w) !== -1; });
+  }
+
+  function render(){
+    /* Totals always cover every transfer, filtered or not. */
+    var loaders = {};
+    var totSkids = 0, loadSkids = 0;
+    transfers.forEach(function(t){
+      loaders[t.loader] = true;
+      totSkids += t.totalSkids; loadSkids += t.loadedSkids;
+    });
+    document.getElementById("stLoaders").textContent = fmt(Object.keys(loaders).length);
+    document.getElementById("stTransfers").textContent = fmt(transfers.length);
+    document.getElementById("stSkids").textContent = fmt(loadSkids) + " / " + fmt(totSkids);
+    var overall = pct(loadSkids, totSkids);
+    document.getElementById("stPct").textContent = overall + "%";
+    document.getElementById("stBar").style.width = overall + "%";
+
+    if(!transfers.length){
+      board.innerHTML = '<div class="empty"><div class="big">No transfers yet</div>' +
+        'When a loader opens a transfer in the Transfer app, it will appear here with its loading progress.</div>';
+      foot.textContent = "";
+      return;
+    }
+
+    var visible = transfers.filter(matches);
+    if(!visible.length){
+      board.innerHTML = '<div class="empty"><div class="big">Nothing matches</div>' +
+        'No transfer matches this search and filter. Clear the search or pick “All”.</div>';
+      foot.textContent = "";
+      return;
+    }
+
+    /* Group by loader; most recently active loader first. Within a
+       loader: loading first, then not started, then complete —
+       newest update first inside each group. */
+    var groups = {}, order = [];
+    visible.forEach(function(t){
+      if(!groups[t.loader]){ groups[t.loader] = []; order.push(t.loader); }
+      groups[t.loader].push(t);
+    });
+    var rank = {loading:0, notstarted:1, complete:2};
+    order.sort(function(a, b){
+      var ma = Math.max.apply(null, groups[a].map(function(t){ return t.updatedMs || 0; }));
+      var mb = Math.max.apply(null, groups[b].map(function(t){ return t.updatedMs || 0; }));
+      if(a === "Unknown loader") return 1;
+      if(b === "Unknown loader") return -1;
+      return mb - ma;
+    });
+
+    board.innerHTML = order.map(function(name){
+      var list = groups[name].slice().sort(function(a, b){
+        return (rank[a.status] - rank[b.status]) || ((b.updatedMs || 0) - (a.updatedMs || 0));
+      });
+      var gTot = list.reduce(function(a,t){ return a + t.totalSkids; }, 0);
+      var gLoad = list.reduce(function(a,t){ return a + t.loadedSkids; }, 0);
+      var gCases = list.reduce(function(a,t){ return a + t.loadedCases; }, 0);
+      var gTotCases = list.reduce(function(a,t){ return a + t.totalCases; }, 0);
+      var gPct = pct(gLoad, gTot);
+      var lastMs = Math.max.apply(null, list.map(function(t){ return t.updatedMs || 0; }));
+      var doneCount = list.filter(function(t){ return t.status === "complete"; }).length;
+
+      return '<section class="loader" aria-label="Loader ' + esc(name) + '">' +
+        '<div class="loader-head">' +
+          '<div class="avatar" style="background:' + avatarColor(name) + '" aria-hidden="true">' + esc(initials(name)) + '</div>' +
+          '<div class="loader-meta"><div class="loader-name">' + esc(name) + '</div>' +
+          '<div class="loader-sub">' + fmt(list.length) + (list.length === 1 ? " transfer" : " transfers") +
+            (doneCount ? " · " + fmt(doneCount) + " complete" : "") +
+            " · " + fmt(gLoad) + " / " + fmt(gTot) + " skids · " + fmt(gCases) + " / " + fmt(gTotCases) + " cases" +
+            (lastMs ? " · last update " + esc(ago(lastMs)) : "") +
+          '</div></div>' +
+          '<div class="loader-pct"><div class="n">' + gPct + '%</div><div class="l">Loaded</div></div>' +
+          '<div class="loader-bar"><i style="width:' + gPct + '%"></i></div>' +
+        '</div>' +
+        '<div class="cards">' + list.map(cardHtml).join("") + '</div>' +
+      '</section>';
+    }).join("");
+
+    foot.textContent = "Showing " + visible.length + " of " + transfers.length +
+      (transfers.length === 1 ? " transfer" : " transfers") + " · auto-refresh every 15 seconds";
+  }
+
+  function setLive(state, msg){
+    dot.className = "dot" + (state === "ok" ? "" : " " + state);
+    liveLabel.textContent = state === "ok" ? "Live" : (state === "loading" ? "Updating" : "Connection problem");
+    if(msg) updatedEl.textContent = msg;
+  }
+
+  function load(manual){
+    if(fetching) return;
+    fetching = true;
+    var icon = document.getElementById("refreshIcon");
+    icon.classList.add("spin");
+    if(!lastOkAt) setLive("loading", "Loading transfers…");
+
+    var url = SUPABASE_URL + "/rest/v1/transfers?select=transfer_number,data,updated_at,updated_by&order=updated_at.desc&limit=200";
+    fetch(url, {headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY}, cache: "no-store"})
+      .then(function(r){
+        if(!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function(rows){
+        transfers = (Array.isArray(rows) ? rows : []).map(normalise)
+          .filter(function(t){ return t.no; });
+        lastOkAt = Date.now();
+        banner.className = "banner";
+        banner.textContent = "";
+        setLive("ok", "Updated " + clockTime(lastOkAt) + " · " + transfers.length +
+          (transfers.length === 1 ? " transfer" : " transfers") + " on the board");
+        render();
+      })
+      .catch(function(){
+        if(lastOkAt){
+          setLive("err", "Last updated " + clockTime(lastOkAt) + " (" + ago(lastOkAt) + ")");
+          banner.textContent = "Could not refresh just now — showing the last update from " +
+            clockTime(lastOkAt) + ". Retrying automatically.";
+        }else{
+          setLive("err", "Could not load transfers");
+          banner.textContent = "Could not reach the shared transfer list. Check the connection, then tap Refresh — retrying automatically every 15 seconds.";
+          if(!transfers.length){
+            board.innerHTML = '<div class="empty"><div class="big">Transfers could not be loaded</div>' +
+              'Tap Refresh to try again.</div>';
+          }
+        }
+        banner.className = "banner show";
+      })
+      .then(function(){
+        fetching = false;
+        icon.classList.remove("spin");
+      });
+  }
+
+  document.getElementById("btnRefresh").addEventListener("click", function(){ load(true); });
+  document.getElementById("q").addEventListener("input", function(e){
+    query = e.target.value.trim().toLowerCase();
+    render();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(chip){
+    chip.addEventListener("click", function(){
+      filter = chip.getAttribute("data-filter");
+      Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(c){
+        c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+      });
+      render();
+    });
+  });
+  board.addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("[data-skids]") : null;
+    if(!btn) return;
+    var no = btn.getAttribute("data-skids");
+    expanded[no] = !expanded[no];
+    render();
+  });
+
+  load(false);
+  setInterval(function(){
+    if(document.visibilityState === "visible") load(false);
+  }, REFRESH_MS);
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible") load(false);
+  });
+})();
+</script>
+</body>
+</html>
