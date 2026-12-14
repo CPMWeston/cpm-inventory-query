@@ -801,7 +801,7 @@
       <li><b>Green banner + correct sound</b> = the skid is on one of the open transfers and is now marked loaded in that transfer — the banner shows which one, for example <b>“Loaded — Transfer 2100894”</b>. An <b>“ALREADY LOADED — Transfer …”</b> banner also names its transfer. <b>Red banner + error sound</b> = rejected — that skid is on none of the open transfers. Every read lands in the <b>Loaded</b>, <b>To load</b>, or <b>Rejected</b> list of the transfer it matched (a rejected read goes on the list of the transfer on screen).</li>
       <li>Tag too small or too far? Use the zoom. Keep the tag flat and inside the frame.</li>
       <li>You can also <b>type the PID</b> and tap <b>Check</b>, or <b>say the 7-digit number out loud</b> — voice input listens while you are on this step (the <b>Voice</b> button turns it off). When you say a skid ID by voice, <b>say each digit one at a time, slowly and clearly</b>, so the app recognizes the pallet ID — for example, <b>4847351</b> is spoken as <b>“four eight four seven three five one”</b>.</li>
-      <li><b>Test ✓</b> and <b>Test ✗</b> play the two sounds so you know them before you start. Sounds play at maximum — keep the phone volume up too.</li>
+      <li><b>Test ✓</b> and <b>Test ✗</b> play the full verdict — scheme sound, then the recorded voice — exactly as a correct and a wrong skid sound, so you know them before you start. If a verdict is ever silent, tap <b>Test ✓</b> once to unlock sound. Sounds play at maximum — keep the phone volume up too.</li>
     </ol>
 
     <h3>Step 3 — Finish and file it</h3>
@@ -1206,11 +1206,30 @@ function tone(freq, t0, dur, type, vol){
     o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+0.05);
   });
 }
-function playCorrect(){ ensureAudio(); if(!actx) return;
-  tone(880,0,0.18,"sine",1.0); tone(1318.5,0.15,0.34,"sine",1.0); tone(1760,0.15,0.34,"sine",0.8);
-  if(navigator.vibrate) navigator.vibrate(150);
+/* Resume and CONFIRM the context is running before any tone is
+   scheduled. Scheduling oscillators into a suspended/interrupted
+   context (what iOS leaves behind after the microphone / speech
+   recognizer has held the audio session) is silent: currentTime is
+   frozen and the tones either never sound or blast out stale on
+   some later tap. Every verdict sound below waits for this. */
+function resumeAudio(){
+  ensureAudio();
+  if(!actx) return Promise.resolve(false);
+  if(actx.state==="running") return Promise.resolve(true);
+  var rp=null;
+  try{ rp=actx.resume(); }catch(e){}
+  var settled=Promise.resolve(rp).then(function(){ return actx && actx.state==="running"; },
+    function(){ return false; });
+  var timeout=new Promise(function(resolve){
+    setTimeout(function(){ resolve(!!actx && actx.state==="running"); },700);
+  });
+  return Promise.race([settled,timeout]);
 }
-function playError(){ ensureAudio(); if(!actx) return;
+function scheduleCorrect(off){
+  tone(880,off,0.18,"sine",1.0); tone(1318.5,off+0.15,0.34,"sine",1.0); tone(1760,off+0.15,0.34,"sine",0.8);
+  return 0.49;
+}
+function scheduleError(off){
   /* Three long bursts — impossible to miss over dock noise.
      Pitched at 330/311 Hz, NOT the old 165/155 Hz: a phone speaker
      has almost no output below ~400 Hz, so the old buzz's energy sat
@@ -1222,18 +1241,126 @@ function playError(){ ensureAudio(); if(!actx) return;
      play it and its harmonics (622–990 Hz) carry. Same 3 bursts,
      same timing (1.44s total), same vibration. */
   for(var i=0;i<3;i++){
-    tone(330,i*0.5,0.44,"sawtooth",1.0); tone(311,i*0.5,0.44,"square",0.7);
+    tone(330,off+i*0.5,0.44,"sawtooth",1.0); tone(311,off+i*0.5,0.44,"square",0.7);
   }
-  if(navigator.vibrate) navigator.vibrate([200,60,200,60,200]);
+  return 1.44;
 }
 function playBeep(){ ensureAudio(); if(!actx) return;
   tone(1560,0,0.09,"square",1.0); /* short read beep — a PID was just captured */
 }
-function playDone(){ ensureAudio(); if(!actx) return;
-  tone(659,0,0.18,"sine",1.0); tone(880,0.17,0.18,"sine",1.0); tone(1318.5,0.34,0.45,"sine",1.0);
-  tone(659,0.85,0.18,"sine",1.0); tone(880,1.02,0.18,"sine",1.0); tone(1318.5,1.19,0.5,"sine",1.0);
-  if(navigator.vibrate) navigator.vibrate([120,60,120,60,250]);
+function playDone(tries){
+  /* Never talk over the recorded verdict voice: wait for the
+     verdict sequence to finish, then play the done fanfare. */
+  if(verdictAudioBusy && (tries||0)<14){
+    setTimeout(function(){ playDone((tries||0)+1); },500); return;
+  }
+  resumeAudio().then(function(running){
+    if(!running || !actx) return;
+    tone(659,0,0.18,"sine",1.0); tone(880,0.17,0.18,"sine",1.0); tone(1318.5,0.34,0.45,"sine",1.0);
+    tone(659,0.85,0.18,"sine",1.0); tone(880,1.02,0.18,"sine",1.0); tone(1318.5,1.19,0.5,"sine",1.0);
+    if(navigator.vibrate) navigator.vibrate([120,60,120,60,250]);
+  });
 }
+
+/* ---------------- Verdict sound sequence ----------------
+   THE fix for silent correct/wrong verdicts on the iPhone: voice
+   input listens continuously on Step 2, and while the speech
+   recognizer holds the microphone iOS parks the WebAudio context
+   (suspended/interrupted) and routes output away — tones scheduled
+   into it made no sound at all, chime and recorded voice alike.
+   So every verdict now, in order:
+     1. pauses voice input (abort releases the mic/audio session,
+        and verdictAudioBusy stops its auto-restart from grabbing
+        the session back 350 ms later, mid-chime);
+     2. resumes the AudioContext and waits until it is RUNNING;
+     3. plays the scheme sound — correct chime for a loaded skid,
+        error buzz for a skid not on the transfer;
+     4. plays the recorded voice (Recording 8 loaded /
+        Recording 9 not-on-transfer) right after the scheme sound;
+     5. restarts voice input once the voice has finished. */
+var verdictAudioBusy=false, verdictSeq=0, verdictFinishT=null;
+function pauseVoiceInputForVerdict(){
+  try{
+    if(typeof voiceRestartT!=="undefined" && voiceRestartT){
+      clearTimeout(voiceRestartT); voiceRestartT=null;
+    }
+    if(typeof recog!=="undefined" && recog && voiceActive){
+      try{ if(recog.abort) recog.abort(); else recog.stop(); }
+      catch(e){ try{ recog.stop(); }catch(e2){} }
+    }
+    voiceActive=false;
+  }catch(e){}
+}
+function resumeVoiceInputAfterVerdict(){
+  try{
+    if(typeof voiceWanted!=="undefined" && voiceWanted && currentStep===2 &&
+       typeof startVoice==="function") startVoice();
+  }catch(e){}
+}
+function playVerdictSequence(kind, opts){
+  /* kind: "loaded" | "notOn" (scheme sound + recorded voice),
+     "already" (correct chime + spoken text), "correct" | "error"
+     (scheme sound only). opts: {beep, speakText}. */
+  opts=opts||{};
+  var seq=++verdictSeq;
+  verdictAudioBusy=true;
+  if(verdictFinishT){ clearTimeout(verdictFinishT); verdictFinishT=null; }
+  pauseVoiceInputForVerdict();
+  function finishAfter(ms){
+    verdictFinishT=setTimeout(function(){
+      if(seq!==verdictSeq) return;
+      verdictAudioBusy=false;
+      resumeVoiceInputAfterVerdict();
+    },ms);
+  }
+  function start(){
+    var off=0;
+    if(opts.beep){ tone(1560,0,0.09,"square",1.0); off=0.18; }
+    var toneDur=(kind==="notOn"||kind==="error")? scheduleError(off) : scheduleCorrect(off);
+    if(navigator.vibrate){
+      navigator.vibrate((kind==="notOn"||kind==="error")? [200,60,200,60,200] : 150);
+    }
+    var voiceAtMs=(off+toneDur)*1000+110;
+    if(kind==="loaded" || kind==="notOn"){
+      setTimeout(function(){
+        if(seq!==verdictSeq) return;
+        var dur=playVerdictVoice(kind)||2.5;
+        finishAfter(dur*1000+400);
+      },voiceAtMs);
+    } else if(opts.speakText){
+      setTimeout(function(){
+        if(seq!==verdictSeq) return;
+        speak(opts.speakText);
+        finishAfter(2600);
+      },voiceAtMs);
+    } else {
+      finishAfter(voiceAtMs+200);
+    }
+  }
+  resumeAudio().then(function(running){
+    if(seq!==verdictSeq) return;
+    if(running){ start(); return; }
+    /* The mic may need a beat to release the session after abort:
+       one retry before giving up on the tones. */
+    setTimeout(function(){
+      resumeAudio().then(function(r2){
+        if(seq!==verdictSeq) return;
+        if(r2){ start(); return; }
+        /* Context still will not run (no gesture has unlocked it
+           yet): at least play the primed recorded voice element,
+           and tell the user the one tap that unlocks sound. Do
+           NOT schedule tones into the frozen context. */
+        var dur=0;
+        if(kind==="loaded" || kind==="notOn") dur=playVerdictVoice(kind)||2.5;
+        else if(opts.speakText){ speak(opts.speakText); dur=2.6; }
+        toast("Sound blocked — tap Test ✓");
+        finishAfter(dur*1000+400);
+      });
+    },350);
+  });
+}
+function playCorrect(){ playVerdictSequence("correct"); }
+function playError(){ playVerdictSequence("error"); }
 
 /* ---------------- Recorded-voice verdicts (automatic) ----------------
    Two pre-recorded responses in the user's own voice, shipped
@@ -1318,17 +1445,17 @@ function playVerdictVoice(kind){
       voiceSrc=src;
       src.onended=function(){ if(voiceSrc===src) voiceSrc=null; };
       src.start(0);
-      return;
+      return buf.duration||2.5;
     }catch(e){ voiceSrc=null; }
   }
   /* Buffer not ready (the first verdict raced the decode) or no
      WebAudio: the <audio> element covers this verdict — and the
      decode keeps coming for the next ones. */
   loadVoiceBuffers();
-  playVoiceClip(clip);
+  return playVoiceClip(clip);
 }
 function playVoiceClip(clip){
-  if(!clip) return;
+  if(!clip) return 2.5;
   try{
     /* If a silent prime is still pending on either clip, finish it
        NOW: its "playing" handler pauses the clip, and left attached
@@ -1346,6 +1473,7 @@ function playVoiceClip(clip){
     clip.muted=false; clip.volume=1;
     var p=clip.play(); if(p && p.catch) p.catch(function(){});
   }catch(e){}
+  return (clip.duration && isFinite(clip.duration))? clip.duration : 2.5;
 }
 /* Fallback unlocking for the <audio> elements: iOS only lets a
    clip play later if it was started once inside a real tap, so
@@ -1372,17 +1500,23 @@ function playVoiceClip(clip){
    verdict. */
 function primeOneClip(c){
   return new Promise(function(resolve){
-    if(!c || c.__primed){ resolve(); return; }
+    if(!c || c.__primed || c.__priming){ resolve(); return; }
+    c.__priming=true;
     var done=false, started=false;
     function finish(){
       if(done) return; done=true;
       c.removeEventListener("playing", onPlaying);
       c.__primeFinish=null;
+      c.__priming=false;
       try{ c.pause(); }catch(e){}
       try{ c.currentTime=0; }catch(e){}
       c.volume=1;
       if(started) c.muted=false;
-      c.__primed=true;
+      /* Only a prime that actually STARTED counts as unlocked.
+         The old code marked the clip primed even when play() was
+         rejected or never began (mic holding the session), so it
+         was never retried and every later verdict stayed silent. */
+      c.__primed=started;
       resolve();
     }
     function onPlaying(){ started=true; finish(); }
@@ -1397,9 +1531,10 @@ function primeOneClip(c){
   });
 }
 function primeVoiceClips(){
+  ensureAudio();
   loadVoiceBuffers();
   var v=voiceClips();
-  primeOneClip(v.loaded).then(function(){ primeOneClip(v.notOn); });
+  return primeOneClip(v.loaded).then(function(){ return primeOneClip(v.notOn); });
 }
 
 /* ---------------- First-tap audio unlock (iOS) ----------------
@@ -1410,38 +1545,51 @@ function primeVoiceClips(){
    "suspended"/"interrupted", and speech was never unlocked at all
    on an ordinary tap — so on the phone sounds could
    stay silent even though the same code plays fine on a desktop.
-   The first tap anywhere now: creates and resumes the context, runs
-   one silent tick through the master bus (the gesture iOS needs to
-   flip the context to running), and speaks one silent utterance so
-   later spoken verdicts are unlocked too. It retries on later taps
-   until the context is confirmed running, and coming back to the
-   app re-resumes a context iOS parked while it was away. The two
-   recorded voice clips are deliberately NOT touched here: priming
-   them means playing them, and a racy pause once made both play
-   out loud on the first tap. They are primed silently only when
-   Step 2 is entered — see primeVoiceClips. */
-var audioUnlocked=false;
+   The first tap anywhere now — and the Start Loading tap again —
+   creates and resumes the context, runs one silent tick through
+   the master bus INSIDE the gesture, silently primes both
+   recorded-voice elements, and speaks one silent utterance so
+   later spoken verdicts are unlocked too. It retries on later
+   taps until the context is confirmed running AND both clips are
+   confirmed primed. (The old version returned early unless the
+   context was ALREADY running — but a fresh iOS context starts
+   suspended and resume() settles async, so the silent tick that
+   unlocks it never ran in the gesture at all.) Coming back to
+   the app re-resumes a context iOS parked while it was away. */
+var audioUnlocked=false, speechUnlocked=false;
 function unlockAudio(){
   ensureAudio();
-  if(!actx || actx.state!=="running" || audioUnlocked) return;
-  audioUnlocked=true;
+  if(!actx) return;
+  var clips=voiceClips();
+  var clipsReady=!!(clips.loaded && clips.loaded.__primed &&
+                    clips.notOn && clips.notOn.__primed);
+  if(audioUnlocked && actx.state==="running" && clipsReady) return;
+  /* Silent tick in the gesture, whatever state the context is in:
+     this is the playback iOS counts as unlocking it. */
   try{
     var b=actx.createBuffer(1,2205,22050), s=actx.createBufferSource();
     s.buffer=b; s.connect(master); s.start(0);
   }catch(e){}
-  try{
-    if("speechSynthesis" in window){
-      var u=new SpeechSynthesisUtterance(" ");
-      u.volume=0;
-      window.speechSynthesis.speak(u);
-    }
-  }catch(e){}
+  resumeAudio().then(function(running){ if(running) audioUnlocked=true; });
+  primeVoiceClips();
+  if(!speechUnlocked){
+    speechUnlocked=true;
+    try{
+      if("speechSynthesis" in window){
+        var u=new SpeechSynthesisUtterance(" ");
+        u.volume=0;
+        window.speechSynthesis.speak(u);
+      }
+    }catch(e){}
+  }
 }
 ["pointerdown","touchend","click"].forEach(function(ev){
   document.addEventListener(ev, unlockAudio, true);
 });
 document.addEventListener("visibilitychange", function(){
-  if(!document.hidden) ensureAudio();
+  /* Re-resume only: never CREATE a context outside a gesture —
+     it would be born suspended and poison later scheduling. */
+  if(!document.hidden && actx) resumeAudio();
 });
 
 /* ---------------- Camera helpers ----------------
@@ -3334,7 +3482,7 @@ function openSharedTransfer(row, btn){
     state.rejected=(data.rejected||[]).filter(function(r){ return r && r.pid; });
     setRows(state.expected.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty}; }));
     showStep(2); renderVerify();
-    primeVoiceClips(); /* the tap that picked the transfer unlocks the verdict clips */
+    unlockAudio(); /* the tap that picked the transfer unlocks the verdict sounds */
     var done=state.expected.filter(function(r){ return r.loaded; }).length;
     resumeStatus("<b>Loaded transfer "+esc(state.transferNo||"")+" </b> — "+done+" of "+state.expected.length+" skids already loaded. Loading continues on Step 2.");
     toast("Transfer "+(state.transferNo||"")+" loaded — "+done+" of "+state.expected.length+" loaded");
@@ -3398,6 +3546,10 @@ $("btnDownloadTemp").addEventListener("click",function(){
 });
 
 $("btnToStep2").addEventListener("click",function(){
+  /* FIRST, inside this tap: unlock/resume WebAudio and silently
+     prime both recorded verdict clips, before the microphone
+     (voice input on Step 2) can grab the audio session. */
+  unlockAudio();
   var rows=readRows();
   if(!rows.length) return;
   readHeroDockFields();
@@ -3427,12 +3579,8 @@ $("btnToStep2").addEventListener("click",function(){
     actT.ocrHtml=$("ocrStatus").innerHTML;
   }
   stopCamera();
-  showStep(2);
+  showStep(2); /* unlocks audio + primes clips, then starts voice input */
   renderVerify();
-  /* This tap is the user gesture iOS needs: prime the two recorded
-     verdict clips silently now, so every verdict on this step can
-     speak them later with no switch and no extra tap. */
-  primeVoiceClips();
   autosaveProgress();
   try{ monitorEnsureTransfer(monitorSnapshotFor(getActive())); }catch(e){}
   toast(rows.length+" to read");
@@ -3655,10 +3803,18 @@ function showStep(n){
   window.scrollTo({top:0,behavior:"smooth"});
   if(n===2 && state.expected.length){
     /* Every entry to this step prepares the verdict voices:
-       decode them into the audio pipeline and prime the fallback
-       clips, while the tap that brought the user here can still
-       unlock them. */
-    primeVoiceClips();
+       unlock/resume WebAudio and silently prime both recorded
+       clips while the tap that brought the user here can still
+       unlock them — BEFORE voice input starts, because the
+       recognizer grabbing the microphone first is what left the
+       context interrupted and the clips unprimed. Voice input
+       starts once priming settles (1.4 s cap). */
+    unlockAudio();
+    var primeDone=primeVoiceClips();
+    var primeCap=new Promise(function(resolve){ setTimeout(resolve,1400); });
+    Promise.race([primeDone,primeCap]).then(function(){
+      if(currentStep===2 && voiceWanted && !verdictAudioBusy) startVoice();
+    });
     /* The camera stays OFF on this step — it never records while
        waiting for a tag. It opens only for the still photo when the
        camera screen is tapped (see readOneTag), and turns off again
@@ -3668,7 +3824,7 @@ function showStep(n){
       $("cammsg2").classList.remove("hidden");
       $("cammsg2").innerHTML="<div>Camera off — tap the camera screen to read a tag.</div>";
     }
-    if(voiceWanted) startVoice();
+    /* Voice input starts from the prime-settled callback above. */
   }
 }
 
@@ -4057,31 +4213,27 @@ function checkPid(raw, source){
   var matchedNo=match? transferNoFor(matchedTransfer) : "";
   var isActiveMatch=!matchedTransfer || matchedTransfer.id===activeId;
   var fromCamera = (source==="camera OCR");
-  if(fromCamera) playBeep(); /* read beep first, verdict sound right after */
-  var verdictDelay = fromCamera ? 180 : 0;
   if(row && !row.loaded){
     row.loaded=true; row.loadedAt=nowTime();
     try{ monitorRecord(monitorSnapshotFor(matchedTransfer), pid, parseInt(row.qty,10)||0, "loaded"); }catch(e){}
-    setTimeout(playCorrect, verdictDelay);
     setBanner("ok", matchedNo? "✓ Loaded — Transfer "+matchedNo : "✓ CORRECT", pid,
       (row.bb?"BB "+row.bb:"")+(row.qty?" · "+row.qty+" cases":""));
-    /* Spoken verdict, automatic on every read: correct chime first
-       (scheduled above), then the recorded “Kasama sa transfer....
-       load mo na?” once it ends. */
-    setTimeout(function(){ playVerdictVoice("loaded"); }, verdictDelay+650);
+    /* Correct skid: correct chime first, then the recorded
+       “Kasama sa transfer.... load mo na?” — sequenced through
+       playVerdictSequence, which pauses voice input and resumes
+       the audio context before scheduling anything. */
+    playVerdictSequence("loaded",{beep:fromCamera});
   } else if(row && row.loaded){
-    setTimeout(playCorrect, verdictDelay);
     setBanner("warn", matchedNo? "ALREADY LOADED — Transfer "+matchedNo : "ALREADY LOADED", pid, "Loaded at "+row.loadedAt);
-    speak(matchedNo? "Already loaded, transfer "+matchedNo : "Already loaded");
+    playVerdictSequence("already",{beep:fromCamera,
+      speakText: matchedNo? "Already loaded, transfer "+matchedNo : "Already loaded"});
   } else {
-    setTimeout(playError, verdictDelay);
     state.rejected.push({pid:pid, at:nowTime(), source:source||"camera"});
     try{ monitorRecord(monitorSnapshotFor(getActive()), pid, 0, "not_on_transfer"); }catch(e){}
     setBanner("bad","✗ NOT ON REPORT", pid, "Do not load.");
-    /* Spoken verdict, automatic on every read: error sound first
-       (scheduled above, ~1.4s of bursts), then the recorded
+    /* Wrong skid: error buzz first, then the recorded
        “Hindi kasama sa transfer”. */
-    setTimeout(function(){ playVerdictVoice("notOn"); }, verdictDelay+1550);
+    playVerdictSequence("notOn",{beep:fromCamera});
   }
   renderVerify();
   if(match && !isActiveMatch){
@@ -4441,10 +4593,13 @@ function stopScanning(){
   $("cammsg2").classList.remove("hidden");
   $("cammsg2").innerHTML="<div>Camera off — tap the camera screen to read a tag.</div>";
 }
-$("btnTestOk").addEventListener("click",function(){ playCorrect(); toast("Correct sound"); });
-$("btnTestBad").addEventListener("click",function(){ playError(); toast("Error sound"); });
+/* Test plays the FULL verdict — scheme sound, then recorded
+   voice — exactly as a real correct/wrong skid read sounds, and
+   the tap itself unlocks audio if it was still blocked. */
+$("btnTestOk").addEventListener("click",function(){ unlockAudio(); playVerdictSequence("loaded"); toast("Correct sound"); });
+$("btnTestBad").addEventListener("click",function(){ unlockAudio(); playVerdictSequence("notOn"); toast("Error sound"); });
 $("btnCheckManual").addEventListener("click",function(){
-  ensureAudio();
+  unlockAudio(); /* this tap is a gesture: unlock before the verdict */
   var v=$("manualPid").value;
   if(!/^\d{7}$/.test(v.replace(/\D/g,""))){ playError(); setBanner("bad","✗ NOT A PID", v, "7 digits."); return; }
   state.lastPid=""; checkPid(v,"typed");
@@ -4505,6 +4660,11 @@ function startVoice(){
       };
       recog.onend=function(){
         voiceActive=false;
+        /* While a verdict sound is playing, do NOT auto-restart:
+           the recognizer would grab the audio session back and
+           silence the chime/voice. playVerdictSequence restarts
+           voice input itself when the verdict finishes. */
+        if(verdictAudioBusy) return;
         if(voiceWanted && currentStep===2){
           if(voiceRestartT) clearTimeout(voiceRestartT);
           voiceRestartT=setTimeout(function(){ startVoice(); },350);
@@ -5020,7 +5180,7 @@ $("fileResume").addEventListener("change",function(e){
         state.rejected=(data.rejected||[]).filter(function(r){ return r && r.pid; });
         setRows(state.expected.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty}; }));
         showStep(2); renderVerify();
-        primeVoiceClips(); /* the resume file pick is the gesture that unlocks the verdict clips */
+        unlockAudio(); /* the resume file pick is the gesture that unlocks the verdict sounds */
         var done=state.expected.filter(function(r){ return r.loaded; }).length;
         resumeStatus("<b>Resumed transfer "+esc(state.transferNo||"")+"</b> — "+done+" of "+state.expected.length+" skids already loaded. Loading continues on Step 2.");
         toast("Resumed — "+done+" of "+state.expected.length+" loaded");
