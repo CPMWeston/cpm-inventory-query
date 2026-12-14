@@ -1032,6 +1032,12 @@
         <span class="msub" id="msHeld">309 skids on hold in the latest report</span></span>
         <span class="mchev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
       </button>
+      <button type="button" class="menucard" id="menuMissing">
+        <span class="micon mi-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.4"/></svg></span>
+        <span class="mtext"><span class="mtitle">SEARCH MISSING SKID</span>
+        <span class="msub">Live camera reads labels — finds missing skids, PDF report</span></span>
+        <span class="mchev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+      </button>
       <button type="button" class="menucard" id="menuLoc">
         <span class="micon mi-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
         <span class="mtext"><span class="mtitle">Browse by location</span>
@@ -2409,6 +2415,13 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
       "<h3>7. Transfer</h3><ul>" +
       "<li><b>Transfer</b> in the main menu opens the Transfer app.</li>" +
       "<li><b>Load Transfer Monitoring</b> is the supervisor view of loaders and transfer progress.</li>" +
+      "</ul>" +
+      "<h3>8. Search missing skid</h3><ul>" +
+      "<li>Tap <b>SEARCH MISSING SKID</b> in the main menu, then <b>Start camera</b> and allow camera access. The live rear camera fills the window.</li>" +
+      "<li>Point the phone at skid labels while you walk. The app grabs frames while the video stays live and reads each label — <b>SKU, pallet ID and best-before</b> — showing what it is reading under <b>Reading now</b>.</li>" +
+      "<li>Every label is checked against the loaded <b>Warehouse 20</b> report. A skid is listed as missing when the report holds it <b>M / Missing</b>, has <b>no location</b> for it, or it is <b>not in the report</b>. A SKU that has missing skids in the report is listed with those pallet IDs. Each match shows the label photo, SKU, pallet ID, best-before, and the location / hold in the report, with a beep and vibration when a new one is found.</li>" +
+      "<li>Hold each label inside the dashed frame, steady, for a second or two. A pallet ID that is not in the report must be read twice before it is listed, so one misread digit does not create a false missing skid. Always check the match against the real label.</li>" +
+      "<li><b>Stop camera</b> pauses scanning, <b>Clear</b> empties the list, and <b>Generate PDF report</b> downloads a PDF of the missing skids found, with label photos. If the camera is denied or unavailable, use <b>Use a photo</b> or type a pallet ID / SKU and tap <b>Check</b>.</li>" +
       "</ul>" +
       "<section class='guidecopy' aria-label='Copyright and ownership'>" +
       "<h3>Copyright &amp; ownership</h3>" +
@@ -4665,5 +4678,675 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
   setTimeout(function(){ if(window.__sbPull) window.__sbPull(); }, 1500);
 })();
 </script>
+<style>
+  /* ---------- Search missing skid (live camera) ---------- */
+  .mi-red{background:#dc2626}
+  .msOverlay{position:fixed;inset:0;z-index:95;background:var(--bg);overflow-y:auto;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))}
+  .msOverlay[hidden]{display:none}
+  .msSheet{max-width:760px;margin:0 auto;padding:14px 14px 28px}
+  .msHead{display:flex;align-items:flex-start;gap:10px;margin:2px 0 10px}
+  .msHead h2{margin:0;font-size:24px;line-height:1.15;color:var(--ink);letter-spacing:.2px}
+  .msHead .msSub{margin:3px 0 0;color:var(--ink-2);font-size:14px;line-height:1.4}
+  .msClose{margin-left:auto;flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+  .msVideoWrap{position:relative;background:#0b0e13;border-radius:16px;overflow:hidden;aspect-ratio:4/3;
+    max-height:52vh;width:100%}
+  .msVideoWrap video{width:100%;height:100%;object-fit:cover;display:block}
+  .msPlaceholder{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;align-items:center;
+    justify-content:center;text-align:center;color:#dbe4f0;padding:20px;font-size:16px;line-height:1.45}
+  .msPlaceholder b{font-size:19px;color:#fff}
+  .msPlaceholder[hidden]{display:none}
+  .msGuide{position:absolute;inset:12% 8%;border:2px dashed rgba(255,255,255,.55);border-radius:12px;
+    pointer-events:none}
+  .msLive{position:absolute;top:10px;left:10px;background:#dc2626;color:#fff;font-weight:800;font-size:13px;
+    padding:4px 10px;border-radius:999px;letter-spacing:.6px}
+  .msLive[hidden]{display:none}
+  .msStatus{margin:10px 2px 0;color:var(--ink);font-size:15px;line-height:1.45;min-height:22px}
+  .msStatus.err{color:var(--held-ink);font-weight:700}
+  .msControls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+  .msBtn{flex:1 1 30%;min-height:52px;border-radius:12px;border:1px solid var(--line);cursor:pointer;
+    background:var(--surface);color:var(--ink);font:inherit;font-weight:800;font-size:16px;padding:10px 8px}
+  .msBtn.primary{background:#dc2626;border-color:#dc2626;color:#fff}
+  .msBtn.pdf{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .msBtn[disabled]{opacity:.45;cursor:default}
+  .msCounts{display:flex;gap:8px;margin:12px 0 0}
+  .msCount{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:8px 6px;text-align:center}
+  .msCount b{display:block;font-size:22px;color:var(--ink);line-height:1.1}
+  .msCount span{font-size:12px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.5px}
+  .msCount.alert b{color:#dc2626}
+  .msDetected{margin:12px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .msDetected h3{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-2)}
+  .msDetected pre{margin:0;white-space:pre-wrap;word-break:break-word;font:13px/1.5 ui-monospace,Menlo,monospace;
+    color:var(--ink);max-height:96px;overflow-y:auto}
+  .msManual{display:flex;gap:8px;margin:12px 0 0;flex-wrap:wrap}
+  .msManual input[type="text"]{flex:1 1 180px;min-height:50px;border-radius:12px;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);font:inherit;font-size:17px;padding:10px 12px}
+  .msManual .msBtn{flex:0 1 auto;padding:10px 18px}
+  .msPhoto{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 18px;
+    border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    font-weight:800;font-size:16px;cursor:pointer}
+  .msMatchesHead{margin:20px 2px 8px;font-size:20px;color:var(--ink)}
+  .msEmpty{color:var(--ink-2);font-size:15px;line-height:1.5;margin:0 2px}
+  .msEmpty[hidden]{display:none}
+  .msCard{display:flex;gap:12px;background:var(--surface);border:1px solid var(--held-line);
+    border-radius:14px;padding:10px;margin:0 0 10px;box-shadow:var(--shadow)}
+  .msCard img{width:104px;height:104px;object-fit:cover;border-radius:10px;flex:none;background:#0b0e13}
+  .msNoPhoto{width:104px;height:104px;border-radius:10px;flex:none;background:var(--bg);color:var(--ink-3);
+    display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;padding:6px}
+  .msCardBody{flex:1;min-width:0}
+  .msCardTop{display:flex;align-items:flex-start;gap:8px}
+  .msCardTitle{font-size:19px;font-weight:800;color:var(--ink);line-height:1.2;word-break:break-word}
+  .msBadge{display:inline-block;margin-top:4px;background:var(--held-bg);color:var(--held-ink);
+    border:1px solid var(--held-line);font-weight:800;font-size:12px;padding:2px 8px;border-radius:999px;
+    text-transform:uppercase;letter-spacing:.4px}
+  .msRemove{margin-left:auto;flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink-2);font-size:18px;cursor:pointer;line-height:1}
+  .msLines{margin:7px 0 0;color:var(--ink-2);font-size:14px;line-height:1.55;word-break:break-word}
+  .msLines b{color:var(--ink)}
+  .msNote{margin:16px 2px 0;color:var(--ink-2);font-size:14px;line-height:1.55}
+  @media (max-width:560px){
+    .msCard img,.msNoPhoto{width:82px;height:82px}
+    .msBtn{flex-basis:44%}
+    .msBtn.pdf{flex-basis:100%}
+  }
+</style>
+
+<div class="msOverlay" id="msOverlay" hidden>
+  <div class="msSheet" role="dialog" aria-modal="true" aria-labelledby="msTitle">
+    <div class="msHead">
+      <div>
+        <h2 id="msTitle">SEARCH MISSING SKID</h2>
+        <p class="msSub" id="msReportInfo">Warehouse 20 report</p>
+      </div>
+      <button type="button" class="msClose" id="msClose" aria-label="Close search missing skid">&times;</button>
+    </div>
+
+    <div class="msVideoWrap">
+      <video id="msVideo" playsinline muted autoplay></video>
+      <div class="msPlaceholder" id="msPlaceholder">
+        <b>Camera off</b>
+        <span>Tap <b>Start camera</b>, then point the phone at skid labels while you walk. The app reads each label live — SKU, pallet ID and best-before — and flags missing skids.</span>
+      </div>
+      <div class="msGuide" aria-hidden="true"></div>
+      <div class="msLive" id="msLive" hidden>&#9679; LIVE</div>
+    </div>
+
+    <p class="msStatus" id="msStatus" aria-live="polite">Ready. Start the camera, or type a pallet ID / SKU below.</p>
+
+    <div class="msControls">
+      <button type="button" class="msBtn primary" id="msCamBtn">Start camera</button>
+      <button type="button" class="msBtn" id="msClear">Clear</button>
+      <button type="button" class="msBtn pdf" id="msPdf" disabled>Generate PDF report</button>
+    </div>
+
+    <div class="msCounts" aria-label="Scan counts">
+      <div class="msCount"><b id="msFrames">0</b><span>Frames read</span></div>
+      <div class="msCount"><b id="msLabels">0</b><span>Labels seen</span></div>
+      <div class="msCount alert"><b id="msFound">0</b><span>Missing found</span></div>
+    </div>
+
+    <div class="msDetected">
+      <h3>Reading now</h3>
+      <pre id="msDetected">—</pre>
+    </div>
+
+    <div class="msManual">
+      <input type="text" id="msManual" inputmode="numeric" autocomplete="off"
+             placeholder="Or type pallet ID / SKU" aria-label="Type pallet ID or SKU to check">
+      <button type="button" class="msBtn" id="msCheck">Check</button>
+      <label class="msPhoto" for="msPhotoInput">Use a photo</label>
+      <input type="file" id="msPhotoInput" accept="image/*" hidden aria-label="Use a photo of a label">
+    </div>
+
+    <h3 class="msMatchesHead">Missing skids found</h3>
+    <p class="msEmpty" id="msEmpty">None yet. A skid counts as missing when the Warehouse 20 report holds it <b>M / Missing</b>, has <b>no location</b> for it, or it is <b>not in the report</b> at all. A SKU with missing skids in the report is listed too.</p>
+    <div id="msList"></div>
+
+    <p class="msNote">Hold the label inside the dashed frame, steady, for a second or two. Reading happens on this phone, frame by frame, while the video stays live. Check each match against the label before you act on it — a misread digit can look like a skid that is not in the report, so unknown pallet IDs must be read twice before they are listed.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var overlay=$("msOverlay"), video=$("msVideo"), placeholder=$("msPlaceholder"),
+      liveBadge=$("msLive"), statusEl=$("msStatus"), camBtn=$("msCamBtn"),
+      pdfBtn=$("msPdf"), listEl=$("msList"), emptyEl=$("msEmpty"),
+      detectedEl=$("msDetected"), reportInfoEl=$("msReportInfo");
+  if(!overlay || !video) return;
+
+  /* Record layout matches the main app:
+     [pid, sku, product, warehouse, section, qty, location, bb, held, hold, lot] */
+  var F={pid:0,sku:1,product:2,qty:5,loc:6,bb:7,held:8,hold:9,lot:10};
+  var pidMap={}, skuSet={}, skuMissing={}, missingInReport=0, reportLabel="Warehouse 20";
+
+  var stream=null, running=false, loopToken=0, worker=null, workerPromise=null;
+  var matches=[], matchKeys={}, unknownSeen={}, okSeen={};
+  var frames=0, labels=0, audioCtx=null;
+
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function setStatus(msg,isErr){
+    statusEl.textContent=msg;
+    statusEl.classList.toggle("err",!!isErr);
+  }
+  function holdReason(r){
+    var t=r[F.hold]||"";
+    var m=t.match(/^Held\b.*?\bby\s+[^:]+:\s*(.*)$/);
+    return (m?m[1]:t).trim();
+  }
+  function missingReason(r){
+    var up=holdReason(r).toUpperCase();
+    if(up==="M"||up.indexOf("M-")===0||up.indexOf("M ")===0||up.indexOf("MISSING")!==-1)
+      return "Held M — missing";
+    var loc=String(r[F.loc]||"").trim();
+    if(!loc||loc==="—"||loc==="-") return "No location in report";
+    return "";
+  }
+  function buildIndex(){
+    pidMap={}; skuSet={}; skuMissing={}; missingInReport=0;
+    var data=(typeof INV!=="undefined"&&INV)?INV:[];
+    data.forEach(function(r){
+      if(!r) return;
+      pidMap[String(r[F.pid])]=r;
+      var sku=String(r[F.sku]||"");
+      if(sku) skuSet[sku]=true;
+      if(missingReason(r)){
+        missingInReport++;
+        if(sku){ (skuMissing[sku]=skuMissing[sku]||[]).push(r); }
+      }
+    });
+    var dateEl=$("wh20Date");
+    reportLabel="Warehouse 20"+(dateEl&&dateEl.textContent?" · "+dateEl.textContent.trim():"");
+    reportInfoEl.textContent=reportLabel+" · "+data.length.toLocaleString("en-CA")+
+      " skids · "+missingInReport+" missing (held M / no location) in report";
+  }
+
+  /* ---------- label text parsing ---------- */
+  var MONTHS="JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|SEPT|OCT|NOV|DEC";
+  function parseLabelText(text){
+    var up=String(text||"").toUpperCase();
+    var bb="";
+    var m=up.match(new RegExp("\\b(\\d{1,2})[\\s\\-\\/](?:"+MONTHS+")[A-Z]*[\\s\\-\\/,]*(\\d{4})\\b"));
+    if(m) bb=m[0].replace(/\s+/g," ");
+    if(!bb){ m=up.match(/\b(\d{4})-(\d{2})-(\d{2})\b/); if(m) bb=m[0]; }
+    if(!bb){ m=up.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/); if(m) bb=m[0]; }
+
+    var pids={}, skus={};
+    function scan(str){
+      var toks=str.match(/[0-9OIL]{4,9}/g)||[];
+      toks.forEach(function(t){
+        if(!/\d/.test(t)) return;
+        var d=t.replace(/O/g,"0").replace(/[IL]/g,"1");
+        if(/^\d{7}$/.test(d)) pids[d]=true;
+        else if(/^\d{5}$/.test(d)) skus[d]=true;
+      });
+    }
+    scan(up);
+    /* a pallet ID split by a space on the label, e.g. "4795 746" —
+       only a 3+4 / 4+3 digit pair, never across other numbers */
+    var joinRe=/\b(\d{3,4})\s(\d{3,4})\b/g, jm;
+    while((jm=joinRe.exec(up))!==null){
+      if((jm[1]+jm[2]).length===7) pids[jm[1]+jm[2]]=true;
+    }
+    /* drop the year / date fragments that look like SKUs */
+    Object.keys(skus).forEach(function(s){
+      if(/^(19|20)\d\d\d$/.test(s)) delete skus[s];
+    });
+    return {pids:Object.keys(pids), skus:Object.keys(skus), bb:bb};
+  }
+
+  /* ---------- matches ---------- */
+  function beep(){
+    try{
+      if(navigator.vibrate) navigator.vibrate([120,60,120]);
+      if(!audioCtx) return;
+      var t=audioCtx.currentTime;
+      [880,1174].forEach(function(freq,i){
+        var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+        o.frequency.value=freq; o.type="sine";
+        g.gain.setValueAtTime(0.0001,t+i*0.16);
+        g.gain.exponentialRampToValueAtTime(0.25,t+i*0.16+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.16+0.15);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t+i*0.16); o.stop(t+i*0.16+0.17);
+      });
+    }catch(e){}
+  }
+  function nowTime(){
+    return new Date().toLocaleTimeString("en-CA",{hour:"numeric",minute:"2-digit",second:"2-digit"});
+  }
+  function addMatch(m){
+    var existing=matchKeys[m.key];
+    if(existing){
+      existing.seen++; existing.lastSeen=nowTime();
+      if(!existing.thumb&&m.thumb) existing.thumb=m.thumb;
+      if(!existing.bbLabel&&m.bbLabel) existing.bbLabel=m.bbLabel;
+      renderMatches();
+      return false;
+    }
+    m.seen=1; m.firstSeen=nowTime(); m.lastSeen=m.firstSeen;
+    matches.unshift(m); matchKeys[m.key]=m;
+    beep(); renderMatches();
+    return true;
+  }
+  function recordLines(r,bbLabel){
+    var lines=[];
+    lines.push(["Pallet ID",String(r[F.pid])]);
+    lines.push(["SKU",String(r[F.sku]||"—")]);
+    if(r[F.product]) lines.push(["Product",String(r[F.product])]);
+    lines.push(["Best-before (label)",bbLabel||"—"]);
+    lines.push(["Best-before (report)",String(r[F.bb]||"—")]);
+    lines.push(["Location in report",String(r[F.loc]||"— none —")]);
+    lines.push(["Hold",String(r[F.hold]||"—")]);
+    if(r[F.qty]!=null&&r[F.qty]!=="") lines.push(["Cases in report",String(r[F.qty])]);
+    return lines;
+  }
+  function processParsed(parsed,thumb,source){
+    var fresh=0, notes=[];
+    parsed.pids.forEach(function(pid){
+      var r=pidMap[pid];
+      if(r){
+        var reason=missingReason(r);
+        if(reason){
+          if(addMatch({key:"pid:"+pid,kind:"pid",title:"Pallet "+pid,badge:reason,
+              sku:String(r[F.sku]||""),pid:pid,bbLabel:parsed.bb,thumb:thumb,
+              lines:recordLines(r,parsed.bb)})) fresh++;
+          notes.push(pid+" — MISSING ("+reason+")");
+        }else if(!okSeen[pid]){
+          okSeen[pid]=true; labels++;
+          notes.push(pid+" — in report, "+(r[F.loc]||"no location")+", not missing");
+        }
+      }else{
+        unknownSeen[pid]=(unknownSeen[pid]||0)+1;
+        if(source==="manual"||unknownSeen[pid]>=2){
+          if(addMatch({key:"pid:"+pid,kind:"pid",title:"Pallet "+pid,
+              badge:"Not in Warehouse 20 report",sku:parsed.skus[0]||"",pid:pid,
+              bbLabel:parsed.bb,thumb:thumb,
+              lines:[["Pallet ID",pid],
+                     ["SKU (label)",parsed.skus[0]||"—"],
+                     ["Best-before (label)",parsed.bb||"—"],
+                     ["Location in report","— not in report —"],
+                     ["Hold","— not in report —"]]})) fresh++;
+          notes.push(pid+" — NOT in report");
+        }else{
+          notes.push(pid+" — not in report, reading again to confirm…");
+        }
+      }
+    });
+    parsed.skus.forEach(function(sku){
+      var miss=skuMissing[sku];
+      if(miss&&miss.length){
+        var pids=miss.map(function(r){return String(r[F.pid]);});
+        if(addMatch({key:"sku:"+sku,kind:"sku",title:"SKU "+sku,
+            badge:miss.length+" missing skid"+(miss.length===1?"":"s")+" of this SKU in report",
+            sku:sku,pid:"",bbLabel:parsed.bb,thumb:thumb,
+            lines:[["SKU",sku],
+                   ["Product",String(miss[0][F.product]||"—")],
+                   ["Best-before (label)",parsed.bb||"—"],
+                   ["Missing pallet IDs",pids.join(", ")],
+                   ["Report location / hold",miss.map(function(r){
+                      return r[F.pid]+": "+(r[F.loc]||"no location")+
+                        (r[F.hold]?" · "+r[F.hold]:""); }).join("  |  ")]]})) fresh++;
+        notes.push("SKU "+sku+" has "+miss.length+" missing skid(s) in report");
+      }else if(source==="manual"&&!skuSet[sku]){
+        if(addMatch({key:"sku:"+sku,kind:"sku",title:"SKU "+sku,
+            badge:"SKU not in Warehouse 20 report",sku:sku,pid:"",bbLabel:parsed.bb,
+            thumb:thumb,
+            lines:[["SKU",sku],["Best-before (label)",parsed.bb||"—"],
+                   ["Location in report","— not in report —"]]})) fresh++;
+        notes.push("SKU "+sku+" — NOT in report");
+      }
+    });
+    updateCounts();
+    return {fresh:fresh,notes:notes};
+  }
+  function updateCounts(){
+    $("msFrames").textContent=frames;
+    $("msLabels").textContent=labels;
+    $("msFound").textContent=matches.length;
+    pdfBtn.disabled=!matches.length;
+  }
+  function renderMatches(){
+    emptyEl.hidden=!!matches.length;
+    listEl.innerHTML=matches.map(function(m,i){
+      var lines=m.lines.map(function(l){
+        return "<b>"+esc(l[0])+":</b> "+esc(l[1]);
+      }).join("<br>");
+      return "<div class='msCard'>"+
+        (m.thumb?"<img src='"+m.thumb+"' alt='Label photo for "+esc(m.title)+"'>"
+                :"<div class='msNoPhoto'>No photo</div>")+
+        "<div class='msCardBody'><div class='msCardTop'>"+
+          "<div><div class='msCardTitle'>"+esc(m.title)+"</div>"+
+          "<span class='msBadge'>"+esc(m.badge)+"</span></div>"+
+          "<button type='button' class='msRemove' data-msremove='"+i+
+            "' aria-label='Remove "+esc(m.title)+"'>&times;</button>"+
+        "</div><p class='msLines'>"+lines+
+          "<br><b>Seen:</b> "+esc(m.firstSeen)+
+          (m.seen>1?" · read "+m.seen+" times, last "+esc(m.lastSeen):"")+
+        "</p></div></div>";
+    }).join("");
+    updateCounts();
+  }
+  listEl.addEventListener("click",function(e){
+    var btn=e.target.closest?e.target.closest("[data-msremove]"):null;
+    if(!btn) return;
+    var removed=matches.splice(Number(btn.getAttribute("data-msremove")),1)[0];
+    if(removed) delete matchKeys[removed.key];
+    renderMatches();
+  });
+
+  /* ---------- OCR (Tesseract.js, loaded only when this window opens) ---------- */
+  function loadScript(src){
+    return new Promise(function(resolve,reject){
+      var s=document.createElement("script");
+      s.src=src; s.onload=resolve;
+      s.onerror=function(){ reject(new Error("load failed")); };
+      document.head.appendChild(s);
+    });
+  }
+  function ensureWorker(){
+    if(worker) return Promise.resolve(worker);
+    if(workerPromise) return workerPromise;
+    workerPromise=loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js")
+      .then(function(){
+        if(typeof Tesseract==="undefined") throw new Error("OCR unavailable");
+        return Tesseract.createWorker("eng");
+      })
+      .then(function(w){
+        worker=w;
+        return w.setParameters({
+          tessedit_pageseg_mode:"11",
+          tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/-.: "
+        }).then(function(){ return w; });
+      })
+      .catch(function(err){ workerPromise=null; throw err; });
+    return workerPromise;
+  }
+  function ocrCanvas(canvas){
+    return ensureWorker().then(function(w){ return w.recognize(canvas); })
+      .then(function(res){ return (res&&res.data&&res.data.text)||""; });
+  }
+  function thumbFrom(source,w,h){
+    var c=document.createElement("canvas");
+    var scale=Math.min(1,360/w);
+    c.width=Math.max(1,Math.round(w*scale)); c.height=Math.max(1,Math.round(h*scale));
+    c.getContext("2d").drawImage(source,0,0,c.width,c.height);
+    return c.toDataURL("image/jpeg",0.65);
+  }
+  function handleOcrText(text,thumb,source){
+    var clean=String(text||"").replace(/[ \t]+/g," ").trim();
+    detectedEl.textContent=clean?clean.slice(0,600):"— nothing readable in this frame —";
+    var parsed=parseLabelText(clean);
+    if(parsed.pids.length||parsed.skus.length){
+      var out=processParsed(parsed,thumb,source);
+      if(out.fresh) setStatus("Missing found: "+out.notes.join(" · "));
+      else if(out.notes.length) setStatus(out.notes.join(" · "));
+      return out;
+    }
+    return {fresh:0,notes:[]};
+  }
+
+  /* ---------- camera ---------- */
+  function captureFrame(){
+    var vw=video.videoWidth, vh=video.videoHeight;
+    if(!vw||!vh) return null;
+    var scale=Math.min(1,1600/vw);
+    var c=document.createElement("canvas");
+    c.width=Math.round(vw*scale); c.height=Math.round(vh*scale);
+    c.getContext("2d").drawImage(video,0,0,c.width,c.height);
+    return {canvas:c,thumb:thumbFrom(c,c.width,c.height)};
+  }
+  function scanLoop(token){
+    if(!running||token!==loopToken) return;
+    var shot=captureFrame();
+    if(!shot){ setTimeout(function(){ scanLoop(token); },500); return; }
+    frames++; updateCounts();
+    ocrCanvas(shot.canvas).then(function(text){
+      if(!running||token!==loopToken) return;
+      handleOcrText(text,shot.thumb,"camera");
+      setTimeout(function(){ scanLoop(token); },450);
+    }).catch(function(){
+      if(!running||token!==loopToken) return;
+      setStatus("Label reader could not run. Check the internet connection, then stop and start the camera again. Typing a pallet ID below still works.",true);
+      stopCamera();
+    });
+  }
+  function startCamera(){
+    if(running){ stopCamera(); return; }
+    try{
+      if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==="suspended") audioCtx.resume();
+    }catch(e){}
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      setStatus("This browser cannot open the camera here. Use “Use a photo” or type the pallet ID / SKU below.",true);
+      return;
+    }
+    camBtn.disabled=true;
+    setStatus("Starting camera and label reader…");
+    Promise.all([
+      navigator.mediaDevices.getUserMedia({
+        video:{facingMode:{ideal:"environment"},
+               width:{ideal:1920},height:{ideal:1440}},
+        audio:false
+      }).then(function(s){ stream=s; return s; }),
+      ensureWorker()
+    ]).then(function(res){
+      video.srcObject=res[0];
+      return video.play();
+    }).then(function(){
+      running=true; loopToken++;
+      placeholder.hidden=true; liveBadge.hidden=false;
+      camBtn.disabled=false; camBtn.textContent="Stop camera";
+      setStatus("Live. Point at a skid label and hold steady — reading every frame.");
+      scanLoop(loopToken);
+    }).catch(function(err){
+      camBtn.disabled=false;
+      stopTracks();
+      if(err&&(err.name==="NotAllowedError"||err.name==="PermissionDeniedError")){
+        setStatus("Camera permission denied. Allow camera access for this site in your browser settings, then tap Start camera again. “Use a photo” and typing below still work.",true);
+      }else if(err&&(err.name==="NotFoundError"||err.name==="OverconstrainedError")){
+        setStatus("No camera found on this device. Use “Use a photo” or type the pallet ID / SKU below.",true);
+      }else if(err&&(err.name==="NotReadableError"||err.name==="TrackStartError")){
+        setStatus("Camera is busy in another app. Close that app, then tap Start camera again.",true);
+      }else{
+        setStatus("Camera or label reader could not start ("+((err&&err.name)||"error")+
+          "). Check the internet connection for the label reader, then try again. Typing below still works.",true);
+      }
+    });
+  }
+  function stopTracks(){
+    if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream=null; }
+    video.srcObject=null;
+  }
+  function stopCamera(){
+    running=false; loopToken++;
+    stopTracks();
+    placeholder.hidden=false; liveBadge.hidden=true;
+    camBtn.textContent="Start camera";
+    if(!statusEl.classList.contains("err"))
+      setStatus(matches.length?matches.length+" missing skid(s) found. Generate the PDF report, or start the camera to keep searching."
+                               :"Camera stopped. Start it again to keep searching.");
+  }
+  camBtn.addEventListener("click",startCamera);
+
+  /* ---------- photo + manual check ---------- */
+  $("msPhotoInput").addEventListener("change",function(e){
+    var file=e.target.files&&e.target.files[0];
+    e.target.value="";
+    if(!file) return;
+    setStatus("Reading label photo…");
+    var url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){
+      var scale=Math.min(1,1600/img.naturalWidth);
+      var c=document.createElement("canvas");
+      c.width=Math.round(img.naturalWidth*scale);
+      c.height=Math.round(img.naturalHeight*scale);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      var thumb=thumbFrom(c,c.width,c.height);
+      URL.revokeObjectURL(url);
+      frames++; updateCounts();
+      ocrCanvas(c).then(function(text){
+        var out=handleOcrText(text,thumb,"photo");
+        if(!out.notes.length)
+          setStatus("No pallet ID or SKU could be read in that photo. Try a closer, straight-on photo of the label.",true);
+      }).catch(function(){
+        setStatus("Label reader could not load. Check the internet connection and try again, or type the pallet ID / SKU.",true);
+      });
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url);
+      setStatus("That photo could not be opened.",true); };
+    img.src=url;
+  });
+  function manualCheck(){
+    var raw=$("msManual").value.trim();
+    if(!raw){ setStatus("Type a pallet ID (7 digits) or SKU (5 digits) first.",true); return; }
+    buildIndex();
+    var parsed=parseLabelText(raw);
+    if(!parsed.pids.length&&!parsed.skus.length){
+      setStatus("“"+raw+"” is not a pallet ID (7 digits) or SKU (5 digits).",true);
+      return;
+    }
+    labels++;
+    var out=processParsed(parsed,"","manual");
+    detectedEl.textContent=raw;
+    if(out.notes.length) setStatus(out.notes.join(" · "));
+    else setStatus("Checked — not missing in the Warehouse 20 report.");
+    $("msManual").value="";
+  }
+  $("msCheck").addEventListener("click",manualCheck);
+  $("msManual").addEventListener("keydown",function(e){
+    if(e.key==="Enter"){ e.preventDefault(); manualCheck(); }
+  });
+
+  /* ---------- clear ---------- */
+  $("msClear").addEventListener("click",function(){
+    matches=[]; matchKeys={}; unknownSeen={}; okSeen={};
+    frames=0; labels=0;
+    detectedEl.textContent="—";
+    renderMatches();
+    setStatus(running?"Cleared. Live — point at the next label."
+                      :"Cleared. Start the camera, or type a pallet ID / SKU below.");
+  });
+
+  /* ---------- PDF report ---------- */
+  function reportMeta(){
+    return {when:new Date().toLocaleString("en-CA",
+      {weekday:"short",year:"numeric",month:"short",day:"numeric",
+       hour:"numeric",minute:"2-digit"})};
+  }
+  function downloadBlob(blob,name){
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob); a.download=name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },800);
+  }
+  function pdfFallbackHtml(meta){
+    var rows=matches.map(function(m){
+      return "<div style='display:flex;gap:14px;border:1px solid #ccc;border-radius:10px;padding:10px;margin:0 0 10px'>"+
+        (m.thumb?"<img src='"+m.thumb+"' style='width:150px;height:150px;object-fit:cover;border-radius:8px'>":"")+
+        "<div><h3 style='margin:0 0 4px'>"+esc(m.title)+"</h3>"+
+        "<p style='margin:0 0 6px;color:#b91c1c'><b>"+esc(m.badge)+"</b></p>"+
+        m.lines.map(function(l){return "<div><b>"+esc(l[0])+":</b> "+esc(l[1])+"</div>";}).join("")+
+        "<div><b>Seen:</b> "+esc(m.firstSeen)+"</div></div></div>";
+    }).join("");
+    var html="<!doctype html><html><head><meta charset='utf-8'>"+
+      "<title>Missing skid report</title></head>"+
+      "<body style='font-family:Arial,sans-serif;margin:24px;color:#111'>"+
+      "<h1>Missing skid report</h1><p>"+esc(reportLabel)+"<br>Generated "+esc(meta.when)+
+      " · "+matches.length+" missing skid(s) found</p>"+rows+
+      "<p>© 2026 Felomino Remolador</p></body></html>";
+    downloadBlob(new Blob([html],{type:"text/html"}),"missing-skid-report.html");
+    setStatus("PDF library could not load, so the report was downloaded as an HTML file instead — open it and print / save as PDF.");
+  }
+  pdfBtn.addEventListener("click",function(){
+    if(!matches.length) return;
+    buildIndex();
+    var meta=reportMeta();
+    pdfBtn.disabled=true;
+    setStatus("Generating PDF report…");
+    loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")
+    .then(function(){
+      var jsPDF=window.jspdf&&window.jspdf.jsPDF;
+      if(!jsPDF) throw new Error("jsPDF unavailable");
+      var doc=new jsPDF({unit:"mm",format:"a4"});
+      var pageW=210,pageH=297,margin=14,y=margin;
+      function header(){
+        doc.setFont("helvetica","bold"); doc.setFontSize(19);
+        doc.text("Missing skid report",margin,y); y+=8;
+        doc.setFont("helvetica","normal"); doc.setFontSize(11);
+        doc.text(reportLabel,margin,y); y+=6;
+        doc.text("Generated "+meta.when+"  ·  "+matches.length+
+          " missing skid(s) found",margin,y); y+=4;
+        doc.setDrawColor(180); doc.line(margin,y,pageW-margin,y); y+=8;
+      }
+      header();
+      matches.forEach(function(m,idx){
+        var textX=margin+(m.thumb?52:0);
+        var textW=pageW-margin-textX;
+        var body=[];
+        m.lines.forEach(function(l){ body.push(l[0]+": "+l[1]); });
+        body.push("Seen: "+m.firstSeen+(m.seen>1?" (read "+m.seen+" times)":""));
+        var wrapped=[];
+        body.forEach(function(line){
+          doc.setFontSize(10.5);
+          wrapped=wrapped.concat(doc.splitTextToSize(line,textW));
+        });
+        var blockH=Math.max(m.thumb?46:0,10+wrapped.length*5.2)+6;
+        if(y+blockH>pageH-margin){ doc.addPage(); y=margin; header(); }
+        if(m.thumb){
+          try{ doc.addImage(m.thumb,"JPEG",margin,y,46,46); }catch(e){}
+        }
+        doc.setFont("helvetica","bold"); doc.setFontSize(14);
+        doc.text((idx+1)+". "+m.title,textX,y+5);
+        doc.setTextColor(185,28,28); doc.setFontSize(10.5);
+        doc.text(doc.splitTextToSize(m.badge.toUpperCase(),textW),textX,y+11);
+        doc.setTextColor(20,20,20); doc.setFont("helvetica","normal");
+        doc.text(wrapped,textX,y+18);
+        y+=blockH;
+        doc.setDrawColor(220); doc.line(margin,y-3,pageW-margin,y-3);
+      });
+      doc.setFontSize(9); doc.setTextColor(110,110,110);
+      if(y>pageH-margin) { doc.addPage(); y=margin; }
+      doc.text("CPM Inventory Query · © 2026 Felomino Remolador",margin,y+2);
+      var stamp=new Date().toISOString().slice(0,16).replace(/[:T]/g,"-");
+      doc.save("missing-skid-report-"+stamp+".pdf");
+      setStatus("PDF report downloaded — "+matches.length+" missing skid(s).");
+    }).catch(function(){ pdfFallbackHtml(meta); })
+    .then(function(){ pdfBtn.disabled=!matches.length; });
+  });
+
+  /* ---------- open / close ---------- */
+  function openWindow(){
+    buildIndex();
+    overlay.hidden=false;
+    document.body.style.overflow="hidden";
+    overlay.scrollTop=0;
+    setStatus("Ready. Start the camera, or type a pallet ID / SKU below.");
+    ensureWorker().then(function(){
+      if(!running) setStatus("Label reader ready. Start the camera and point at skid labels.");
+    }).catch(function(){
+      setStatus("Label reader could not load — check the internet connection. Typing a pallet ID / SKU below still works.",true);
+    });
+    $("msClose").focus();
+  }
+  function closeWindow(){
+    if(running||stream) stopCamera();
+    overlay.hidden=true;
+    document.body.style.overflow="";
+  }
+  var menuBtn=$("menuMissing");
+  if(menuBtn) menuBtn.addEventListener("click",openWindow);
+  $("msClose").addEventListener("click",closeWindow);
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&!overlay.hidden) closeWindow();
+  });
+  renderMatches();
+})();
+</script>
+
 </body>
 </html>
