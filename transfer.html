@@ -58,6 +58,16 @@
   button.chip.loader-chip{font-family:inherit;cursor:pointer;min-height:44px;text-align:left;max-width:100%;white-space:nowrap}
   button.chip.loader-chip b{overflow:hidden;text-overflow:ellipsis}
   button.chip.loader-chip:active{background:rgba(255,255,255,.32)}
+  /* Loader handover guide lives inside this small circled "?":
+     the explanation is hidden in a popup until it is tapped,
+     same pattern as the install / resume circled "?" buttons. */
+  .loader-row{display:flex;align-items:center;gap:6px;max-width:100%;min-width:0}
+  .loader-row .loader-chip{flex:0 1 auto;min-width:0;overflow:hidden}
+  .handover-qbtn{appearance:none;width:44px;height:44px;min-height:44px;border-radius:999px;flex:none;
+    border:2px solid rgba(255,255,255,.65);background:rgba(255,255,255,.18);color:#fff;font-size:26px;font-weight:800;
+    cursor:pointer;line-height:1;display:grid;place-items:center;padding:0;font-family:inherit}
+  .handover-qbtn:active{transform:translateY(1px);background:rgba(255,255,255,.32)}
+  .handover-qbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
   /* Dock chips in the hero: Door / Trailer / Reefer are typed right
      in the header, so they stay visible on every step. The input
      inherits the chip look — white text on the translucent pill,
@@ -102,6 +112,11 @@
     .hero-main .chip label{font-size:16px}
     .hero-main .chip input{font-size:19px}
     .hero-main .loader-chip{font-size:17px;padding:4px 8px}
+    /* Small circle wraps under the Loader chip rather than
+       truncating the loader username on narrow phones */
+    .loader-row{flex-wrap:wrap}
+    .loader-row .loader-chip{flex:0 0 auto;max-width:100%}
+    .handover-qbtn{width:40px;height:40px;min-height:40px;font-size:24px}
     #hDoor{min-width:0}
     #hTrailer{min-width:0}
     #hReefer{min-width:0}
@@ -442,7 +457,7 @@
        Everything else in the app stays off the page. */
     body{background:#fff;color:#000}
     .wrap{max-width:none;padding:0}
-    .hero,#panel1,#panel2,.toast,#transferBar,.installbar,.guide-overlay,.shortcut-overlay{display:none !important}
+    .hero,#panel1,#panel2,.toast,#transferBar,.installbar,.guide-overlay,#handoverPopup,.shortcut-overlay{display:none !important}
     #panel3{display:block !important;border:none;box-shadow:none;border-radius:0;padding:0;margin:0;background:#fff;color:#000}
     #panel3 .btnrow,#panel3 .savebox,#panel3 .prog,#finishSub{display:none !important}
     #panel3 .sheethead{border-bottom:2px solid #000}
@@ -469,7 +484,10 @@
       <div class="hero-left">
         <span class="chip">Transfer</span>
         <div class="hero-tno" id="mTransfer" aria-label="Transfer number">—</div>
-        <button class="chip loader-chip" id="loaderChip" type="button" aria-label="Loader name. Tap to set it if no login was found.">Loader: <b id="mLoader">Unknown</b></button>
+        <div class="loader-row">
+          <button class="chip loader-chip" id="loaderChip" type="button" aria-label="Loader name. Tap to set it if no login was found.">Loader: <b id="mLoader">Unknown</b></button>
+          <button class="handover-qbtn" id="btnHandoverGuide" type="button" aria-label="Loader handover guide" aria-expanded="false" aria-haspopup="dialog">?</button>
+        </div>
       </div>
       <div class="hero-stack" aria-label="Door, reefer and trailer for this transfer">
         <span class="chip"><label for="hDoor">Door</label><input id="hDoor" inputmode="numeric" maxlength="2" placeholder="—" autocomplete="off" aria-label="Door number, 2 digits" /></span>
@@ -520,6 +538,17 @@
         <button class="btn big" id="btnLoaderCancel" type="button">Cancel</button>
         <button class="btn primary big" id="btnLoaderSave" type="button">Save</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Loader handover guide popup: stays hidden until the small
+       circled "?" beside the Loader chip in the header is tapped -->
+  <div class="shortcut-overlay hidden" id="handoverPopup" role="dialog" aria-modal="true" aria-labelledby="handoverTitle">
+    <div class="shortcut-sheet">
+      <h2 id="handoverTitle">Loader handover guide</h2>
+      <p>If the first loader cannot continue and another username continues loading the same transfer, the transfer keeps a <b>loader log</b> — each loader's username, the time they started or continued, how many skids and cases that loader loaded, and who they handed over to.</p>
+      <p style="margin-top:8px">The <b>current loader is always the latest username</b> — the loader who most recently loaded a skid. The log shows on the Read step, is saved in every autosave and shared copy, and is printed in the finish report.</p>
+      <button class="btn primary" id="btnHandoverClose" type="button">Close</button>
     </div>
   </div>
 
@@ -836,7 +865,7 @@
     <h3>Header — door, trailer, reefer &amp; loading totals</h3>
     <p>Tap <b>&#8249; Menu</b> at the top of the header to go back to the <b>CPM main menu</b> — it stays visible on every step.</p>
     <p><b>Loader</b> in the header is your <b>login username</b> — log in on the CPM main menu first and it carries over here by itself. It is saved with every progress and autosave, and re-stamped onto a transfer whenever you open, switch to, resume or start loading it, so loading monitoring groups it under your name right away — several usernames loading several transfer numbers each show side by side there, and each card in <b>Open transfers</b> names its loader. A recorded username is never overwritten by <b>Unknown</b>. With no login and no recorded name it reads <b>Loader: Unknown</b>; tap it to enter your username for this tab, and every open transfer regroups under it at once.</p>
-    <p><b>Loader handover:</b> if the first loader cannot continue and another username continues loading the same transfer, the transfer keeps a <b>loader log</b> — each loader's username, the time they started or continued, how many skids and cases that loader loaded, and who they handed over to. The current loader is always the latest username. The log shows on the Read step, is saved in every autosave and shared copy, and is printed in the finish report.</p>
+    <p><b>Loader handover:</b> tap the small circled <b>?</b> beside <b>Loader</b> in the header — the handover guide is inside it.</p>
     <p>The header under <b>TRANSFER VERIFICATION</b> holds the dock details for the transfer on screen. The <b>transfer number</b> shows big on one line under the <b>Transfer</b> chip, on the left — it reads <b>—</b> until a report is read. Type the dock numbers straight into their chips at the top — the values sit right-aligned in each chip. <b>Door</b> takes a 2-digit number, <b>Trailer</b> a 3-digit number, and <b>Reefer</b> a 2-digit number with <b>°F</b> always shown after it (type just the digits, the °F is already there). They stay visible on every step, belong to that transfer only, and are saved with it (autosave, resume and the finished file all carry them, and the Finish sheet shows them).</p>
     <p>Under them the header shows the live totals for that transfer: <b>Skids loaded</b> (loaded / on the report) and <b>Cases loaded</b> (loaded cases / total cases), plus a <b>loading progress</b> bar with its percentage. Each card in <b>Open transfers</b> has its own status bar too, with that transfer's skids loaded, cases loaded, percentage, and its door / trailer / reefer when they are set — so every open transfer's progress is visible at a glance.</p>
 
@@ -5726,6 +5755,25 @@ cameraGranted().then(function(g){ if(g) openReportCamera(); });
     if(popup.classList.contains("hidden")) showPopup(); else hidePopup();
   });
   document.getElementById("btnResumeClose").addEventListener("click",hidePopup);
+  popup.addEventListener("click",function(e){ if(e.target===popup) hidePopup(); });
+})();
+</script>
+<script>
+/* ---------------- Loader handover guide: small circled "?" ----------------
+   Same pattern as the resume circled "?": tapping the small circle
+   beside the Loader chip toggles the handover guide popup; the
+   popup's Close button and a tap on the dimmed backdrop hide it. */
+(function(){
+  "use strict";
+  var popup=document.getElementById("handoverPopup");
+  var qbtn=document.getElementById("btnHandoverGuide");
+  if(!popup||!qbtn) return;
+  function showPopup(){ popup.classList.remove("hidden"); qbtn.setAttribute("aria-expanded","true"); }
+  function hidePopup(){ popup.classList.add("hidden"); qbtn.setAttribute("aria-expanded","false"); }
+  qbtn.addEventListener("click",function(){
+    if(popup.classList.contains("hidden")) showPopup(); else hidePopup();
+  });
+  document.getElementById("btnHandoverClose").addEventListener("click",hidePopup);
   popup.addEventListener("click",function(e){ if(e.target===popup) hidePopup(); });
 })();
 </script>
