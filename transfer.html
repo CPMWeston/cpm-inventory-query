@@ -337,6 +337,14 @@
     border:2px solid rgba(255,255,255,.65);background:rgba(255,255,255,.18);color:#fff;font-size:32px;font-weight:800;
     cursor:pointer;line-height:1;display:grid;place-items:center;padding:0;font-family:inherit}
   .guidebtn:active{transform:translateY(1px)}
+  /* Back to the CPM main menu — top-left of the hero, visible on
+     every step; same pill as the main app's "‹ Menu" back button,
+     sized up for glove taps like the rest of this app. */
+  .menubtn{display:inline-flex;align-items:center;gap:2px;font:inherit;font-size:22px;font-weight:700;
+    color:#fff;text-decoration:none;cursor:pointer;background:rgba(255,255,255,.16);
+    border:2px solid rgba(255,255,255,.65);border-radius:999px;padding:6px 18px;margin:0 0 8px;min-height:48px}
+  .menubtn:active{background:rgba(255,255,255,.32);transform:translateY(1px)}
+  .menubtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
   .guide-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;overflow-y:auto;
     display:flex;align-items:flex-start;justify-content:center;padding:14px 10px 28px}
   .guide-sheet{background:var(--surface);color:var(--ink);border-radius:20px;box-shadow:var(--shadow);
@@ -436,6 +444,7 @@
 
   <header class="hero">
     <button class="guidebtn" id="btnGuide" type="button" aria-label="Open the user guide">?</button>
+    <a class="menubtn" id="btnMenu" href="https://cpmweston.github.io/cpm-inventory-query/" aria-label="Back to main menu">&#8249; Menu</a>
     <p class="kicker">CPM Weston</p>
     <h1>TRANSFER VERIFICATION</h1>
     <div class="hero-main">
@@ -781,6 +790,7 @@
     </div>
 
     <h3>Header — door, trailer, reefer &amp; loading totals</h3>
+    <p>Tap <b>&#8249; Menu</b> at the top of the header to go back to the <b>CPM main menu</b> — it stays visible on every step.</p>
     <p>The header under <b>TRANSFER VERIFICATION</b> holds the dock details for the transfer on screen. The <b>transfer number</b> shows big on one line under the <b>Transfer</b> chip, on the left — it reads <b>—</b> until a report is read. Type the dock numbers straight into their chips at the top — the values sit right-aligned in each chip. <b>Door</b> takes a 2-digit number, <b>Trailer</b> a 3-digit number, and <b>Reefer</b> a 2-digit number with <b>°F</b> always shown after it (type just the digits, the °F is already there). They stay visible on every step, belong to that transfer only, and are saved with it (autosave, resume and the finished file all carry them, and the Finish sheet shows them).</p>
     <p>Under them the header shows the live totals for that transfer: <b>Skids loaded</b> (loaded / on the report) and <b>Cases loaded</b> (loaded cases / total cases), plus a <b>loading progress</b> bar with its percentage. Each card in <b>Open transfers</b> has its own status bar too, with that transfer's skids loaded, cases loaded, percentage, and its door / trailer / reefer when they are set — so every open transfer's progress is visible at a glance.</p>
 
