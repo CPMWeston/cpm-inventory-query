@@ -128,16 +128,14 @@
   .hero-prog i{display:block;height:100%;width:0;background:#fff;transition:width .25s}
   @media (prefers-reduced-motion: reduce){ .hero-prog i{transition:none} }
 
-  /* Resume file row: a small circled "?" sits beside the file
-     picker; the explanation that used to sit under the picker lives
-     in a popup until that "?" is tapped */
-  .filerow{display:flex;align-items:center;gap:8px}
-  .filerow input[type=file]{flex:1 1 auto;width:auto;min-width:0}
-  .filerow .qbtn{appearance:none;width:44px;height:44px;min-height:44px;border-radius:999px;flex:none;
-    border:2px solid var(--ink2);background:var(--surface);color:var(--ink);font-size:26px;font-weight:800;
-    cursor:pointer;line-height:1;display:grid;place-items:center;padding:0;font-family:inherit}
-  .filerow .qbtn:active{transform:translateY(1px)}
-  /* Small popup sheets (loader name, resume help, report menu) —
+  /* Resume / save loading: only these two buttons show under the
+     camera — no labels, no file-picker box, no capture-save button.
+     Resume loading opens the file picker (hidden input); Save
+     loading saves the loading data file used to continue loading. */
+  .loadsave-row{flex-wrap:nowrap}
+  .loadsave-row .btn{flex:1 1 0;min-width:0;min-height:60px;padding:10px 8px;font-size:24px}
+  @media (max-width:560px){ .loadsave-row .btn{font-size:22px} }
+  /* Small popup sheets (loader name, report menu) —
      hidden until their button is tapped. The home shortcut steps
      and the loader handover guide live in the main guide inside
      the header "?". */
@@ -612,39 +610,23 @@
         <button class="btn danger" id="btnClearSections" type="button">Clear</button>
       </div>
     </div>
-    <div class="filepick">
-      <label for="fileResume">Resume a saved transfer — progress file or finished report</label>
-      <!-- No accept filter on purpose: iOS Safari maps accept MIME
-           types to UTIs and greys out / refuses the saved
-           transfer-…-loaded.txt ("file not supported") even when .txt
-           is listed, because the file's UTI on the phone does not
-           match. With no filter every file is pickable, and the
-           resume handler validates the contents itself (progress
-           .json, finished .txt report, anything else gets a clear
-           message). -->
-      <div class="filerow">
-        <input type="file" id="fileResume" />
-        <button class="qbtn" id="btnResumeGuide" type="button" aria-label="Which file to pick to resume" aria-expanded="false">?</button>
-      </div>
-      <div class="status" id="resumeStatus"></div>
+    <!-- Only two buttons here: Resume loading (pick the saved
+         loading data file and continue loading) and Save loading
+         (save the loading data file that Resume loading uses).
+         No accept filter on the hidden file input on purpose: iOS
+         Safari maps accept MIME types to UTIs and greys out /
+         refuses the saved transfer-…-loaded.txt ("file not
+         supported") even when .txt is listed, because the file's
+         UTI on the phone does not match. With no filter every file
+         is pickable, and the resume handler validates the contents
+         itself (progress .json, finished .txt report, anything
+         else gets a clear message). -->
+    <div class="btnrow loadsave-row">
+      <button class="btn primary" id="btnResumeLoading" type="button">Resume loading</button>
+      <button class="btn" id="btnSaveLoading" type="button">Save loading</button>
+      <input class="hidden" type="file" id="fileResume" aria-label="Resume loading — pick the saved loading data file" />
     </div>
-    <!-- Resume help popup: stays hidden until the circled "?" beside
-         the resume file picker is tapped; holds the explanation that
-         used to be printed under the picker -->
-    <div class="shortcut-overlay hidden" id="resumePopup" role="dialog" aria-modal="true" aria-label="Which file to pick to resume">
-      <div class="shortcut-sheet">
-        <button class="screen-qbtn" type="button" data-guide-target="guideResume" aria-label="Open the user guide — resume a saved transfer" aria-haspopup="dialog">?</button>
-      <p>Pick the <b>transfer-…-autosave.txt</b> file, the <b>transfer-progress-….json</b> file, or the finished <b>transfer-…-loaded.txt</b> report — all three resume here, with every loaded skid still marked loaded. Do not pick <b>Transfer.html</b>: that is the app itself, and iPhone Files cannot open it as an app — open Transfer from its link or home-screen icon instead.</p>
-        <button class="btn primary" id="btnResumeClose" type="button">Close</button>
-      </div>
-    </div>
-    <div class="filepick">
-      <label>Save to CPM files / WMS</label>
-      <div class="btnrow" style="margin-top:0">
-        <button class="btn" id="btnPickFolder" type="button">Choose WMS folder</button>
-        <button class="btn hidden" id="btnShareSave" type="button">Save capture to Files</button>
-      </div>
-    </div>
+    <div class="status" id="resumeStatus"></div>
 
     <div class="status" id="ocrStatus"></div>
     <div class="prog hidden" id="ocrProgWrap"><i id="ocrProg"></i></div>
@@ -893,8 +875,9 @@
 
     <h3 id="guideResume">Autosave, save progress &amp; resume</h3>
     <p><b>Autosave runs by itself.</b> Every time a skid is loaded (or rejected) on Step 2, the app rebuilds the full save — transfer number, ship date, warehouses, every skid row, which skids are loaded and when, and the rejected reads — and the green <b>Autosave</b> bar shows the time it saved. Where a WMS folder has been picked (desktop), the files are also written straight into <b>WMS / &lt;transfer number&gt; /</b> on every skid, with no tap needed.</p>
-    <p>On iPhone no web page is allowed to write into the Files app by itself — Apple only lets a page hand a file to the share sheet. So on iPhone, tap <b>Save autosave file</b> (or <b>Save progress</b>) whenever you want the latest copy in Files: the share sheet opens with <b>transfer-…-autosave.txt</b> — tap <b>“Save to Files”</b>. That one file opens as a readable loaded list AND carries all the transfer data inside it.</p>
-    <p>To resume: open Transfer from its <b>link or home-screen icon</b>, go to Step 1, and pick the file under <b>“Resume a saved transfer”</b>. The <b>transfer-…-autosave.txt</b>, the <b>transfer-progress-….json</b> and the finished <b>transfer-…-loaded.txt</b> all resume here — loading continues where you stopped, with the skids already loaded still marked loaded and the missing ones back on the to-load list.</p>
+    <p>On iPhone no web page is allowed to write into the Files app by itself — Apple only lets a page hand a file to the share sheet. So on iPhone, tap <b>Save loading</b> on Step 1 (or <b>Save autosave file</b> / <b>Save progress</b> on Step 2) whenever you want the latest copy in Files: the share sheet opens with <b>transfer-…-autosave.txt</b> — tap <b>“Save to Files”</b>. That one file opens as a readable loaded list AND carries all the transfer data inside it.</p>
+    <p><b>Save loading</b> (Step 1) saves the loading data — transfer number, ship date, warehouses, Door / Reefer / Trailer, every skid row and which skids are already loaded — into the <b>transfer-…-autosave.txt</b> file. That saved file is what you use to continue loading later.</p>
+    <p>To resume: open Transfer from its <b>link or home-screen icon</b>, go to Step 1, tap <b>Resume loading</b> and pick that saved file. The <b>transfer-…-autosave.txt</b>, the <b>transfer-progress-….json</b> and the finished <b>transfer-…-loaded.txt</b> all resume here — loading continues where you stopped, with the skids already loaded still marked loaded and the missing ones back on the to-load list. Do not pick <b>Transfer.html</b>: that is the app itself, and iPhone Files cannot open it as an app — open Transfer from its link or home-screen icon instead.</p>
 
     <h3>Screen lock — what the app can and cannot do</h3>
     <p>The app keeps the screen awake <b>always, by itself</b> while it is open — there is nothing to turn on and nothing to tap: the phone will <b>not lock by itself</b> (auto-lock) while the app is holding the screen on. The browser switches the hold off by itself when you leave the app — when you come back, the app turns it back on by itself, and your transfer and loaded skids are still there.</p>
@@ -3938,14 +3921,6 @@ function saveCaptureToFolder(){
     if(r.some(function(x){ return x; })) toast("Saved into WMS/"+no+"/");
   });
 }
-$("btnPickFolder").addEventListener("click",function(){
-  if(!fsOK()){ toast("Folder saving isn't available in this browser — files download instead"); return; }
-  window.showDirectoryPicker({id:"cpm-wms", mode:"readwrite"}).then(function(h){
-    saveRoot=h;
-    toast("Save folder set: "+h.name);
-    saveCaptureToFolder();
-  }).catch(function(){});
-});
 function shareFilesOK(){
   /* Web Share with files — the iPhone path into the Files app. */
   try{
@@ -3975,18 +3950,13 @@ function shareCapture(){
   if(!files.length){ toast("Capture the report first"); return; }
   navigator.share({files:files, title:"Transfer "+(no||"")}).catch(function(){});
 }
-$("btnShareSave").addEventListener("click",shareCapture);
 if(shareFilesOK()) $("btnShareReport").classList.remove("hidden");
-if(!fsOK()){
-  if(shareFilesOK()){
-    /* iPhone: no direct folder writing — the share sheet's
-       "Save to Files" is the way into CPM files / WMS. */
-    $("btnPickFolder").classList.add("hidden");
-    $("btnShareSave").classList.remove("hidden");
-  }else{
-    $("btnPickFolder").disabled=true;
-  }
-}
+/* No "Choose WMS folder" / "Save capture to Files" buttons are shown
+   on Step 1 any more — only Resume loading and Save loading. The
+   folder-write helpers above stay for the autosave/finish paths if
+   a folder was ever picked; with none picked they simply no-op and
+   Save loading hands the loading data file to the share sheet /
+   download instead. */
 
 /* ---------------- Finish save: file into CPM Files / WMS ----------------
    iOS Safari has NO folder-writing API — showDirectoryPicker does not
@@ -5244,7 +5214,7 @@ function progressDataFromRecord(rec){
 }
 function embeddedBlock(data){
   return "\n\n--- TRANSFER DATA — RESUME WITH THIS FILE ---\n"+JSON.stringify(data)+
-    "\n--- END TRANSFER DATA ---\nTo continue this transfer later: open Transfer from its link or home-screen icon, go to Step 1, and pick this file under “Resume a saved transfer”.\n";
+    "\n--- END TRANSFER DATA ---\nTo continue this transfer later: open Transfer from its link or home-screen icon, go to Step 1, and tap “Resume loading” and pick this file.\n";
 }
 function resumableFileText(rec){ return recordText(rec)+embeddedBlock(progressDataFromRecord(rec)); }
 function parseEmbeddedData(text){
@@ -5373,21 +5343,69 @@ function saveAutosaveFile(){
   try{ f=new File([a.txt], a.txtName, {type:"text/plain"}); }catch(e){ f=null; }
   if(f && navigator.share && navigator.canShare && navigator.canShare({files:[f]})){
     navigator.share({files:[f], title:"Transfer "+(a.data.transfer||"")+" autosave"}).then(function(){
-      setAutosaveStatus("Autosave file shared at "+nowTime()+" — "+a.txtName+" is in Files only if you tapped “Save to Files”. Resume it any time from Step 1 → “Resume a saved transfer”.");
+      setAutosaveStatus("Autosave file shared at "+nowTime()+" — "+a.txtName+" is in Files only if you tapped “Save to Files”. Resume it any time from Step 1 → “Resume loading”.");
       toast("Autosave file shared — resume it from Step 1");
     }, function(){
       download(a.txtName, a.txt);
-      setAutosaveStatus("Share closed — the autosave downloaded instead as "+a.txtName+" (Files → Downloads). Resume it from Step 1 → “Resume a saved transfer”.");
+      setAutosaveStatus("Share closed — the autosave downloaded instead as "+a.txtName+" (Files → Downloads). Resume it from Step 1 → “Resume loading”.");
       toast("Autosave downloaded instead — resume it from Step 1");
     });
     return;
   }
   download(a.txtName, a.txt);
-  setAutosaveStatus("Autosave downloaded as "+a.txtName+" at "+nowTime()+" — resume it from Step 1 → “Resume a saved transfer”.");
+  setAutosaveStatus("Autosave downloaded as "+a.txtName+" at "+nowTime()+" — resume it from Step 1 → “Resume loading”.");
   toast("Autosave file downloaded — resume it from Step 1");
 }
 $("btnSaveProgress").addEventListener("click",function(){ saveAutosaveFile(); });
 $("btnAutosaveFile").addEventListener("click",function(){ saveAutosaveFile(); });
+/* Step 1 shows only two buttons under the camera: Resume loading
+   and Save loading. Resume loading opens the hidden file picker —
+   the picked saved loading data file resumes through the existing
+   fileResume handler below. Save loading saves the loading data
+   file (transfer-…-autosave.txt, via saveAutosaveFile) that Resume
+   loading later picks to continue loading, with already-loaded
+   skids still marked loaded. */
+$("btnResumeLoading").addEventListener("click",function(){
+  var rs=$("fileResume"); if(!rs) return;
+  rs.value=""; /* so picking the same file again still fires change */
+  rs.click();
+});
+function saveLoadingData(){
+  var rows=readRows();
+  if(rows.length){
+    /* Sync the Step 1 form + skid table into the transfer first
+       (keeping any loaded flags it already carries, e.g. after
+       going back from Step 2), so the saved file is the current
+       loading data even before Start Loading is tapped. */
+    readHeroDockFields();
+    state.transferNo=$("fTransfer").value.trim(); state.shipDate=$("fShipDate").value.trim();
+    state.from=(whVal($("fFrom").value)==="—" ? "20" : whVal($("fFrom").value)); state.to=whVal($("fTo").value);
+    var prevLoaded={}, prevLoadedBy={};
+    (state.expected||[]).forEach(function(r){ if(r.loaded){ prevLoaded[r.pid]=r.loadedAt||""; prevLoadedBy[r.pid]=r.loadedBy||""; } });
+    state.expected=rows.map(function(r){
+      var wasLoaded=Object.prototype.hasOwnProperty.call(prevLoaded, r.pid);
+      return {pid:r.pid, bb:r.bb, qty:r.qty, loaded:wasLoaded, loadedAt:wasLoaded? prevLoaded[r.pid] : "",
+        loadedBy:wasLoaded? prevLoadedBy[r.pid] : ""};
+    });
+    var actT=getActive();
+    if(actT){
+      actT.transferNo=state.transferNo; actT.shipDate=state.shipDate;
+      actT.from=state.from; actT.to=state.to;
+      actT.door=state.door; actT.trailer=state.trailer; actT.reefer=state.reefer;
+      actT.expected=state.expected; actT.rejected=state.rejected;
+      actT.draftRows=rows.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty}; });
+    }
+    updateRoute(); refreshStep1();
+  }
+  if(!state.expected.length){
+    resumeStatus("<b>Nothing to save yet.</b> Capture or load the report first, then tap <b>Save loading</b> to save the loading data you will continue from.");
+    toast("Nothing to save yet — capture the report first");
+    return;
+  }
+  saveAutosaveFile();
+  resumeStatus("<b>Save the loading data file</b> — if the share sheet opened, tap <b>Save to Files</b>. Continue later with <b>Resume loading</b> and pick that saved file — loaded skids stay marked loaded.");
+}
+$("btnSaveLoading").addEventListener("click",function(){ saveLoadingData(); });
 /* Locking the screen or switching apps hides the page: autosave at
    that moment too, so the newest state is the one kept. Coming back
    (unlock) re-renders the verify lists from the untouched in-memory
@@ -5733,25 +5751,6 @@ cameraGranted().then(function(g){ if(g) openReportCamera(); });
   document.addEventListener("keydown",function(e){
     if(e.key==="Escape" && !ov.classList.contains("hidden")) closeGuide();
   });
-})();
-</script>
-<script>
-/* ---------------- Resume help: circled "?" beside the file picker ----------------
-   Tapping it toggles the popup holding the which-file
-   explanation; the popup's Close
-   button and a tap on the dimmed backdrop hide it again. */
-(function(){
-  "use strict";
-  var popup=document.getElementById("resumePopup");
-  var qbtn=document.getElementById("btnResumeGuide");
-  if(!popup||!qbtn) return;
-  function showPopup(){ popup.classList.remove("hidden"); qbtn.setAttribute("aria-expanded","true"); }
-  function hidePopup(){ popup.classList.add("hidden"); qbtn.setAttribute("aria-expanded","false"); }
-  qbtn.addEventListener("click",function(){
-    if(popup.classList.contains("hidden")) showPopup(); else hidePopup();
-  });
-  document.getElementById("btnResumeClose").addEventListener("click",hidePopup);
-  popup.addEventListener("click",function(e){ if(e.target===popup) hidePopup(); });
 })();
 </script>
 <script>
