@@ -19,6 +19,7 @@
     --amber:#9a6206; --amber-bg:#fdf0d5;
     --red:#b42318; --red-bg:#fdecea;
     --chip:#e8edf6; --shadow:0 10px 28px rgba(16,24,40,.12);
+    --grad:linear-gradient(118deg,#1d4fe0 0%,#5b2ee5 46%,#9333c9 72%,#d81b7a 100%);
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -39,38 +40,47 @@
   }
   button,input{font:inherit}
   button{min-height:40px;cursor:pointer}
-  .wrap{max-width:1180px;margin:0 auto;padding:16px 14px 36px}
+  .wrap{max-width:1180px;margin:0 auto;padding:14px 14px 36px}
+  body.wall .wrap{max-width:none;zoom:1.35}
+  body.wall .controls,body.wall .foot{display:none}
 
-  /* ---- top status row ---- */
-  .topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 14px}
-  .live{display:inline-flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.06em;font-size:.82rem;text-transform:uppercase}
-  .dot{width:11px;height:11px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.55);animation:pulse 2s infinite}
-  .dot.err{background:#ef4444;animation:none}
-  .dot.loading{background:#f59e0b;animation:none}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.5)}70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-  @media (prefers-reduced-motion:reduce){.dot{animation:none}.spin{animation:none!important}}
-  .updated{color:var(--muted);font-weight:600;font-size:.92rem}
-  .spacer{flex:1}
-  .refresh{
-    display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;
-    background:var(--blue);color:#fff;font-weight:800;padding:9px 18px;font-size:.95rem;
+  /* ---- hero ---- */
+  .hero{
+    background:var(--grad);color:#fff;border-radius:24px;box-shadow:var(--shadow);
+    padding:20px 20px 18px;margin-bottom:14px;
   }
-  .refresh:active{transform:translateY(1px)}
-  .refresh svg{width:17px;height:17px;flex:none}
+  .hero-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .site{font-weight:800;letter-spacing:.16em;font-size:.92rem}
+  .live{display:inline-flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.06em;font-size:.82rem;text-transform:uppercase;
+    background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.5);border-radius:999px;padding:6px 13px}
+  .dot{width:11px;height:11px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,.55);animation:pulse 2s infinite}
+  .dot.err{background:#f87171;animation:none}
+  .dot.loading{background:#fbbf24;animation:none}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,.5)}70%{box-shadow:0 0 0 9px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+  @media (prefers-reduced-motion:reduce){.dot{animation:none}.spin{animation:none!important}}
+  .spacer{flex:1}
+  .hero-btn{
+    display:inline-flex;align-items:center;gap:8px;border:1.5px solid rgba(255,255,255,.65);
+    background:rgba(255,255,255,.16);color:#fff;font-weight:800;border-radius:999px;
+    padding:8px 16px;font-size:.95rem;
+  }
+  .hero-btn:active{transform:translateY(1px)}
+  .hero-btn svg{width:17px;height:17px;flex:none}
+  .hero-btn[aria-pressed="true"]{background:#fff;color:#5b2ee5}
   .spin{animation:rot .8s linear infinite}
   @keyframes rot{to{transform:rotate(360deg)}}
-
-  h1{font-family:"Barlow Semi Condensed","Barlow",sans-serif;font-size:1.9rem;line-height:1.05;margin:0 0 4px;font-weight:800;letter-spacing:.01em}
-  .sub{color:var(--muted);font-weight:600;margin:0 0 16px}
+  h1{font-family:"Barlow Semi Condensed","Barlow",sans-serif;font-size:clamp(2rem,6vw,2.7rem);line-height:1.02;margin:12px 0 4px;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
+  .sub{font-weight:600;margin:0;opacity:.92}
+  .updated{font-weight:700;opacity:.92}
 
   /* ---- summary ---- */
   .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
-  @media(min-width:720px){.stats{grid-template-columns:repeat(4,1fr)}}
+  @media(min-width:720px){.stats{grid-template-columns:repeat(5,1fr)}}
   .stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 15px}
   .stat .n{font-family:"Barlow Semi Condensed",sans-serif;font-size:1.85rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
   .stat .l{color:var(--muted);font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;margin-top:5px}
   .stat .bar{height:7px;border-radius:99px;background:var(--chip);overflow:hidden;margin-top:9px}
-  .stat .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--violet),var(--pink));transition:width .5s ease}
+  .stat .bar i{display:block;height:100%;border-radius:99px;background:var(--grad);transition:width .5s ease}
 
   /* ---- search + filters ---- */
   .controls{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
@@ -81,12 +91,6 @@
     background:var(--panel);color:var(--ink);padding:11px 14px 11px 42px;font-weight:600;font-size:1rem;outline:none;
   }
   .search input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,86,230,.22)}
-  .chips{display:flex;gap:8px;flex-wrap:wrap}
-  .chip{
-    border:1px solid var(--line);background:var(--panel);color:var(--ink);
-    border-radius:999px;padding:8px 16px;font-weight:800;font-size:.92rem;min-height:40px;
-  }
-  .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
   .banner{
     display:none;border-radius:14px;padding:12px 15px;font-weight:700;margin-bottom:16px;
@@ -112,21 +116,22 @@
   .loader-pct .n{font-family:"Barlow Semi Condensed",sans-serif;font-size:1.7rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
   .loader-pct .l{color:var(--muted);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
   .loader-bar{flex-basis:100%;height:8px;border-radius:99px;background:var(--chip);overflow:hidden}
-  .loader-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--violet),var(--pink));transition:width .5s ease}
+  .loader-bar i{display:block;height:100%;border-radius:99px;background:var(--grad);transition:width .5s ease}
 
   .cards{display:grid;grid-template-columns:1fr;gap:14px}
   @media(min-width:720px){.cards{grid-template-columns:repeat(2,1fr)}}
   @media(min-width:1080px){.cards{grid-template-columns:repeat(3,1fr)}}
 
-  /* ---- transfer card (matches the loader app hero) ---- */
+  /* ---- transfer card ---- */
   .card{
     border-radius:22px;color:#fff;padding:18px 18px 16px;box-shadow:var(--shadow);
-    background:linear-gradient(118deg,#1d4fe0 0%,#5b2ee5 46%,#9333c9 72%,#d81b7a 100%);
+    background:var(--grad);
     display:flex;flex-direction:column;gap:12px;min-width:0;
   }
   .card.complete{background:linear-gradient(118deg,#0b6e4f 0%,#128a4c 55%,#1d9e75 100%)}
+  .card.fresh{outline:3px solid #fbbf24;outline-offset:2px}
   .card-top{display:flex;align-items:flex-start;gap:10px}
-  .site{font-weight:800;letter-spacing:.14em;font-size:.92rem}
+  .card .site{font-size:.92rem}
   .card-title{font-family:"Barlow Semi Condensed",sans-serif;font-weight:800;font-size:1.28rem;letter-spacing:.05em;line-height:1.1}
   .status{
     margin-left:auto;flex:none;font-weight:800;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;
@@ -173,6 +178,7 @@
   .meta span{background:rgba(0,0,0,.22);border-radius:999px;padding:5px 11px}
   .meta .warn{background:#f59e0b;color:#231600}
   .meta .bad{background:#fff;color:var(--red)}
+  .meta .fresh-chip{background:#fbbf24;color:#231600}
   .skid-btn{
     align-self:flex-start;border:1.5px solid rgba(255,255,255,.65);background:rgba(255,255,255,.14);
     color:#fff;font-weight:800;border-radius:999px;padding:8px 16px;font-size:.95rem;
@@ -187,7 +193,41 @@
   .skid .q{font-weight:700;color:#34445c}
   .skid .bb{color:#5b6b82;font-weight:600;font-size:.9rem}
   .skid .at{margin-left:auto;color:var(--green);font-weight:800;font-size:.9rem;white-space:nowrap}
+  .skid .rej{margin-left:auto;color:var(--red);font-weight:800;font-size:.9rem;white-space:nowrap}
   .skids .none{color:#5b6b82;font-weight:600}
+
+  /* ---- loader handover chain (first loader -> continuing loader) ---- */
+  .chain{
+    background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.45);
+    border-radius:16px;padding:11px 14px 12px;
+  }
+  .chain-title{font-weight:800;font-size:.82rem;letter-spacing:.07em;text-transform:uppercase;opacity:.92;margin-bottom:8px}
+  .chain-row{display:flex;align-items:center;gap:10px;padding:5px 0;flex-wrap:wrap}
+  .chain-row + .chain-row{border-top:1px solid rgba(255,255,255,.28)}
+  .chain-av{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;background:rgba(0,0,0,.28);font-weight:800;font-size:.82rem}
+  .chain-name{font-weight:800;font-size:1.05rem;overflow-wrap:anywhere}
+  .chain-role{font-weight:700;font-size:.88rem;background:rgba(0,0,0,.24);border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .chain-role.now{background:#fbbf24;color:#231600}
+  .chain-count{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* ---- loader log / report ---- */
+  .logsec{
+    background:var(--panel);border:1px solid var(--line);border-radius:18px;
+    padding:16px 18px;margin-top:6px;margin-bottom:14px;
+  }
+  body.wall .logsec{display:none}
+  .log-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .log-head h2{font-family:"Barlow Semi Condensed",sans-serif;font-size:1.45rem;font-weight:800;margin:0;letter-spacing:.02em}
+  .log-btn{
+    margin-left:auto;border:1.5px solid var(--blue);background:var(--panel);color:var(--blue);
+    font-weight:800;border-radius:999px;padding:8px 16px;font-size:.95rem;
+  }
+  .log-note{color:var(--muted);font-weight:600;margin:0 0 8px}
+  .log-row{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--line);font-weight:700}
+  .log-row .lt{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+  .log-row .lno{font-weight:800;font-variant-numeric:tabular-nums}
+  .log-row .lwhat{flex:1;min-width:200px}
+  .log-row .lcount{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
 
   .empty{
     background:var(--panel);border:1px dashed var(--line);border-radius:18px;
@@ -195,26 +235,43 @@
   }
   .empty .big{font-family:"Barlow Semi Condensed",sans-serif;font-size:1.5rem;color:var(--ink);font-weight:800;margin-bottom:6px}
   .foot{color:var(--muted);font-weight:600;font-size:.9rem;text-align:center;margin-top:8px}
+
+  .toast{
+    position:fixed;left:50%;transform:translate(-50%,140%);z-index:50;
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:#0b6e4f;color:#fff;font-weight:800;font-size:1.02rem;
+    border-radius:999px;padding:13px 22px;box-shadow:var(--shadow);
+    max-width:min(92vw,560px);text-align:center;transition:transform .35s ease;
+  }
+  .toast.show{transform:translate(-50%,0)}
+  .toast.info{background:var(--blue)}
+  @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
 <body>
 <main class="wrap">
-  <div class="topbar">
-    <span class="live"><span class="dot loading" id="dot"></span><span id="liveLabel">Connecting</span></span>
-    <span class="updated" id="updated" aria-live="polite">Loading transfers…</span>
-    <span class="spacer"></span>
-    <button class="refresh" id="btnRefresh" type="button">
-      <svg id="refreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-      Refresh
-    </button>
-  </div>
-
-  <h1>Supervisor board</h1>
-  <p class="sub">Every loader and every transfer they are loading, updated automatically every 15 seconds.</p>
+  <header class="hero">
+    <div class="hero-top">
+      <span class="site">CPM WESTON</span>
+      <span class="live"><span class="dot loading" id="dot"></span><span id="liveLabel">Loading</span></span>
+      <span class="spacer"></span>
+      <button class="hero-btn" id="btnWall" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        Wallboard
+      </button>
+      <button class="hero-btn" id="btnRefresh" type="button">
+        <svg id="refreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        Refresh &amp; clear
+      </button>
+    </div>
+    <h1>Load Transfer Monitoring</h1>
+    <p class="sub">Current loading status for every username and transfer in progress. Updates every 5 seconds. Completed and not-started transfers are cleared off the board automatically — only actively loading transfers stay. If the first loader cannot continue and another username takes over, both loaders stay on the transfer card and in the loader log report below. <span class="updated" id="updated" aria-live="polite">Loading transfers…</span></p>
+  </header>
 
   <section class="stats" aria-label="Totals">
-    <div class="stat"><div class="n" id="stLoaders">—</div><div class="l">Loaders</div></div>
-    <div class="stat"><div class="n" id="stTransfers">—</div><div class="l">Transfers</div></div>
+    <div class="stat"><div class="n" id="stLoaders">—</div><div class="l">Usernames</div></div>
+    <div class="stat"><div class="n" id="stTransfers">—</div><div class="l" id="stTransfersLabel">In progress</div></div>
+    <div class="stat"><div class="n" id="stLoading">—</div><div class="l" id="stLoadingLabel">Cases loaded</div></div>
     <div class="stat"><div class="n" id="stSkids">—</div><div class="l">Skids loaded</div></div>
     <div class="stat"><div class="n" id="stPct">—</div><div class="l">Overall progress</div><div class="bar"><i id="stBar" style="width:0%"></i></div></div>
   </section>
@@ -224,26 +281,22 @@
   <div class="controls">
     <label class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search loader, transfer, door, trailer…" autocomplete="off" aria-label="Search loader, transfer, door or trailer">
+      <input id="q" type="search" placeholder="Search username, transfer, door, trailer…" autocomplete="off" aria-label="Search username, transfer, door or trailer">
     </label>
-    <div class="chips" role="group" aria-label="Filter by status">
-      <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
-      <button class="chip" type="button" data-filter="loading" aria-pressed="false">Loading</button>
-      <button class="chip" type="button" data-filter="notstarted" aria-pressed="false">Not started</button>
-      <button class="chip" type="button" data-filter="complete" aria-pressed="false">Complete</button>
-    </div>
   </div>
 
   <div id="board"></div>
+  <section class="logsec" id="logSec" aria-label="Loader log report"></section>
   <p class="foot" id="foot"></p>
 </main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
   "use strict";
   var SUPABASE_URL = "https://rwmjbnslwhvvlvajasfr.supabase.co";
   var SUPABASE_KEY = "sb_publishable_1WHkM40GgGx5YmVqslzolw_8ohG-5Hb";
-  var REFRESH_MS = 15000;
+  var REFRESH_MS = 5000;
 
   var board = document.getElementById("board");
   var dot = document.getElementById("dot");
@@ -251,13 +304,30 @@
   var updatedEl = document.getElementById("updated");
   var banner = document.getElementById("banner");
   var foot = document.getElementById("foot");
+  var toast = document.getElementById("toast");
 
-  var transfers = [];        // normalised transfer objects
-  var filter = "all";
+  var transfers = [];      /* what the board shows */
+  var allTransfers = [];   /* every transfer on record */
+  /* The board shows only transfers actively being loaded. Every
+     refresh (auto every 5 seconds, or tapping Refresh & clear)
+     clears all completed and not-started transfers off the board. */
   var query = "";
-  var expanded = {};         // transfer number -> skid list open
+  var expanded = {};
+  var prevStatus = null;
+  /* Loader handover tracking: a transfer can be started by one
+     username and continued by another when the first loader cannot
+     continue. seenLoader remembers the last username seen loading
+     each transfer; when a refresh shows a different username, that
+     is a handover — it is appended to handoverLog and to the
+     transfer's loader chain, so the first loader is never lost from
+     the card or the log report just because the record now carries
+     the continuing loader's name. */
+  var seenLoader = {};
+  var observedChain = {};
+  var handoverLog = [];
   var lastOkAt = null;
   var fetching = false;
+  var toastTimer = null;
 
   function esc(s){
     return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
@@ -268,33 +338,209 @@
   function fmt(n){ return Number(n || 0).toLocaleString("en-CA"); }
   function pct(loaded, total){ return total ? Math.round(loaded / total * 100) : 0; }
 
-  /* Loader identity: a real name saved by the loader app wins.
-     The shared table's updated_by is currently the generic app tag
-     "transfer-verification", which is not a person — those transfers
-     group under "Unknown loader" until a loader name is saved. */
-  var GENERIC = {"transfer-verification":1,"transfer":1,"transfer verification":1,"app":1,"system":1,"unknown":1,"anon":1,"anonymous":1};
+  function showToast(msg, info){
+    toast.textContent = msg;
+    toast.className = "toast show" + (info ? " info" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.className = "toast"; }, 8000);
+  }
+
+  /* Loader identity: the current loader is the username the transfer
+     was last saved under. That name can sit in several places in the
+     record — the row's updated_by, a username/loaderName field in the
+     saved progress, a "Loader:" line in the report text, or on the
+     most recently loaded skid — so every one is checked. Generic
+     system tags (e.g. "transfer-verification") are not a person: a
+     transfer saved with only a tag has no username recorded yet, and
+     is labelled that way instead of inventing a name. Each distinct
+     username gets its own group on the board, with all of that
+     loader's transfers under it, so several loaders loading several
+     transfers at once all show side by side. */
+  var GENERIC = {"transfer-verification":1,"transfer":1,"transfer verification":1,"app":1,"system":1,"unknown":1,"anon":1,"anonymous":1,"null":1,"none":1,"n/a":1,"-":1,"—":1};
   function cleanName(v){
     var s = String(v == null ? "" : v).trim();
     if(!s || GENERIC[s.toLowerCase()]) return "";
     return s;
   }
-  function loaderOf(row, prog, data){
-    var fields = ["loaderName","loader_name","loader","userName","user_name","username","user","loadedBy","loaded_by","operator","employeeName","employee","updatedBy","updated_by"];
-    var sources = [prog, data, row];
-    for(var i = 0; i < sources.length; i++){
-      var src = sources[i];
-      if(!src || typeof src !== "object") continue;
-      for(var j = 0; j < fields.length; j++){
-        var name = cleanName(src[fields[j]]);
+  /* Username-bearing keys, compared with case and _/- stripped, so
+     username, user_name, loaderName, loader_name, loadedBy … all hit. */
+  var NAME_KEYS = {username:1,loadername:1,loader:1,loadedby:1,operator:1,employeename:1,employee:1,updatedby:1,createdby:1,savedby:1,scannedby:1,user:1};
+  function nameInObject(obj, depth){
+    if(!obj || typeof obj !== "object" || depth > 4) return "";
+    var keys = Object.keys(obj);
+    var i, k, norm, name;
+    /* Direct fields first, in the record's own order. */
+    for(i = 0; i < keys.length; i++){
+      k = keys[i];
+      norm = k.toLowerCase().replace(/[_-]/g, "");
+      if(NAME_KEYS[norm] && typeof obj[k] === "string"){
+        name = cleanName(obj[k]);
         if(name) return name;
       }
     }
-    return "Unknown loader";
+    /* Then nested objects (skid lists are handled separately, by
+       most-recent scan, so a stale skid name never wins). */
+    for(i = 0; i < keys.length; i++){
+      k = keys[i];
+      if(k === "skids" || k === "rows" || k === "expected" || k === "rejected") continue;
+      if(obj[k] && typeof obj[k] === "object" && !Array.isArray(obj[k])){
+        name = nameInObject(obj[k], depth + 1);
+        if(name) return name;
+      }
+    }
+    return "";
+  }
+  function nameInText(text){
+    if(typeof text !== "string") return "";
+    var m = /^\s*(?:loader|username|loaded by|operator)\s*[:\-]\s*(.+?)\s*$/im.exec(text);
+    return m ? cleanName(m[1].replace(/\s{2,}.*$/, "")) : "";
+  }
+  function loaderOf(row, prog, data, skids){
+    /* 1. Who saved the record last — the current loader. */
+    var name = cleanName(row && row.updated_by) || cleanName(row && row.username);
+    if(name) return name;
+    /* 2. Username saved inside the progress / record body. */
+    name = nameInObject(prog, 0) || nameInObject(data, 0);
+    if(name) return name;
+    /* 3. "Loader: …" line in the saved report text. */
+    name = nameInText(data && data.text);
+    if(name) return name;
+    /* 4. Username stamped on the most recently loaded skid. */
+    var stamped = (skids || []).filter(function(s){ return s.loaded && s.by; });
+    if(stamped.length){
+      stamped.sort(function(a, b){ return String(a.loadedAt).localeCompare(String(b.loadedAt)); });
+      return stamped[stamped.length - 1].by;
+    }
+    return "";
+  }
+
+  /* Loader chain saved on the record itself, when there is one: a
+     loader-history / handover list, started-by / previous-loader
+     fields, "Started by:" / "Continued by:" lines in the report
+     text, or a username stamped on each loaded skid (which also
+     gives each loader's skid/case contribution). This covers a
+     handover that happened before this board was opened; handovers
+     seen live are tracked separately and merged in. */
+  function chainPush(list, name, info){
+    name = cleanName(name);
+    if(!name) return;
+    var key = name.toLowerCase();
+    var last = list[list.length - 1];
+    if(last && last.key === key){
+      if(info){
+        if(last.skids == null && info.skids != null) last.skids = info.skids;
+        if(last.cases == null && info.cases != null) last.cases = info.cases;
+        if(!last.atMs && info.atMs) last.atMs = info.atMs;
+      }
+      return;
+    }
+    var entry = {name: name, key: key, skids: null, cases: null, atMs: 0, fromSkids: null, fromCases: null};
+    if(info){
+      if(info.skids != null) entry.skids = info.skids;
+      if(info.cases != null) entry.cases = info.cases;
+      if(info.atMs) entry.atMs = info.atMs;
+      if(info.fromSkids != null) entry.fromSkids = info.fromSkids;
+      if(info.fromCases != null) entry.fromCases = info.fromCases;
+    }
+    list.push(entry);
+  }
+  function savedChainOf(prog, data, skids){
+    var list = [];
+    var sources = [prog, data];
+    var i, j, src, keys, norm, val;
+    /* History lists first — they carry the true order. */
+    var LIST_KEYS = {loaderhistory:1, loaderlog:1, loaders:1, handoverhistory:1, handovers:1, loaderchain:1};
+    for(i = 0; i < sources.length; i++){
+      src = sources[i];
+      if(!src || typeof src !== "object") continue;
+      keys = Object.keys(src);
+      for(j = 0; j < keys.length; j++){
+        norm = keys[j].toLowerCase().replace(/[_-]/g, "");
+        if(!LIST_KEYS[norm] || !Array.isArray(src[keys[j]])) continue;
+        src[keys[j]].forEach(function(item){
+          if(typeof item === "string"){ chainPush(list, item); return; }
+          if(!item || typeof item !== "object") return;
+          var at = item.at || item.time || item.handoverAt || item.startedAt || "";
+          chainPush(list, nameInObject(item, 0), {
+            skids: (item.skids != null ? num(item.skids) : (item.loadedSkids != null ? num(item.loadedSkids) : null)),
+            cases: (item.cases != null ? num(item.cases) : (item.loadedCases != null ? num(item.loadedCases) : null)),
+            atMs: at ? (Date.parse(at) || 0) : 0,
+            fromSkids: (item.fromSkids != null ? num(item.fromSkids) : null),
+            fromCases: (item.fromCases != null ? num(item.fromCases) : null)
+          });
+        });
+      }
+    }
+    /* Started-by / previous-loader fields. */
+    var FIRST_KEYS = {startedby:1, firstloader:1, originalloader:1, previousloader:1, previousloaders:1, earlierloader:1};
+    for(i = 0; i < sources.length; i++){
+      src = sources[i];
+      if(!src || typeof src !== "object") continue;
+      keys = Object.keys(src);
+      for(j = 0; j < keys.length; j++){
+        norm = keys[j].toLowerCase().replace(/[_-]/g, "");
+        if(!FIRST_KEYS[norm]) continue;
+        val = src[keys[j]];
+        if(Array.isArray(val)) val.forEach(function(v){ chainPush(list, typeof v === "string" ? v : nameInObject(v, 0)); });
+        else if(typeof val === "string") val.split(/\s*(?:→|->|,|;)\s*/).forEach(function(v){ chainPush(list, v); });
+      }
+    }
+    /* "Started by:" / "Continued by:" / "Previous loader:" lines. */
+    if(data && typeof data.text === "string"){
+      var re = /^\s*(?:started by|first loader|previous loader|continued by)\s*[:\-]\s*(.+?)\s*$/gim;
+      var m;
+      while((m = re.exec(data.text)) !== null){
+        chainPush(list, m[1].replace(/\s{2,}.*$/, "").replace(/\s*\(.*$/, ""));
+      }
+    }
+    /* Username stamped on loaded skids: order by first scan, with
+       each loader's contribution. */
+    var byLoader = {}, order = [];
+    (skids || []).forEach(function(s){
+      if(!s.loaded || !s.by) return;
+      var k = s.by.toLowerCase();
+      if(!byLoader[k]){ byLoader[k] = {name: s.by, skids: 0, cases: 0, firstAt: s.loadedAt || ""}; order.push(k); }
+      byLoader[k].skids++;
+      byLoader[k].cases += s.qty;
+      if(s.loadedAt && (!byLoader[k].firstAt || s.loadedAt < byLoader[k].firstAt)) byLoader[k].firstAt = s.loadedAt;
+    });
+    order.sort(function(a, b){ return String(byLoader[a].firstAt).localeCompare(String(byLoader[b].firstAt)); });
+    order.forEach(function(k){
+      var agg = byLoader[k];
+      var existing = null;
+      list.forEach(function(e){ if(e.key === k && !existing) existing = e; });
+      if(existing){
+        if(existing.skids == null) existing.skids = agg.skids;
+        if(existing.cases == null) existing.cases = agg.cases;
+      }else{
+        chainPush(list, agg.name, {skids: agg.skids, cases: agg.cases});
+      }
+    });
+    return list;
+  }
+
+  /* Records save {text, progress}. If progress is ever missing,
+     recover it from the JSON block embedded at the end of the text. */
+  function progressOf(data){
+    if(data.progress && typeof data.progress === "object" && Array.isArray(data.progress.skids)) return data.progress;
+    if(typeof data.text === "string"){
+      var marker = data.text.indexOf("--- TRANSFER DATA");
+      if(marker !== -1){
+        var jsonStart = data.text.indexOf("{", marker);
+        if(jsonStart !== -1){
+          try{
+            var parsed = JSON.parse(data.text.slice(jsonStart));
+            if(parsed && Array.isArray(parsed.skids)) return parsed;
+          }catch(e){ /* fall through */ }
+        }
+      }
+    }
+    return (data.progress && typeof data.progress === "object") ? data.progress : data;
   }
 
   function normalise(row){
     var data = (row && row.data && typeof row.data === "object") ? row.data : {};
-    var prog = (data.progress && typeof data.progress === "object") ? data.progress : data;
+    var prog = progressOf(data);
     var skidsIn = prog.skids || prog.rows || prog.expected || data.skids || [];
     if(!Array.isArray(skidsIn)) skidsIn = [];
     var skids = skidsIn.map(function(s){
@@ -304,16 +550,35 @@
         qty: num(s.qty != null ? s.qty : (s.cases != null ? s.cases : s.quantity)),
         bb: String(s.bb != null ? s.bb : (s.bestBefore || "")).trim(),
         loaded: !!(s.loaded || s.isLoaded),
-        loadedAt: String(s.loadedAt || s.loaded_at || "").trim()
+        loadedAt: String(s.loadedAt || s.loaded_at || "").trim(),
+        by: nameInObject(s, 0)
       };
     }).filter(function(s){ return s.pid; });
 
+    var rejected = (Array.isArray(prog.rejected) ? prog.rejected : []).map(function(r){
+      r = r || {};
+      return {
+        pid: String(r.pid != null ? r.pid : "").replace(/\D/g,""),
+        at: String(r.at || "").trim(),
+        source: String(r.source || "").trim()
+      };
+    }).filter(function(r){ return r.pid; });
+
     var loadedSkids = skids.filter(function(s){ return s.loaded; });
-    var rejected = Array.isArray(prog.rejected) ? prog.rejected.length : 0;
     var updatedAt = row.updated_at || prog.savedAt || data.savedAt || "";
+    var loaderName = loaderOf(row, prog, data, skids);
     var t = {
       no: String(row.transfer_number || prog.transfer || prog.transferNo || "").trim(),
-      loader: loaderOf(row, prog, data),
+      /* Empty loader = the record was saved without a username.
+         Grouping key is case-insensitive so "Minoy" and "minoy"
+         stay one loader with all of their transfers together. */
+      loader: loaderName,
+      loaderKnown: !!loaderName,
+      loaderKey: loaderName ? loaderName.toLowerCase() : "",
+      /* Every loader who has loaded this transfer, in order:
+         saved chain merged with handovers seen live (attachChain). */
+      savedChain: savedChainOf(prog, data, skids),
+      chain: [],
       door: String(prog.door || "").trim(),
       trailer: String(prog.trailer || "").trim(),
       reefer: String(prog.reefer != null ? prog.reefer : (prog.reeferTempF != null ? prog.reeferTempF : "")).trim(),
@@ -332,7 +597,124 @@
     t.pct = pct(t.loadedSkids, t.totalSkids);
     t.status = (t.totalSkids && t.loadedSkids >= t.totalSkids) ? "complete"
              : (t.loadedSkids > 0 ? "loading" : "notstarted");
+    t.pace = paceOf(t);
     return t;
+  }
+
+  /* Watch each transfer's current username across refreshes. A
+     change from one known username to another is a handover: the
+     first loader could not continue and the next username took
+     over. It is logged with how much was already loaded, and the
+     chain keeps every loader in order. Unknown -> username is just
+     the first recorded loader, not a handover. Returns the log
+     entry when a handover was just seen. */
+  function trackHandover(t){
+    if(!t.no || !t.loaderKnown) return null;
+    var prev = seenLoader[t.no];
+    if(prev && t.loadedSkids === 0 && prev.loadedSkids > 0){
+      /* Same number started over as a fresh load — not a handover. */
+      delete seenLoader[t.no];
+      delete observedChain[t.no];
+      prev = null;
+    }
+    var event = null;
+    if(!prev){
+      observedChain[t.no] = [{name: t.loader, key: t.loaderKey, skids: null, cases: null,
+        atMs: t.updatedMs || 0, fromSkids: null, fromCases: null}];
+    }else if(prev.key !== t.loaderKey){
+      event = {
+        no: t.no, from: prev.name, to: t.loader,
+        atMs: t.updatedMs || Date.now(),
+        skidsBefore: prev.loadedSkids, casesBefore: prev.loadedCases,
+        totalSkids: t.totalSkids, totalCases: t.totalCases
+      };
+      handoverLog.push(event);
+      if(!observedChain[t.no]) observedChain[t.no] = [];
+      chainPush(observedChain[t.no], t.loader, {
+        atMs: event.atMs, fromSkids: prev.loadedSkids, fromCases: prev.loadedCases
+      });
+    }
+    seenLoader[t.no] = {key: t.loaderKey, name: t.loader, loadedSkids: t.loadedSkids, loadedCases: t.loadedCases};
+    return event;
+  }
+
+  /* Merge the saved chain with handovers seen live, and make sure
+     the current loader closes the chain. */
+  function attachChain(t){
+    var list = (t.savedChain || []).map(function(e){
+      return {name: e.name, key: e.key, skids: e.skids, cases: e.cases,
+        atMs: e.atMs || 0, fromSkids: e.fromSkids, fromCases: e.fromCases};
+    });
+    (observedChain[t.no] || []).forEach(function(e){
+      var last = list[list.length - 1];
+      if(last && last.key === e.key){
+        if(last.fromSkids == null && e.fromSkids != null) last.fromSkids = e.fromSkids;
+        if(last.fromCases == null && e.fromCases != null) last.fromCases = e.fromCases;
+        if(!last.atMs && e.atMs) last.atMs = e.atMs;
+        return;
+      }
+      /* First name seen live may already be mid-chain in the saved
+         record; only append names that move the chain forward. */
+      var already = list.some(function(x){ return x.key === e.key; });
+      if(already && e.fromSkids == null) return;
+      list.push({name: e.name, key: e.key, skids: e.skids, cases: e.cases,
+        atMs: e.atMs || 0, fromSkids: e.fromSkids, fromCases: e.fromCases});
+    });
+    if(t.loaderKnown) chainPush(list, t.loader);
+    t.chain = list;
+    return t;
+  }
+
+  /* How much each loader in the chain loaded, when it can be known:
+     a saved/per-skid contribution, else the gap between handover
+     points, else (for the current loader) everything loaded since
+     they took over. Null = not recorded, shown without a count. */
+  function chainCounts(t, i){
+    var e = t.chain[i];
+    var next = t.chain[i + 1];
+    var skids = e.skids, cases = e.cases;
+    if(skids == null && next && next.fromSkids != null){
+      skids = next.fromSkids - (e.fromSkids || 0);
+      if(cases == null && next.fromCases != null) cases = next.fromCases - (e.fromCases || 0);
+    }
+    if(skids == null && !next && e.fromSkids != null){
+      skids = Math.max(0, t.loadedSkids - e.fromSkids);
+      if(cases == null && e.fromCases != null) cases = Math.max(0, t.loadedCases - e.fromCases);
+    }
+    return {skids: skids, cases: cases};
+  }
+  function chainRole(t, i){
+    if(t.chain.length === 1) return "Loader";
+    if(i === t.chain.length - 1) return "Continued loading · now";
+    return i === 0 ? "Started loading" : "Continued loading";
+  }
+
+  /* Loading pace from the loader's own skid timestamps. Only shown when
+     there is enough recent, consistent activity to trust it: at least 4
+     skids loaded within 90 minutes of the latest one, spanning 5+ min. */
+  function timeToSec(hms){
+    var m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(String(hms || ""));
+    if(!m) return null;
+    return (+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0));
+  }
+  function paceOf(t){
+    if(t.status !== "loading") return null;
+    var times = t.skids.filter(function(s){ return s.loaded; })
+      .map(function(s){ return timeToSec(s.loadedAt); })
+      .filter(function(v){ return v !== null; })
+      .sort(function(a,b){ return a - b; });
+    if(times.length < 4) return null;
+    var latest = times[times.length - 1];
+    var recent = times.filter(function(v){ return latest - v <= 90 * 60; });
+    if(recent.length < 4) return null;
+    var spanMin = (latest - recent[0]) / 60;
+    if(spanMin < 5) return null;
+    var perHour = (recent.length - 1) / (spanMin / 60);
+    if(!(perHour > 0) || perHour > 120) return null;
+    var remaining = t.totalSkids - t.loadedSkids;
+    var etaMin = Math.round(remaining / perHour * 60);
+    var eta = new Date(Date.now() + etaMin * 60000);
+    return { perHour: Math.round(perHour), etaMin: etaMin, etaClock: clockTime(eta.getTime()) };
   }
 
   function ago(ms){
@@ -370,20 +752,37 @@
       return '<div class="skid"><span class="pid">' + esc(s.pid) + '</span>' +
         (s.qty ? '<span class="q">' + fmt(s.qty) + ' cases</span>' : '') +
         (s.bb ? '<span class="bb">BB ' + esc(s.bb) + '</span>' : '') +
+        (showAt && s.by ? '<span class="bb">by ' + esc(s.by) + '</span>' : '') +
         (showAt && s.loadedAt ? '<span class="at">✓ ' + esc(s.loadedAt) + '</span>' : '') +
+        '</div>';
+    }).join("");
+  }
+  function rejectedRows(list){
+    return list.map(function(r){
+      return '<div class="skid"><span class="pid">' + esc(r.pid) + '</span>' +
+        (r.source ? '<span class="bb">via ' + esc(r.source) + '</span>' : '') +
+        (r.at ? '<span class="rej">✗ ' + esc(r.at) + '</span>' : '') +
         '</div>';
     }).join("");
   }
 
   function cardHtml(t){
     var remaining = t.totalSkids - t.loadedSkids;
+    var fresh = t.updatedMs && (Date.now() - t.updatedMs < 90 * 1000);
     var stale = t.status !== "complete" && t.updatedMs && (Date.now() - t.updatedMs > 20 * 60 * 1000);
     var route = (t.from || t.to) ? ("WH " + (t.from || "—") + " → WH " + (t.to || "—")) : "";
     var meta = [];
+    if(t.chain.length <= 1){
+      meta.push(t.loaderKnown
+        ? "<span>Loader · " + esc(t.loader) + "</span>"
+        : '<span class="warn">Loader username not recorded</span>');
+    }
+    if(fresh && t.status !== "complete") meta.push('<span class="fresh-chip">● Updating now</span>');
     if(t.shipDate) meta.push("<span>Ship " + esc(t.shipDate) + "</span>");
     if(route) meta.push("<span>" + esc(route) + "</span>");
     if(t.status !== "complete" && t.totalSkids) meta.push("<span>" + fmt(remaining) + (remaining === 1 ? " skid" : " skids") + " left</span>");
-    if(t.rejected) meta.push('<span class="bad">' + fmt(t.rejected) + " rejected scan" + (t.rejected === 1 ? "" : "s") + "</span>");
+    if(t.pace) meta.push("<span>" + fmt(t.pace.perHour) + " skids/hr · done ~" + esc(t.pace.etaClock) + "</span>");
+    if(t.rejected.length) meta.push('<span class="bad">' + fmt(t.rejected.length) + " rejected scan" + (t.rejected.length === 1 ? "" : "s") + "</span>");
     if(t.updatedMs) meta.push("<span>Updated " + esc(clockTime(t.updatedMs)) + " · " + esc(ago(t.updatedMs)) + "</span>");
     if(stale) meta.push('<span class="warn">No update for ' + esc(ago(t.updatedMs).replace(" ago","")) + "</span>");
 
@@ -395,9 +794,33 @@
       return v ? "<b>" + esc(v) + (suffix || "") + "</b>" : '<b class="dash">—</b>';
     }
 
-    return '<article class="card' + (t.status === "complete" ? " complete" : "") + '">' +
+    /* Handover chain: first loader, then every username who
+       continued the load, each with what they loaded. */
+    var chainHtml = "";
+    if(t.chain.length > 1){
+      chainHtml = '<div class="chain"><div class="chain-title">Loader handover</div>' +
+        t.chain.map(function(e, i){
+          var c = chainCounts(t, i);
+          var count = "";
+          if(c.skids != null){
+            count = fmt(c.skids) + (c.skids === 1 ? " skid" : " skids") +
+              (c.cases != null ? " · " + fmt(c.cases) + " cases" : "");
+          }else if(e.fromSkids != null){
+            count = "took over at " + fmt(e.fromSkids) + " / " + fmt(t.totalSkids) + " skids";
+          }
+          var isNow = i === t.chain.length - 1;
+          return '<div class="chain-row">' +
+            '<span class="chain-av" aria-hidden="true">' + esc(initials(e.name)) + '</span>' +
+            '<span class="chain-name">' + esc(e.name) + '</span>' +
+            '<span class="chain-role' + (isNow ? " now" : "") + '">' + esc(chainRole(t, i)) + '</span>' +
+            (count ? '<span class="chain-count">' + esc(count) + '</span>' : '') +
+          '</div>';
+        }).join("") + '</div>';
+    }
+
+    return '<article class="card' + (t.status === "complete" ? " complete" : "") + (fresh ? " fresh" : "") + '">' +
       '<div class="card-top"><div><div class="site">CPM WESTON</div>' +
-      '<div class="card-title">TRANSFER VERIFICATION</div></div>' +
+      '<div class="card-title">LOADING STATUS</div></div>' +
       '<span class="status' + (t.status === "complete" ? " done" : "") + '">' + statusLabel(t) + '</span></div>' +
 
       '<div class="trow"><div class="tno-wrap"><span class="tlabel">Transfer</span>' +
@@ -411,7 +834,7 @@
       '<div class="counts">' +
         '<span>Skids loaded ' + fmt(t.loadedSkids) + " / " + fmt(t.totalSkids) + '</span>' +
         '<span>Cases loaded ' + fmt(t.loadedCases) + " / " + fmt(t.totalCases) + '</span>' +
-      '</div>' +
+      '</div>' + chainHtml +
 
       '<div class="prog"><div class="prog-head"><span class="l">loading progress</span>' +
       '<span class="p">' + t.pct + '%</span></div>' +
@@ -427,67 +850,185 @@
           '<div class="skids' + (open ? " open" : "") + '">' +
             "<h3>Loaded (" + fmt(loaded.length) + ")</h3>" + skidRows(loaded, true) +
             "<h3>To load (" + fmt(toLoad.length) + ")</h3>" + skidRows(toLoad, false) +
+            (t.rejected.length ? "<h3>Rejected scans (" + fmt(t.rejected.length) + ")</h3>" + rejectedRows(t.rejected) : "") +
           '</div>'
-        : '<div class="meta"><span>No skid list saved yet</span></div>') +
+        : '<div class="meta"><span>No skid list yet</span></div>') +
     '</article>';
   }
 
   function matches(t){
-    if(filter !== "all" && t.status !== filter) return false;
     if(!query) return true;
-    var hay = [t.loader, t.no, t.door, t.trailer, t.reefer, t.shipDate].join(" ").toLowerCase();
+    var hay = [t.loader, t.no, t.door, t.trailer, t.reefer, t.shipDate]
+      .concat(t.chain.map(function(e){ return e.name; })).join(" ").toLowerCase();
     return query.split(/\s+/).every(function(w){ return hay.indexOf(w) !== -1; });
   }
 
+  /* Loader log entries: handovers seen live, plus chains already
+     saved on a record (handover before this board opened). */
+  function logEntries(){
+    var entries = handoverLog.slice();
+    var seenLive = {};
+    entries.forEach(function(e){ seenLive[e.no] = true; });
+    allTransfers.forEach(function(t){
+      if(t.chain.length < 2 || seenLive[t.no]) return;
+      for(var i = 1; i < t.chain.length; i++){
+        var c = chainCounts(t, i - 1);
+        entries.push({
+          no: t.no, from: t.chain[i - 1].name, to: t.chain[i].name,
+          atMs: t.chain[i].atMs || t.updatedMs || 0,
+          skidsBefore: (t.chain[i].fromSkids != null ? t.chain[i].fromSkids : c.skids),
+          casesBefore: (t.chain[i].fromCases != null ? t.chain[i].fromCases : c.cases),
+          totalSkids: t.totalSkids, totalCases: t.totalCases, saved: true
+        });
+      }
+    });
+    entries.sort(function(a, b){ return (a.atMs || 0) - (b.atMs || 0); });
+    return entries;
+  }
+
+  function renderLog(){
+    var el = document.getElementById("logSec");
+    if(!el) return;
+    var entries = logEntries();
+    var rows = entries.slice().reverse().map(function(e){
+      var when = e.atMs ? clockTime(e.atMs) : "—";
+      var count = (e.skidsBefore != null)
+        ? fmt(e.skidsBefore) + " / " + fmt(e.totalSkids) + " skids loaded before handover" +
+          (e.casesBefore != null ? " · " + fmt(e.casesBefore) + " cases" : "")
+        : "";
+      return '<div class="log-row"><span class="lt">' + esc(when) + '</span>' +
+        '<span class="lno">Transfer ' + esc(e.no) + '</span>' +
+        '<span class="lwhat">' + esc(e.from) + ' started → ' + esc(e.to) + ' continued loading</span>' +
+        (count ? '<span class="lcount">' + esc(count) + '</span>' : '') +
+      '</div>';
+    }).join("");
+    el.innerHTML =
+      '<div class="log-head"><h2>Loader log</h2>' +
+      '<button class="log-btn" type="button" id="btnLogReport">Download log report</button></div>' +
+      '<p class="log-note">' + (entries.length
+        ? "Every loader handover is recorded here and in the downloaded report — first loader and continuing loader both stay on the record."
+        : "No loader handover yet. If the first loader cannot continue and another username takes over a transfer, both loaders are recorded here and in the downloaded log report.") +
+      '</p>' + rows;
+    var btn = document.getElementById("btnLogReport");
+    if(btn) btn.addEventListener("click", downloadLogReport);
+  }
+
+  /* Plain-text log report: every transfer's full loader chain with
+     each loader's contribution, then the handover log. */
+  function downloadLogReport(){
+    var lines = [];
+    lines.push("CPM WESTON — LOAD TRANSFER LOADER LOG REPORT");
+    lines.push("Generated " + new Date().toLocaleString("en-CA"));
+    lines.push("");
+    lines.push("TRANSFERS AND LOADERS");
+    var list = allTransfers.slice().sort(function(a, b){ return String(a.no).localeCompare(String(b.no)); });
+    if(!list.length) lines.push("  (no transfers on record)");
+    list.forEach(function(t){
+      lines.push("");
+      lines.push("Transfer " + t.no + " — " + statusLabel(t) + " — " +
+        fmt(t.loadedSkids) + " / " + fmt(t.totalSkids) + " skids, " +
+        fmt(t.loadedCases) + " / " + fmt(t.totalCases) + " cases (" + t.pct + "%)" +
+        (t.door ? " · Door " + t.door : "") + (t.trailer ? " · Trailer " + t.trailer : ""));
+      if(!t.chain.length){
+        lines.push("  Loader: username not recorded");
+      }else{
+        t.chain.forEach(function(e, i){
+          var c = chainCounts(t, i);
+          var bits = [];
+          if(c.skids != null) bits.push(fmt(c.skids) + " skids" + (c.cases != null ? ", " + fmt(c.cases) + " cases" : ""));
+          else if(e.fromSkids != null) bits.push("took over at " + fmt(e.fromSkids) + " / " + fmt(t.totalSkids) + " skids");
+          if(e.atMs) bits.push(clockTime(e.atMs));
+          lines.push("  " + (i + 1) + ". " + e.name + " — " + chainRole(t, i).replace(" · now", " (current)") +
+            (bits.length ? " — " + bits.join(" · ") : ""));
+        });
+        if(t.chain.length > 1) lines.push("  Loader handover: yes — " + t.chain.length + " loaders on this transfer");
+      }
+    });
+    lines.push("");
+    lines.push("HANDOVER LOG");
+    var entries = logEntries();
+    if(!entries.length) lines.push("  (no loader handover recorded)");
+    entries.forEach(function(e){
+      lines.push("  " + (e.atMs ? new Date(e.atMs).toLocaleString("en-CA") : "time not recorded") +
+        " — Transfer " + e.no + ": " + e.from + " started, " + e.to + " continued loading" +
+        (e.skidsBefore != null ? " (" + fmt(e.skidsBefore) + " / " + fmt(e.totalSkids) + " skids, " +
+          fmt(e.casesBefore || 0) + " cases loaded before handover)" : ""));
+    });
+    var blob = new Blob([lines.join("\n") + "\n"], {type: "text/plain;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    var stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+    a.href = url;
+    a.download = "load-transfer-loader-log-" + stamp + ".txt";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    showToast("Loader log report downloaded", true);
+  }
+
   function render(){
-    /* Totals always cover every transfer, filtered or not. */
+    renderLog();
     var loaders = {};
-    var totSkids = 0, loadSkids = 0;
+    var totSkids = 0, loadSkids = 0, totCases = 0, loadCases = 0;
     transfers.forEach(function(t){
-      loaders[t.loader] = true;
+      /* Count every username who has loaded, not just the current
+         one — a handed-over transfer involves both loaders. */
+      if(t.chain.length) t.chain.forEach(function(e){ loaders[e.key] = true; });
+      else if(t.loaderKnown) loaders[t.loaderKey] = true;
       totSkids += t.totalSkids; loadSkids += t.loadedSkids;
+      totCases += t.totalCases; loadCases += t.loadedCases;
     });
     document.getElementById("stLoaders").textContent = fmt(Object.keys(loaders).length);
     document.getElementById("stTransfers").textContent = fmt(transfers.length);
+    document.getElementById("stTransfersLabel").textContent = "In progress";
+    document.getElementById("stLoading").textContent = fmt(loadCases) + " / " + fmt(totCases);
+    document.getElementById("stLoadingLabel").textContent = "Cases loaded";
     document.getElementById("stSkids").textContent = fmt(loadSkids) + " / " + fmt(totSkids);
     var overall = pct(loadSkids, totSkids);
     document.getElementById("stPct").textContent = overall + "%";
     document.getElementById("stBar").style.width = overall + "%";
 
     if(!transfers.length){
-      board.innerHTML = '<div class="empty"><div class="big">No transfers yet</div>' +
-        'When a loader opens a transfer in the Transfer app, it will appear here with its loading progress.</div>';
-      foot.textContent = "";
+      board.innerHTML = '<div class="empty"><div class="big">No transfers actively loading</div>' +
+        'Completed and not-started transfers are cleared from this board automatically. As soon as loading starts, the username and transfer appear here.</div>';
+      foot.textContent = "Auto-refresh every 5 seconds";
       return;
     }
 
     var visible = transfers.filter(matches);
     if(!visible.length){
       board.innerHTML = '<div class="empty"><div class="big">Nothing matches</div>' +
-        'No transfer matches this search and filter. Clear the search or pick “All”.</div>';
+        'No actively loading transfer matches this search. Clear the search to see all loading transfers.</div>';
       foot.textContent = "";
       return;
     }
 
-    /* Group by loader; most recently active loader first. Within a
-       loader: loading first, then not started, then complete —
-       newest update first inside each group. */
+    /* One group per loader username, holding every transfer that
+       loader is loading. Several loaders at once each get their own
+       group; transfers saved without a username group last. */
     var groups = {}, order = [];
     visible.forEach(function(t){
-      if(!groups[t.loader]){ groups[t.loader] = []; order.push(t.loader); }
-      groups[t.loader].push(t);
+      var key = t.loaderKey || "__norecord__";
+      if(!groups[key]){
+        groups[key] = {name: t.loader, known: t.loaderKnown, list: []};
+        order.push(key);
+      }
+      groups[key].list.push(t);
     });
     var rank = {loading:0, notstarted:1, complete:2};
     order.sort(function(a, b){
-      var ma = Math.max.apply(null, groups[a].map(function(t){ return t.updatedMs || 0; }));
-      var mb = Math.max.apply(null, groups[b].map(function(t){ return t.updatedMs || 0; }));
-      if(a === "Unknown loader") return 1;
-      if(b === "Unknown loader") return -1;
+      if(!groups[a].known) return 1;
+      if(!groups[b].known) return -1;
+      var ma = Math.max.apply(null, groups[a].list.map(function(t){ return t.updatedMs || 0; }));
+      var mb = Math.max.apply(null, groups[b].list.map(function(t){ return t.updatedMs || 0; }));
       return mb - ma;
     });
 
-    board.innerHTML = order.map(function(name){
-      var list = groups[name].slice().sort(function(a, b){
+    board.innerHTML = order.map(function(key){
+      var group = groups[key];
+      var name = group.known ? group.name : "Loader username not recorded";
+      var list = group.list.slice().sort(function(a, b){
         return (rank[a.status] - rank[b.status]) || ((b.updatedMs || 0) - (a.updatedMs || 0));
       });
       var gTot = list.reduce(function(a,t){ return a + t.totalSkids; }, 0);
@@ -497,13 +1038,24 @@
       var gPct = pct(gLoad, gTot);
       var lastMs = Math.max.apply(null, list.map(function(t){ return t.updatedMs || 0; }));
       var doneCount = list.filter(function(t){ return t.status === "complete"; }).length;
+      var handoverFrom = [];
+      list.forEach(function(t){
+        if(t.chain.length > 1){
+          t.chain.slice(0, -1).forEach(function(e){
+            if(handoverFrom.indexOf(e.name) === -1) handoverFrom.push(e.name);
+          });
+        }
+      });
 
-      return '<section class="loader" aria-label="Loader ' + esc(name) + '">' +
+      return '<section class="loader" aria-label="' + (group.known ? "Username " + esc(name) : "Loader username not recorded") + '">' +
         '<div class="loader-head">' +
-          '<div class="avatar" style="background:' + avatarColor(name) + '" aria-hidden="true">' + esc(initials(name)) + '</div>' +
+          '<div class="avatar" style="background:' + avatarColor(name) + '" aria-hidden="true">' + esc(group.known ? initials(name) : "?") + '</div>' +
           '<div class="loader-meta"><div class="loader-name">' + esc(name) + '</div>' +
-          '<div class="loader-sub">' + fmt(list.length) + (list.length === 1 ? " transfer" : " transfers") +
+          '<div class="loader-sub">' +
+            (group.known ? "" : "Saved without a username — the loader's login username appears here as soon as loading is saved under it · ") +
+            fmt(list.length) + (list.length === 1 ? " transfer" : " transfers") +
             (doneCount ? " · " + fmt(doneCount) + " complete" : "") +
+            (handoverFrom.length ? " · continued from " + esc(handoverFrom.join(", ")) : "") +
             " · " + fmt(gLoad) + " / " + fmt(gTot) + " skids · " + fmt(gCases) + " / " + fmt(gTotCases) + " cases" +
             (lastMs ? " · last update " + esc(ago(lastMs)) : "") +
           '</div></div>' +
@@ -514,16 +1066,46 @@
       '</section>';
     }).join("");
 
-    foot.textContent = "Showing " + visible.length + " of " + transfers.length +
-      (transfers.length === 1 ? " transfer" : " transfers") + " · auto-refresh every 15 seconds";
+    foot.textContent = "Showing " + visible.length + " actively loading " +
+      (visible.length === 1 ? "transfer" : "transfers") +
+      " · completed & not-started cleared automatically · auto-refresh every 5 seconds";
   }
 
   function setLive(state, msg){
     dot.className = "dot" + (state === "ok" ? "" : " " + state);
-    liveLabel.textContent = state === "ok" ? "Live" : (state === "loading" ? "Updating" : "Connection problem");
+    liveLabel.textContent = state === "ok" ? "Live" : (state === "loading" ? "Updating" : "Not updating");
     if(msg) updatedEl.textContent = msg;
   }
 
+  function checkAlerts(next){
+    var now = {};
+    next.forEach(function(t){ now[t.no] = t.status; });
+    if(prevStatus){
+      next.forEach(function(t){
+        if(prevStatus[t.no] && prevStatus[t.no] !== "complete" && t.status === "complete"){
+          showToast("✓ Transfer " + t.no + " complete — " + fmt(t.loadedSkids) + " skids, " + fmt(t.loadedCases) + " cases");
+        }else if(!prevStatus[t.no] && t.status === "loading"){
+          showToast("New transfer " + t.no + " on the board", true);
+        }
+      });
+    }
+    prevStatus = now;
+  }
+
+  /* Clear all data for transfers not actively loading: only loading
+     transfers stay on the board, and any open skid list for a cleared
+     transfer is dropped too. */
+  function clearInactive(){
+    transfers = allTransfers.filter(function(t){ return t.status === "loading"; });
+    var keep = {};
+    transfers.forEach(function(t){ keep[t.no] = true; });
+    Object.keys(expanded).forEach(function(no){ if(!keep[no]) delete expanded[no]; });
+  }
+
+  /* Every refresh — auto every 5 seconds or manual Refresh & clear —
+     fetches the latest, then clears every transfer that is not
+     actively being loaded (completed or not started) off the board.
+     If the fetch fails, nothing is cleared. */
   function load(manual){
     if(fetching) return;
     fetching = true;
@@ -531,30 +1113,62 @@
     icon.classList.add("spin");
     if(!lastOkAt) setLive("loading", "Loading transfers…");
 
-    var url = SUPABASE_URL + "/rest/v1/transfers?select=transfer_number,data,updated_at,updated_by&order=updated_at.desc&limit=200";
-    fetch(url, {headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY}, cache: "no-store"})
+    /* Whole row, so a username stored in any column is seen. */
+    var url = SUPABASE_URL + "/rest/v1/transfers?select=*&order=updated_at.desc&limit=200";
+    /* A timeout keeps a weak signal from stalling updates;
+       the next auto-refresh retries. */
+    var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timeoutId = controller ? setTimeout(function(){ controller.abort(); }, 4500) : null;
+    var opts = {headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY}, cache: "no-store"};
+    if(controller) opts.signal = controller.signal;
+    fetch(url, opts)
       .then(function(r){
         if(!r.ok) throw new Error("HTTP " + r.status);
         return r.json();
       })
       .then(function(rows){
-        transfers = (Array.isArray(rows) ? rows : []).map(normalise)
+        allTransfers = (Array.isArray(rows) ? rows : []).map(normalise)
           .filter(function(t){ return t.no; });
+        /* Detect loader handovers before anything is cleared, so a
+           transfer started by one username and continued by another
+           keeps both names on its card and in the loader log. */
+        var handovers = [];
+        allTransfers.forEach(function(t){
+          var ev = trackHandover(t);
+          if(ev) handovers.push(ev);
+          attachChain(t);
+        });
+        checkAlerts(allTransfers);
+        if(handovers.length === 1){
+          showToast("Loader handover — Transfer " + handovers[0].no + ": " +
+            handovers[0].from + " started, " + handovers[0].to + " continued loading", true);
+        }else if(handovers.length > 1){
+          showToast(handovers.length + " loader handovers — see Loader log below", true);
+        }
+        clearInactive();
         lastOkAt = Date.now();
         banner.className = "banner";
         banner.textContent = "";
         setLive("ok", "Updated " + clockTime(lastOkAt) + " · " + transfers.length +
-          (transfers.length === 1 ? " transfer" : " transfers") + " on the board");
+          (transfers.length === 1 ? " transfer" : " transfers") + " actively loading" +
+          " · auto-refresh every 5 seconds.");
         render();
+        if(manual){
+          var cleared = allTransfers.length - transfers.length;
+          showToast(cleared > 0
+            ? "Refreshed — cleared " + fmt(cleared) + " completed / not-started " +
+              (cleared === 1 ? "transfer" : "transfers") + ". Showing only actively loading."
+            : "Refreshed — showing only actively loading transfers.", true);
+        }
       })
       .catch(function(){
         if(lastOkAt){
-          setLive("err", "Last updated " + clockTime(lastOkAt) + " (" + ago(lastOkAt) + ")");
+          setLive("err", "Last updated " + clockTime(lastOkAt) + " (" + ago(lastOkAt) + ").");
           banner.textContent = "Could not refresh just now — showing the last update from " +
             clockTime(lastOkAt) + ". Retrying automatically.";
         }else{
-          setLive("err", "Could not load transfers");
-          banner.textContent = "Could not reach the shared transfer list. Check the connection, then tap Refresh — retrying automatically every 15 seconds.";
+          setLive("err", "Could not load transfers.");
+          banner.textContent = "Could not load transfers. Tap Refresh to try again — retrying automatically every 5 seconds.";
           if(!transfers.length){
             board.innerHTML = '<div class="empty"><div class="big">Transfers could not be loaded</div>' +
               'Tap Refresh to try again.</div>';
@@ -563,24 +1177,20 @@
         banner.className = "banner show";
       })
       .then(function(){
+        if(timeoutId) clearTimeout(timeoutId);
         fetching = false;
         icon.classList.remove("spin");
       });
   }
 
   document.getElementById("btnRefresh").addEventListener("click", function(){ load(true); });
+  document.getElementById("btnWall").addEventListener("click", function(){
+    var on = document.body.classList.toggle("wall");
+    this.setAttribute("aria-pressed", on ? "true" : "false");
+  });
   document.getElementById("q").addEventListener("input", function(e){
     query = e.target.value.trim().toLowerCase();
     render();
-  });
-  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(chip){
-    chip.addEventListener("click", function(){
-      filter = chip.getAttribute("data-filter");
-      Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(c){
-        c.setAttribute("aria-pressed", c === chip ? "true" : "false");
-      });
-      render();
-    });
   });
   board.addEventListener("click", function(e){
     var btn = e.target.closest ? e.target.closest("[data-skids]") : null;
@@ -590,12 +1200,24 @@
     render();
   });
 
+  renderLog();
   load(false);
   setInterval(function(){
     if(document.visibilityState === "visible") load(false);
   }, REFRESH_MS);
   document.addEventListener("visibilitychange", function(){
     if(document.visibilityState === "visible") load(false);
+  });
+  /* Refresh the moment internet returns. */
+  window.addEventListener("online", function(){
+    showToast("Refreshing…", true);
+    load(false);
+  });
+  window.addEventListener("offline", function(){
+    dot.className = "dot err";
+    liveLabel.textContent = "Offline";
+    banner.textContent = "Offline. This board will update automatically.";
+    banner.className = "banner show";
   });
 })();
 </script>

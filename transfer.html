@@ -51,6 +51,13 @@
   .chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
     border-radius:999px;padding:5px 12px;font-size:22px;font-weight:600;color:#fff}
   .chip b{color:#fff}
+  /* Loader chip: the logged-in username (from the CPM login) is the
+     loader name shown here and saved with every progress/autosave.
+     With no login it reads Unknown and tapping it prompts for a
+     username in-page. */
+  button.chip.loader-chip{font-family:inherit;cursor:pointer;min-height:44px;text-align:left;max-width:100%;white-space:nowrap}
+  button.chip.loader-chip b{overflow:hidden;text-overflow:ellipsis}
+  button.chip.loader-chip:active{background:rgba(255,255,255,.32)}
   /* Dock chips in the hero: Door / Trailer / Reefer are typed right
      in the header, so they stay visible on every step. The input
      inherits the chip look — white text on the translucent pill,
@@ -75,13 +82,13 @@
      sizes to its content; inputs flex inside their chip so the two
      columns never force the hero wider than the phone. */
   .hero-main{display:flex;gap:8px;margin-top:8px;align-items:flex-start;justify-content:space-between}
-  .hero-left{flex:0 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+  .hero-left{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
   /* Transfer number output: one big line in the open space under
      the Transfer chip, beside the Reefer / Trailer chips — just
      the number itself (or — before any report is read). */
   .hero-tno{font-size:clamp(24px,7.2vw,42px);font-weight:900;line-height:1.05;letter-spacing:.01em;
     color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums;padding:2px 2px 0}
-  .hero-stack{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:0 1 auto;min-width:0}
+  .hero-stack{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:0 0 auto;min-width:0}
   .hero-stack .chip{max-width:100%}
   .hero-stack .chip input{flex:1 1 auto;width:auto;min-width:0}
   /* Skids loaded + Cases loaded share ONE row below the stack:
@@ -94,6 +101,7 @@
     .hero-main .chip{padding:4px 9px;font-size:19px}
     .hero-main .chip label{font-size:16px}
     .hero-main .chip input{font-size:19px}
+    .hero-main .loader-chip{font-size:17px;padding:4px 8px}
     #hDoor{min-width:0}
     #hTrailer{min-width:0}
     #hReefer{min-width:0}
@@ -144,6 +152,8 @@
   .shortcut-sheet{background:var(--surface);color:var(--ink);border-radius:16px;box-shadow:var(--shadow);
     max-width:520px;width:100%;padding:16px}
   .shortcut-sheet p{font-size:22px;line-height:1.4;margin:0}
+  .shortcut-sheet h2{font-size:32px;margin:0 0 6px;font-weight:800}
+  .shortcut-sheet .field{margin-top:12px}
   .shortcut-sheet .btn{margin-top:14px;width:100%}
   /* REPORT button menu: Take photo / Select photo from gallery /
      Choose a file (the shared transfers list, by number) */
@@ -322,6 +332,12 @@
   .loglist{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:23px}
   .loglist li{border:1px solid var(--line);border-left:5px solid var(--red);border-radius:8px;padding:6px 9px;background:var(--surface)}
   .loglist li b{font-variant-numeric:tabular-nums}
+  .loaderlog{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .loaderlog li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;border:1px solid var(--line);
+    border-radius:12px;padding:9px 12px;background:var(--surface);font-size:23px;line-height:1.3}
+  .loaderlog .who{font-size:26px;font-weight:900;overflow-wrap:anywhere}
+  .loaderlog .what{color:var(--ink2);font-weight:600;overflow-wrap:anywhere}
+  .loaderlog .tag{margin-left:auto}
   .note{font-size:22px;color:var(--ink2);margin-top:6px}
   .note b{color:var(--ink)}
   details{margin-top:8px}
@@ -433,6 +449,8 @@
     #panel3 .sheethead .row{color:#000}
     #panel3 .sheethead .row b{color:#000}
     #panel3 .skidlist li{border-color:#999;background:#fff;break-inside:avoid}
+    #panel3 .loaderlog li{border-color:#999;background:#fff;color:#000;break-inside:avoid}
+    #panel3 .loaderlog .what{color:#000}
     #panel3 .tag{border:1px solid #000;color:#000;background:#fff}
     #panel3 .empty-note{color:#000}
   }
@@ -451,6 +469,7 @@
       <div class="hero-left">
         <span class="chip">Transfer</span>
         <div class="hero-tno" id="mTransfer" aria-label="Transfer number">—</div>
+        <button class="chip loader-chip" id="loaderChip" type="button" aria-label="Loader name. Tap to set it if no login was found.">Loader: <b id="mLoader">Unknown</b></button>
       </div>
       <div class="hero-stack" aria-label="Door, reefer and trailer for this transfer">
         <span class="chip"><label for="hDoor">Door</label><input id="hDoor" inputmode="numeric" maxlength="2" placeholder="—" autocomplete="off" aria-label="Door number, 2 digits" /></span>
@@ -484,6 +503,23 @@
     <div class="shortcut-sheet">
       <p id="installHint">In Safari: tap Share, then “Add to Home Screen”. In Chrome on iPhone: tap •••, then “Add to Home Screen”. In Chrome on Android: tap ⋮, then “Add to Home screen”. It opens full screen with its own icon.</p>
       <button class="btn primary" id="btnShortcutClose" type="button">Close</button>
+    </div>
+  </div>
+
+  <!-- Loader prompt: only when no CPM login username is in this
+       tab's session. The typed name is kept for this tab only, under
+       its own key — it never writes the CPM login key. Cancel keeps
+       Loader: Unknown. -->
+  <div class="shortcut-overlay hidden" id="loaderPopup" role="dialog" aria-modal="true" aria-labelledby="loaderTitle">
+    <div class="shortcut-sheet">
+      <h2 id="loaderTitle">Loader name</h2>
+      <p>No login found. Enter your username so you are the current loader — if another loader started this transfer, the handover to you is recorded in its loader log. Cancel keeps the loader already recorded.</p>
+      <div class="field"><label for="loaderInput">Username</label>
+        <input id="loaderInput" autocomplete="username" autocapitalize="none" placeholder="Username" maxlength="40" /></div>
+      <div class="btnrow okcancel">
+        <button class="btn big" id="btnLoaderCancel" type="button">Cancel</button>
+        <button class="btn primary big" id="btnLoaderSave" type="button">Save</button>
+      </div>
     </div>
   </div>
 
@@ -701,6 +737,10 @@
     <ul class="loglist" id="rejectLog"></ul>
     <div class="empty-note" id="rejectEmpty">None.</div>
 
+    <h3 class="listhead">Loader log</h3>
+    <ul class="loaderlog" id="loaderLogList"></ul>
+    <div class="empty-note" id="loaderLogEmpty">No loader yet — the log starts when loading starts.</div>
+
     <div class="autosavebar" id="autosaveBar">
       <div class="autosave-status" id="autosaveStatus">Autosave runs after every skid you load — the full transfer (all fields + loaded skids) is kept up to date in the app.</div>
       <button class="btn" id="btnAutosaveFile" type="button">Save autosave file</button>
@@ -718,11 +758,15 @@
     <div class="sheethead">
       <div class="tno">Transfer <span id="shTransfer">—</span></div>
       <div class="row"><span>Date <b id="shDate">—</b></span><span>WH <b id="shRoute">— → —</b></span><span id="shTimeWrap">Done <b id="shTime">—</b></span></div>
-      <div class="row"><span>Door <b id="shDoor">—</b></span><span>Trailer <b id="shTrailer">—</b></span><span>Reefer <b id="shReefer">—</b></span></div>
+      <div class="row"><span>Door <b id="shDoor">—</b></span><span>Trailer <b id="shTrailer">—</b></span><span>Reefer <b id="shReefer">—</b></span><span>Loader <b id="shLoader">Unknown</b></span></div>
     </div>
     <p class="sub" id="finishSub"></p>
     <div class="bigcount"><span class="num" id="sumLoaded">0</span><span class="of">loaded · <span id="sumCases">0</span> cases</span></div>
     <div class="prog"><i id="sumProg"></i></div>
+
+    <h3 class="listhead">Loader handover log</h3>
+    <ul class="loaderlog" id="sumLoaderLog"></ul>
+    <div class="empty-note" id="sumLoaderLogEmpty">No loader log recorded.</div>
 
     <h3 class="listhead">Loaded</h3>
     <ul class="skidlist" id="sumLoadedList"></ul>
@@ -778,7 +822,7 @@
       <div class="fnode">
         <h4>Step 3 — Finish &amp; save</h4>
         <p>Check the summary, then <b>Save to CPM Files / WMS</b> through the share sheet: <b>Save to Files → CPM Files → WMS → the transfer-number folder</b>. Then tap <b>Finish &amp; close this transfer</b>.</p>
-        <p>Once <b>all skids are loaded</b>, a <b>Print report</b> button appears on the finish screen — tap it to print a <b>confirmation report</b> for that transfer (transfer number, ship date, warehouses, Door / Reefer / Trailer, every loaded skid ID with its best-before, quantity and loaded time, plus the totals) using the phone's print sheet.</p>
+        <p>Once <b>all skids are loaded</b>, a <b>Print report</b> button appears on the finish screen — tap it to print a <b>confirmation report</b> for that transfer (transfer number, ship date, warehouses, Door / Reefer / Trailer, every loaded skid ID with its best-before, quantity and loaded time, the loader handover log, plus the totals) using the phone's print sheet.</p>
       </div>
       <div class="farrow" aria-hidden="true">↓</div>
       <div class="fnode fresume">
@@ -791,6 +835,8 @@
 
     <h3>Header — door, trailer, reefer &amp; loading totals</h3>
     <p>Tap <b>&#8249; Menu</b> at the top of the header to go back to the <b>CPM main menu</b> — it stays visible on every step.</p>
+    <p><b>Loader</b> in the header is your <b>login username</b> — log in on the CPM main menu first and it carries over here by itself. It is saved with every progress and autosave, and re-stamped onto a transfer whenever you open, switch to, resume or start loading it, so loading monitoring groups it under your name right away — several usernames loading several transfer numbers each show side by side there, and each card in <b>Open transfers</b> names its loader. A recorded username is never overwritten by <b>Unknown</b>. With no login and no recorded name it reads <b>Loader: Unknown</b>; tap it to enter your username for this tab, and every open transfer regroups under it at once.</p>
+    <p><b>Loader handover:</b> if the first loader cannot continue and another username continues loading the same transfer, the transfer keeps a <b>loader log</b> — each loader's username, the time they started or continued, how many skids and cases that loader loaded, and who they handed over to. The current loader is always the latest username. The log shows on the Read step, is saved in every autosave and shared copy, and is printed in the finish report.</p>
     <p>The header under <b>TRANSFER VERIFICATION</b> holds the dock details for the transfer on screen. The <b>transfer number</b> shows big on one line under the <b>Transfer</b> chip, on the left — it reads <b>—</b> until a report is read. Type the dock numbers straight into their chips at the top — the values sit right-aligned in each chip. <b>Door</b> takes a 2-digit number, <b>Trailer</b> a 3-digit number, and <b>Reefer</b> a 2-digit number with <b>°F</b> always shown after it (type just the digits, the °F is already there). They stay visible on every step, belong to that transfer only, and are saved with it (autosave, resume and the finished file all carry them, and the Finish sheet shows them).</p>
     <p>Under them the header shows the live totals for that transfer: <b>Skids loaded</b> (loaded / on the report) and <b>Cases loaded</b> (loaded cases / total cases), plus a <b>loading progress</b> bar with its percentage. Each card in <b>Open transfers</b> has its own status bar too, with that transfer's skids loaded, cases loaded, percentage, and its door / trailer / reefer when they are set — so every open transfer's progress is visible at a glance.</p>
 
@@ -818,7 +864,7 @@
     <ol>
       <li>When every skid is loaded — or you're done — tap <b>Finish</b>. The sheet shows how many skids and cases were loaded and lists any <b>missing</b> skids. Check missing skids before the trailer leaves.</li>
       <li>Save the finished file: on iPhone tap <b>“Save to CPM Files / WMS”</b> and file it into <b>CPM Files → WMS → &lt;transfer number&gt;</b>. <b>Download report</b> puts the same list in Downloads instead. The report photo — or the section photos — is saved along with it.</li>
-      <li>Once <b>all skids are loaded</b>, a <b>Print report</b> button appears on the finish screen — it is not shown while skids are still missing. Tap it to print a <b>confirmation report</b> for that transfer only: the transfer number, ship date, warehouses, <b>Door / Reefer / Trailer</b>, and the full list of <b>loaded skid IDs</b> with each skid's best-before, quantity and loaded time, plus the totals (skids loaded and total cases). It prints using the phone's print sheet — on iPhone, the Print option in the share sheet — and the printout shows only the report.</li>
+      <li>Once <b>all skids are loaded</b>, a <b>Print report</b> button appears on the finish screen — it is not shown while skids are still missing. Tap it to print a <b>confirmation report</b> for that transfer only: the transfer number, ship date, warehouses, <b>Door / Reefer / Trailer</b>, the <b>loader handover log</b> (each loader's username, start/continue time, skids and cases loaded, and handover to the next username), and the full list of <b>loaded skid IDs</b> with each skid's best-before, quantity and loaded time, plus the totals (skids loaded and total cases). It prints using the phone's print sheet — on iPhone, the Print option in the share sheet — and the printout shows only the report.</li>
       <li><b>Copy</b> copies the summary as text, to paste anywhere.</li>
       <li><b>Finish &amp; close this transfer</b> files this transfer and moves you to the next open one.</li>
     </ol>
@@ -878,18 +924,366 @@
    transfer object and loads the new one's, so no progress is lost. */
 var state = {
   transferNo:"", shipDate:"", from:"", to:"",
-  door:"", trailer:"", reefer:"",
-  expected:[],            // {pid, bb, qty, loaded:bool, loadedAt}
+  door:"", trailer:"", reefer:"", loaderName:"",
+  loaderLog:[],           // [{username, startedAt, continuedAt, endedAt, handedOverTo, skidsLoaded, casesLoaded}]
+  expected:[],            // {pid, bb, qty, loaded:bool, loadedAt, loadedBy}
   rejected:[],            // {pid, at}
   scanning:false,
   lastPid:"", lastPidAt:0,
   ocrBusy:false
 };
 var transfers=[], activeId=null, currentStep=1, transferSeq=1;
+/* ---------------- Loader = logged-in username ----------------
+   The CPM main menu remembers the verified login for the tab in
+   sessionStorage under cpmInventoryQueryUser; coming here in the
+   same tab, that username IS the loader name: shown in the header
+   (Loader: username), saved as loaderName/username in every
+   progress/autosave record, and sent as updated_by on the shared
+   Supabase transfers row, so Load Transfer Monitoring groups the
+   transfer under that name — several usernames, each loading
+   several transfer numbers, group side by side there.
+   Every open transfer also keeps its OWN loaderName (the name it
+   was opened/resumed with, or the current username once stamped).
+   The current logged-in (or chip-entered) username re-stamps a
+   transfer whenever it is opened, switched to, resumed, started
+   or autosaved. Crucially, "Unknown" is only a display fallback:
+   a session with no login NEVER overwrites a real username already
+   recorded on a transfer — that was how monitoring ended up
+   showing "Unknown loader" for a transfer someone was loading.
+   With no login and no recorded name the loader is Unknown until
+   the Loader chip is tapped and a username entered — that typed
+   name lives under its OWN session key, never the CPM login key,
+   so it cannot stand in for a verified login back at the menu. */
+var LOADER_LOGIN_KEY="cpmInventoryQueryUser";
+var LOADER_MANUAL_KEY="transferLoaderName";
+var GENERIC_LOADER_NAMES={"unknown":1,"unknown loader":1,"transfer-verification":1,
+  "transfer":1,"transfer verification":1,"app":1,"system":1,"anon":1,"anonymous":1};
+function cleanLoaderName(v){
+  var x=String(v==null?"":v).trim().slice(0,40);
+  return (x && !GENERIC_LOADER_NAMES[x.toLowerCase()])? x : "";
+}
+function loginLoaderName(){
+  try{ return cleanLoaderName(window.sessionStorage.getItem(LOADER_LOGIN_KEY)); }catch(e){ return ""; }
+}
+function manualLoaderName(){
+  try{ return cleanLoaderName(window.sessionStorage.getItem(LOADER_MANUAL_KEY)); }catch(e){ return ""; }
+}
+/* A real username for THIS session, or "" when nobody is logged in
+   and no name was entered on the Loader chip. */
+function knownLoaderName(){ return loginLoaderName() || manualLoaderName(); }
+/* The loader to save/show for one transfer: the current username
+   wins (whoever is loading it now); otherwise the name recorded
+   on that transfer; "Unknown" only when neither exists. */
+function effectiveLoaderName(t){
+  var known=knownLoaderName();
+  if(known) return known;
+  var fromLog=latestLoaderLogName(t);
+  if(fromLog) return fromLog;
+  var stored=cleanLoaderName(t && t.loaderName);
+  if(stored) return stored;
+  if(!t || t.id===activeId){
+    var onScreen=cleanLoaderName(state.loaderName);
+    if(onScreen) return onScreen;
+    var act=(typeof getActive==="function")? getActive() : null;
+    var actStored=cleanLoaderName(act && act.loaderName);
+    if(actStored) return actStored;
+  }
+  return "Unknown";
+}
+function loaderName(t){ return effectiveLoaderName(t); }
+function renderLoader(){
+  var act=(typeof getActive==="function")? getActive() : null;
+  var name=effectiveLoaderName(act);
+  var el=document.getElementById("mLoader");
+  if(el) el.textContent=name;
+  var chip=document.getElementById("loaderChip");
+  if(chip) chip.title="Loader: "+name;
+}
+/* Stamp the current username onto a transfer (when one is known)
+   and keep the header in step for the transfer on screen. A
+   recorded name is left untouched when no username is known. */
+function stampLoader(t){
+  var known=knownLoaderName();
+  if(t && known) t.loaderName=known;
+  if(!t || t.id===activeId){
+    var eff=effectiveLoaderName(t);
+    state.loaderName=(eff==="Unknown")? "" : eff;
+    var act=(typeof getActive==="function")? getActive() : null;
+    if(act && eff!=="Unknown" && !act.loaderName) act.loaderName=eff;
+    renderLoader();
+  }
+  return effectiveLoaderName(t);
+}
+
+/* ---------------- Loader handover log (per transfer) ----------------
+   A transfer can be started by one loader and continued by another
+   username. Each open transfer keeps its OWN loaderLog: one segment
+   per loader stint — username, the time they started (first loader)
+   or continued (every later loader, or the same loader resuming),
+   the skids/cases THAT loader loaded, and the handover to the next
+   username with its time. The current loader is always the latest
+   username: the logged-in/chip username while one is known, else
+   the last segment's username. The log is saved in every progress /
+   autosave / shared record and printed in the finish report, so the
+   handover survives the transfer moving to another phone. A segment
+   only begins when loading actually starts/continues (Start Loading,
+   opening a partly-loaded transfer, or a skid read) — merely viewing
+   a report on Step 1 never puts a name in the log. */
+function cleanLoaderLog(raw){
+  if(!raw || !raw.length) return [];
+  var out=[];
+  raw.forEach(function(seg){
+    if(!seg || typeof seg!=="object") return;
+    var nameRaw=String(seg.username||seg.name||seg.loaderName||seg.user||"").trim();
+    var name=(nameRaw.toLowerCase()==="unknown")? "Unknown" : cleanLoaderName(nameRaw);
+    if(!name) return;
+    function txt(v){ return String(v==null?"":v).trim().slice(0,80); }
+    function num(v){ var n=parseInt(v,10); return (isNaN(n)||n<0)? 0 : n; }
+    out.push({ username:name,
+      startedAt:txt(seg.startedAt||seg.startAt||seg.from), startedText:txt(seg.startedText),
+      continuedAt:txt(seg.continuedAt), continuedText:txt(seg.continuedText),
+      endedAt:txt(seg.endedAt||seg.endAt||seg.to), endedText:txt(seg.endedText),
+      handedOverTo:cleanLoaderName(seg.handedOverTo||seg.handoverTo||seg.nextLoader),
+      skidsLoaded:num(seg.skidsLoaded!=null? seg.skidsLoaded : (seg.skids!=null? seg.skids : seg.loadedSkids)),
+      casesLoaded:num(seg.casesLoaded!=null? seg.casesLoaded : (seg.cases!=null? seg.cases : seg.loadedCases)),
+      lastLoadedAt:txt(seg.lastLoadedAt) });
+  });
+  return out;
+}
+function loaderLogFor(t){
+  if(!t || t.id===activeId){
+    if(!state.loaderLog || !state.loaderLog.length){
+      var act=(typeof getActive==="function")? getActive() : null;
+      if(act && act.loaderLog && act.loaderLog.length) state.loaderLog=act.loaderLog;
+    }
+    if(!state.loaderLog) state.loaderLog=[];
+    return state.loaderLog;
+  }
+  if(!t.loaderLog) t.loaderLog=[];
+  return t.loaderLog;
+}
+function setLoaderLog(t, raw){
+  var log=cleanLoaderLog(raw);
+  if(!t || t.id===activeId) state.loaderLog=log;
+  if(t) t.loaderLog=log;
+  return log;
+}
+function serializeLoaderLog(t){
+  return cleanLoaderLog(loaderLogFor(t));
+}
+function latestLoaderLogName(t){
+  var log=null;
+  try{ log=(t && t.id!==activeId)? (t.loaderLog||[]) : (state.loaderLog||[]); }catch(e){ log=[]; }
+  if(!log || !log.length) return "";
+  return cleanLoaderName(log[log.length-1].username);
+}
+function loaderLogRowsFor(t){
+  if(!t || t.id===activeId) return state.expected||[];
+  if(t.expected && t.expected.length) return t.expected;
+  return t.draftRows||[];
+}
+function ensureLoaderSegment(t, reason){
+  /* Make the current username the transfer's current loader,
+     recording a handover when it differs from the last segment.
+     Returns the current segment, or null when nobody is logged in
+     (Unknown never starts a segment and never takes over) or when
+     this transfer has not started loading yet. */
+  var known=knownLoaderName();
+  var log=loaderLogFor(t);
+  if(!known) return log.length? log[log.length-1] : null;
+  var rows=loaderLogRowsFor(t);
+  var loadedRows=rows.filter(function(r){ return r.loaded; });
+  var loadedCases=loadedRows.reduce(function(sum,r){ return sum+(parseInt(r.qty,10)||0); },0);
+  var step=(t && t.id!==activeId)? (t.step||1) : currentStep;
+  var loading = reason==="start" || reason==="load" || reason==="continue" ||
+    loadedRows.length>0 || log.length>0 || step>=2;
+  if(!loading) return null;
+  var nowIso=new Date().toISOString();
+  function newSegment(name, skids, cases){
+    var seg={ username:name, startedAt:nowIso, startedText:"", continuedAt:"", continuedText:"",
+      endedAt:"", endedText:"", handedOverTo:"", skidsLoaded:skids||0, casesLoaded:cases||0, lastLoadedAt:"" };
+    log.push(seg);
+    return seg;
+  }
+  var current=null;
+  if(!log.length){
+    if(loadedRows.length){
+      /* Partly loaded before any log existed (older save): the skids
+         already on belong to the recorded loader — or Unknown when
+         none was recorded — never to whoever continues it. */
+      var prev=cleanLoaderName(t && t.loaderName) ||
+        ((!t || t.id===activeId)? cleanLoaderName(state.loaderName) : "");
+      if(prev && prev===known){
+        current=newSegment(known, loadedRows.length, loadedCases);
+        current.startedAt=""; current.continuedAt=nowIso;
+      }else{
+        var prior=newSegment(prev||"Unknown", loadedRows.length, loadedCases);
+        prior.startedAt=""; prior.endedAt=nowIso; prior.handedOverTo=known;
+        current=newSegment(known, 0, 0);
+      }
+    }else{
+      current=newSegment(known, 0, 0);
+    }
+  }else{
+    var last=log[log.length-1];
+    /* Skids loaded before the log caught up belong to the last
+       loader on record — credit them there before any handover. */
+    var loggedSkids=log.reduce(function(sum,seg){ return sum+(seg.skidsLoaded||0); },0);
+    var loggedCases=log.reduce(function(sum,seg){ return sum+(seg.casesLoaded||0); },0);
+    if(loadedRows.length>loggedSkids){
+      last.skidsLoaded=(last.skidsLoaded||0)+(loadedRows.length-loggedSkids);
+      if(loadedCases>loggedCases) last.casesLoaded=(last.casesLoaded||0)+(loadedCases-loggedCases);
+    }
+    if(last.username!==known){
+      last.endedAt=nowIso; last.endedText="";
+      last.handedOverTo=known;
+      current=newSegment(known, 0, 0);
+    }else if((last.endedAt || last.endedText) && !last.handedOverTo){
+      /* Same loader resuming after the log was closed (finished
+         file resumed): a fresh continue segment for the new stint. */
+      current=newSegment(known, 0, 0);
+    }else{
+      current=last;
+      if(reason==="continue" || reason==="start"){
+        var startedMs=Date.parse(last.startedAt||"");
+        if(!last.startedAt && !last.startedText) last.continuedAt=nowIso;
+        else if(!isNaN(startedMs) && Date.now()-startedMs>2000) last.continuedAt=nowIso;
+      }
+    }
+  }
+  if(t) t.loaderName=known;
+  if(!t || t.id===activeId){ state.loaderName=known; renderLoader(); }
+  return current;
+}
+function recordLoaderSkid(t, row){
+  /* Credit one just-loaded skid to the current loader's segment.
+     Called BEFORE the row is marked loaded, so a legacy partly-
+     loaded transfer first closes the previous loader's segment. */
+  var seg=ensureLoaderSegment(t, "load");
+  var who=knownLoaderName() || (seg? cleanLoaderName(seg.username) : "") || effectiveLoaderName(t);
+  if(row) row.loadedBy=who;
+  if(seg){
+    seg.skidsLoaded=(seg.skidsLoaded||0)+1;
+    seg.casesLoaded=(seg.casesLoaded||0)+(parseInt(row && row.qty,10)||0);
+    seg.lastLoadedAt=new Date().toISOString();
+  }
+  return seg;
+}
+function closedLoaderLog(log, finishedIso){
+  var copy=cleanLoaderLog(log);
+  if(copy.length && finishedIso){
+    var last=copy[copy.length-1];
+    if(!last.endedAt && !last.endedText && !last.handedOverTo) last.endedAt=finishedIso;
+  }
+  return copy;
+}
+function formatLoaderTime(iso, text){
+  if(iso){
+    var d=new Date(iso);
+    if(!isNaN(d)) return d.toLocaleString([], {month:"short",day:"numeric",year:"numeric",
+      hour:"numeric",minute:"2-digit",second:"2-digit"});
+    return iso;
+  }
+  return text || "time not recorded";
+}
+function loaderLogLine(seg, index, total){
+  var verb=index===0? "started" : "continued";
+  var line;
+  if(!seg.startedAt && !seg.startedText && (seg.continuedAt || seg.continuedText)){
+    line=seg.username+" — continued "+formatLoaderTime(seg.continuedAt, seg.continuedText);
+  }else{
+    line=seg.username+" — "+verb+" "+formatLoaderTime(seg.startedAt, seg.startedText);
+    if(seg.continuedAt || seg.continuedText)
+      line+=" (continued "+formatLoaderTime(seg.continuedAt, seg.continuedText)+")";
+  }
+  line+=" — "+(seg.skidsLoaded||0)+" skid"+((seg.skidsLoaded===1)?"":"s")+
+    " · "+(seg.casesLoaded||0)+" cases";
+  if(seg.handedOverTo)
+    line+=" — handed over to "+seg.handedOverTo+" at "+formatLoaderTime(seg.endedAt, seg.endedText);
+  else if(seg.endedAt || seg.endedText)
+    line+=" — finished at "+formatLoaderTime(seg.endedAt, seg.endedText);
+  else if(index===total-1)
+    line+=" — current loader";
+  return line;
+}
+function renderLoaderLogInto(listEl, emptyEl, log){
+  if(!listEl) return;
+  var clean=cleanLoaderLog(log);
+  listEl.innerHTML="";
+  clean.forEach(function(seg, i){
+    var li=document.createElement("li");
+    var isCurrent=i===clean.length-1 && !seg.handedOverTo && !seg.endedAt && !seg.endedText;
+    li.innerHTML='<span class="who">'+esc(seg.username)+'</span>'+
+      '<span class="what">'+esc(loaderLogLine(seg, i, clean.length).slice(seg.username.length+3))+'</span>'+
+      (isCurrent? '<span class="tag ok">CURRENT</span>' : "");
+    listEl.appendChild(li);
+  });
+  if(emptyEl) emptyEl.style.display=clean.length? "none" : "block";
+  listEl.style.display=clean.length? "" : "none";
+}
+/* Re-save one open transfer right now with its loader stamped, so
+   monitoring regroups it under the current username immediately —
+   on open/switch/resume, not only after the next skid. The active
+   transfer autosaves (or re-pushes its report rows on Step 1);
+   another open transfer autosaves from its own fields, so one
+   username loading several transfer numbers stamps every one. */
+function restampTransfer(t){
+  try{
+    stampLoader(t);
+    ensureLoaderSegment(t, "restamp");
+    if(!t || t.id===activeId){
+      if(state.expected.length) autosaveProgress();
+      else pushReportToShared();
+      try{ monitorEnsureTransfer(monitorSnapshotFor(getActive())); }catch(e){}
+      return;
+    }
+    var no=String(t.transferNo||"").trim();
+    if(!no) return;
+    var list=(t.expected && t.expected.length)? t.expected : (t.draftRows||[]);
+    if(!list.length) return;
+    if(t.expected && t.expected.length){
+      autosaveTransfer(t);
+    }else{
+      var data={ app:"transfer", kind:"progress", version:2, transfer:no,
+        shipDate:t.shipDate||"", from:cleanWh(t.from), to:cleanWh(t.to),
+        door:t.door||"", trailer:t.trailer||"", reefer:t.reefer||"",
+        loaderName:effectiveLoaderName(t), username:effectiveLoaderName(t),
+        loaderLog:serializeLoaderLog(t),
+        savedAt:new Date().toISOString(), progress:false, step:1,
+        skids:list.map(function(r){ return {pid:r.pid, bb:r.bb||"", qty:r.qty||"",
+          loaded:false, loadedAt:""}; }),
+        rejected:(t.rejected||[]).map(function(r){ return {pid:r.pid, at:r.at, source:r.source||""}; }) };
+      pushSharedTransfer(data, embeddedBlock(data));
+    }
+    try{ monitorEnsureTransfer(monitorSnapshotFor(t)); }catch(e){}
+  }catch(e){}
+}
+function restampAllOpenTransfers(){
+  transfers.slice().forEach(function(t){ restampTransfer(t); });
+  renderLoader();
+  renderTransferList();
+}
+/* Opening a transfer that is already loading while nobody is
+   logged in would either leave it under "Unknown loader" or credit
+   the next loader's skids to the previous username — ask once per
+   session who is loading now, so a handover is recorded in the
+   loader log. Cancel keeps the recorded loader and is not asked
+   again this session. */
+var loaderPromptShown=false;
+function maybePromptLoader(){
+  if(loaderPromptShown || knownLoaderName()) return;
+  var popup=document.getElementById("loaderPopup");
+  var input=document.getElementById("loaderInput");
+  if(!popup || !input) return;
+  loaderPromptShown=true;
+  input.value=manualLoaderName();
+  popup.classList.remove("hidden");
+  try{ input.focus(); }catch(e){}
+}
 function newTransferObj(){
   return { id:"t"+Date.now()+"-"+(transferSeq++),
     transferNo:"", shipDate:"", from:"20", to:"",
-    door:"", trailer:"", reefer:"",
+    door:"", trailer:"", reefer:"", loaderName:"", loaderLog:[],
     draftRows:[], expected:[], rejected:[], step:1,
     capturedBlob:null, capturedExt:"jpg", ocrHtml:"", sectionPhotos:[] };
 }
@@ -996,7 +1390,9 @@ function renderTransferList(){
     card.setAttribute("tabindex","0");
     card.setAttribute("aria-label","Switch to transfer "+(no||"new"));
     var pct=c.total? Math.round(c.loaded/c.total*100):0;
-    var dockBits=[];
+    var dockBits=["Loader "+effectiveLoaderName(t)];
+    var cardLog=loaderLogFor(t);
+    if(cardLog.length>1) dockBits.push(cardLog.length+" loaders in log");
     var dDoor= isActive? state.door : (t.door||"");
     var dTrailer= isActive? state.trailer : (t.trailer||"");
     var dReefer= isActive? state.reefer : (t.reefer||"");
@@ -1036,12 +1432,17 @@ function captureFormToTransfer(t){
      form + skid table, the captured report file, the OCR summary,
      and the Step 2 verification state. */
   if(!t) return;
+  if(t.id===activeId) ensureLoaderSegment(t, "restamp");
+  t.loaderLog=loaderLogFor(t);
   t.capturedBlob=(typeof capturedBlob!=="undefined")? capturedBlob : t.capturedBlob;
   t.capturedExt=(typeof capturedExt!=="undefined")? capturedExt : t.capturedExt;
   t.sectionPhotos=(typeof sectionPhotos!=="undefined" && sectionPhotos)? sectionPhotos.slice() : (t.sectionPhotos||[]);
   t.ocrHtml=$("ocrStatus").innerHTML;
   t.step=currentStep;
   t.expected=state.expected; t.rejected=state.rejected;
+  var knownLoader=knownLoaderName();
+  if(knownLoader) t.loaderName=knownLoader;
+  else if(!cleanLoaderName(t.loaderName)) t.loaderName=cleanLoaderName(state.loaderName);
   readHeroDockFields();
   t.door=state.door; t.trailer=state.trailer; t.reefer=state.reefer;
   if(currentStep>=2){
@@ -1065,6 +1466,10 @@ function loadTransfer(t){
   state.transferNo=t.transferNo||""; state.shipDate=t.shipDate||"";
   state.from=t.from||""; state.to=t.to||"";
   state.door=t.door||""; state.trailer=t.trailer||""; state.reefer=t.reefer||"";
+  state.loaderName=cleanLoaderName(t.loaderName);
+  state.loaderLog=cleanLoaderLog(t.loaderLog);
+  t.loaderLog=state.loaderLog;
+  stampLoader(t);
   syncHeroDockFields();
   state.expected=t.expected||[]; state.rejected=t.rejected||[];
   state.lastPid=""; state.lastPidAt=0;
@@ -1124,6 +1529,11 @@ function switchToTransfer(id){
   var cur=getActive(); if(cur) captureFormToTransfer(cur);
   if(state.scanning) stopScanning(); else { stopVoice(); stopCamera(); }
   loadTransfer(target);
+  /* Switching to an already-open transfer re-stamps it with the
+     current username at once, so monitoring never keeps it under
+     an old name (or Unknown) while it is being loaded. */
+  restampTransfer(target);
+  if(transferCounts(target).loaded>0) maybePromptLoader();
   toast("Transfer "+(target.transferNo||"new")+" — progress kept");
 }
 function addTransfer(){
@@ -1143,9 +1553,10 @@ function closeTransferById(id, advanceToSummaryRec){
   if(wasActive){
     activeId=null;
     state.expected=[]; state.rejected=[]; state.transferNo=""; state.shipDate=""; state.from=""; state.to="";
-    state.door=""; state.trailer=""; state.reefer=""; syncHeroDockFields(); setHeroProgress(0,0,0,0);
+    state.door=""; state.trailer=""; state.reefer=""; state.loaderName=""; state.loaderLog=[];
+    syncHeroDockFields(); setHeroProgress(0,0,0,0);
     if(!advanceToSummaryRec){
-      if(transfers.length){ loadTransfer(transfers[0]); }
+      if(transfers.length){ loadTransfer(transfers[0]); restampTransfer(transfers[0]); }
       else { var t=newTransferObj(); transfers.push(t); loadTransfer(t); }
     }
   }
@@ -3084,10 +3495,30 @@ function supabaseHeaders(){
 function pushSharedTransfer(data, txt){
   var no=String((data&&data.transfer)||"").trim();
   if(!no) return;
+  /* updated_by is the loader's login username, and the progress
+     record carries it too — monitoring groups by this name. The
+     current username wins; with none known, a real name already
+     on the record is kept — "Unknown" must never overwrite it. */
+  var dataLog=cleanLoaderLog(data && (data.loaderLog || data.loader_log || data.handoverLog));
+  var loader=knownLoaderName()
+    || (dataLog.length? cleanLoaderName(dataLog[dataLog.length-1].username) : "")
+    || cleanLoaderName(data && (data.loaderName || data.username || data.updated_by))
+    || "Unknown";
+  if(data && typeof data==="object"){
+    data.loaderName=loader; data.username=loader; data.updated_by=loader;
+    if(dataLog.length) data.loaderLog=dataLog;
+  }
+  if(loader!=="Unknown"){
+    transfers.forEach(function(t){
+      if(String(t.transferNo||"").trim()===no) t.loaderName=loader;
+    });
+    if(state.transferNo===no || (($("fTransfer")&&$("fTransfer").value)||"").trim()===no)
+      state.loaderName=loader;
+  }
   fetch(SUPABASE_URL+"/rest/v1/transfers?on_conflict=transfer_number",{
     method:"POST",
     headers:Object.assign(supabaseHeaders(),{"Prefer":"resolution=merge-duplicates,return=minimal"}),
-    body:JSON.stringify({transfer_number:no,data:{progress:data,text:txt},updated_at:new Date().toISOString(),updated_by:"transfer-verification"})
+    body:JSON.stringify({transfer_number:no,data:{progress:data,text:txt},updated_at:new Date().toISOString(),updated_by:loader})
   }).then(function(){ sharedFolderLastLoad=0; }).catch(function(){});
 }
 /* Upload a just-read report to the shared list right away, keyed
@@ -3100,17 +3531,20 @@ function pushReportToShared(rows){
   var no=($("fTransfer").value||"").trim();
   rows=rows||readRows();
   if(!/^\d{7,}$/.test(no) || !rows.length) return;
-  var loadedByPid={};
-  (state.expected||[]).forEach(function(r){ if(r.loaded) loadedByPid[r.pid]=r.loadedAt||""; });
+  var loadedByPid={}, loadedByName={};
+  (state.expected||[]).forEach(function(r){ if(r.loaded){ loadedByPid[r.pid]=r.loadedAt||""; loadedByName[r.pid]=r.loadedBy||""; } });
   var anyLoaded=Object.keys(loadedByPid).length>0;
+  if(anyLoaded || loaderLogFor(getActive()).length) ensureLoaderSegment(getActive(), "restamp");
   var data={ app:"transfer", kind:"progress", version:2, transfer:no,
     shipDate:($("fShipDate").value||"").trim(),
     from:cleanWh(($("fFrom").value||"").trim()), to:cleanWh(($("fTo").value||"").trim()),
     door:state.door||"", trailer:state.trailer||"", reefer:state.reefer||"",
+    loaderName:effectiveLoaderName(getActive()), username:effectiveLoaderName(getActive()),
+    loaderLog:serializeLoaderLog(getActive()),
     savedAt:new Date().toISOString(), progress:anyLoaded, step:currentStep,
     skids:rows.map(function(r){ return {pid:r.pid, bb:r.bb||"", qty:r.qty||"",
       loaded:Object.prototype.hasOwnProperty.call(loadedByPid,r.pid),
-      loadedAt:loadedByPid[r.pid]||""}; }),
+      loadedAt:loadedByPid[r.pid]||"", loadedBy:loadedByName[r.pid]||""}; }),
     rejected:(state.rejected||[]).map(function(r){ return {pid:r.pid, at:r.at, source:r.source||""}; }) };
   pushSharedTransfer(data, embeddedBlock(data));
 }
@@ -3141,7 +3575,7 @@ function sharedTransferData(row){
   if(textRows.length){
     if(!data){
       data={ transfer:"", shipDate:"", from:"", to:"", door:"", trailer:"", reefer:"",
-        progress:false, rejected:[],
+        progress:false, rejected:[], loaderLog:[],
         skids:textRows.map(function(r){ return {pid:r.pid, bb:r.bb||"", qty:r.qty||"", loaded:false, loadedAt:""}; }) };
     }else{
       /* The saved list decides which skids belong; the text only
@@ -3164,7 +3598,17 @@ function sharedTransferData(row){
       if(!data.to) data.to=wh.to || (wm? wm[2] : "");
     }
   }
+  if(data && (!data.loaderLog || !data.loaderLog.length) && text){
+    try{ var fromText=parseLoadedReportText(text);
+      if(fromText && fromText.loaderLog && fromText.loaderLog.length) data.loaderLog=fromText.loaderLog;
+    }catch(e){}
+  }
   if(data && !data.transfer && row && row.transfer_number) data.transfer=String(row.transfer_number).trim();
+  if(data && !data.loaderName){
+    var sharedLog=cleanLoaderLog(data.loaderLog);
+    data.loaderName=(sharedLog.length? cleanLoaderName(sharedLog[sharedLog.length-1].username) : "") ||
+      cleanLoaderName(row && row.updated_by);
+  }
   return (data && data.skids && data.skids.length)? data : null;
 }
 function sharedTransferSummary(row){
@@ -3173,6 +3617,10 @@ function sharedTransferSummary(row){
   var skids=(data && data.skids) || [];
   var loaded=skids.filter(function(s){ return s && s.loaded; }).length;
   var bits=[];
+  var rowLoader=cleanLoaderName(data && data.loaderName) || cleanLoaderName(row && row.updated_by);
+  if(rowLoader) bits.push("Loader "+rowLoader);
+  var summaryLog=cleanLoaderLog(data && data.loaderLog);
+  if(summaryLog.length>1) bits.push(summaryLog.length+" loaders");
   if(skids.length) bits.push(skids.length+" skids · "+loaded+" loaded");
   if(row && row.updated_at){
     var d=new Date(row.updated_at);
@@ -3186,7 +3634,7 @@ function loadSharedFolder(force){
   sharedFolderLastLoad=Date.now();
   list.innerHTML="";
   sharedFolderStatus("Loading…");
-  fetch(SUPABASE_URL+"/rest/v1/transfers?select=transfer_number,updated_at,data&order=updated_at.desc&limit=50",
+  fetch(SUPABASE_URL+"/rest/v1/transfers?select=transfer_number,updated_at,updated_by,data&order=updated_at.desc&limit=50",
         {headers:supabaseHeaders()}).then(function(r){
     if(!r.ok) throw new Error("http "+r.status);
     return r.json();
@@ -3232,9 +3680,12 @@ function openSharedTransfer(row, btn){
     var exact={ app:"transfer", kind:"progress", version:2, transfer:data.transfer,
       shipDate:data.shipDate||"", from:cleanWh(data.from), to:cleanWh(data.to),
       door:data.door||"", trailer:data.trailer||"", reefer:data.reefer||"",
+      loaderName:(knownLoaderName() || cleanLoaderName(data.loaderName) || "Unknown"),
+      username:(knownLoaderName() || cleanLoaderName(data.loaderName) || "Unknown"),
+      loaderLog:cleanLoaderLog(data.loaderLog),
       savedAt:new Date().toISOString(), progress:!!data.progress, step:data.progress?2:1,
       skids:data.skids.map(function(s){ return {pid:s.pid, bb:s.bb||"", qty:s.qty||"",
-        loaded:!!s.loaded, loadedAt:s.loadedAt||""}; }),
+        loaded:!!s.loaded, loadedAt:s.loadedAt||"", loadedBy:s.loadedBy||""}; }),
       rejected:(data.rejected||[]).map(function(r){ return {pid:r.pid, at:r.at, source:r.source||""}; }) };
     pushSharedTransfer(exact, embeddedBlock(exact));
   }
@@ -3266,9 +3717,11 @@ function openSharedTransfer(row, btn){
     state.transferNo=$("fTransfer").value.trim(); state.shipDate=$("fShipDate").value.trim();
     state.from=(whVal($("fFrom").value)==="—" ? "20" : whVal($("fFrom").value)); state.to=whVal($("fTo").value);
     state.expected=data.skids.map(function(s){
-      return {pid:String(s.pid||"").replace(/\D/g,""), bb:s.bb||"", qty:(s.qty==null?"":String(s.qty)), loaded:!!s.loaded, loadedAt:s.loadedAt||""};
+      return {pid:String(s.pid||"").replace(/\D/g,""), bb:s.bb||"", qty:(s.qty==null?"":String(s.qty)), loaded:!!s.loaded, loadedAt:s.loadedAt||"", loadedBy:s.loadedBy||""};
     }).filter(function(r){ return r.pid; });
     state.rejected=(data.rejected||[]).filter(function(r){ return r && r.pid; });
+    setLoaderLog(getActive(), data.loaderLog);
+    ensureLoaderSegment(getActive(), "continue");
     setRows(state.expected.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty}; }));
     showStep(2); renderVerify();
     unlockAudio(); /* the tap that picked the transfer unlocks the verdict sounds */
@@ -3276,14 +3729,23 @@ function openSharedTransfer(row, btn){
     resumeStatus("<b>Loaded transfer "+esc(state.transferNo||"")+" </b> — "+done+" of "+state.expected.length+" skids already loaded. Loading continues on Step 2.");
     toast("Transfer "+(state.transferNo||"")+" loaded — "+done+" of "+state.expected.length+" loaded");
   }else{
+    setLoaderLog(getActive(), data.loaderLog);
     setRows(data.skids);
     showStep(1);
     resumeStatus("<b>Loaded transfer "+esc(data.transfer||"")+" </b> — "+data.skids.length+" skids. Check the rows, then tap <b>Start Loading</b>.");
     toast(data.skids.length+" skids loaded");
   }
-  var at2=getActive(); if(at2) captureFormToTransfer(at2);
-  autosaveProgress();
-  try{ monitorEnsureTransfer(monitorSnapshotFor(getActive())); }catch(e){}
+  var at2=getActive();
+  if(at2){
+    if(!knownLoaderName() && cleanLoaderName(data.loaderName)) at2.loaderName=cleanLoaderName(data.loaderName);
+    captureFormToTransfer(at2);
+  }
+  /* Re-stamp the opened transfer with the current username right
+     away — including a not-started (Step 1) one, whose autosave
+     alone would not run yet — so monitoring groups it correctly
+     from the moment it is opened. */
+  restampTransfer(getActive());
+  if(data.progress || data.skids.some(function(sk){ return sk.loaded; })) maybePromptLoader();
   renderTransferList();
 }
 
@@ -3302,7 +3764,7 @@ $("btnParsePaste").addEventListener("click",function(){
 $("btnDownloadTemp").addEventListener("click",function(){
   readHeroDockFields();
   var data={ transfer:$("fTransfer").value.trim(), shipDate:$("fShipDate").value.trim(),
-    from:$("fFrom").value.trim(), to:$("fTo").value.trim(), door:state.door, trailer:state.trailer, reefer:state.reefer, savedAt:new Date().toISOString(), skids:readRows() };
+    from:$("fFrom").value.trim(), to:$("fTo").value.trim(), door:state.door, trailer:state.trailer, reefer:state.reefer, loaderName:effectiveLoaderName(getActive()), username:effectiveLoaderName(getActive()), loaderLog:serializeLoaderLog(getActive()), savedAt:new Date().toISOString(), skids:readRows() };
   download("transfer-temp-"+(data.transfer||"list")+".json", JSON.stringify(data,null,2), "application/json");
   toast("Downloaded");
 });
@@ -3348,12 +3810,13 @@ $("btnToStep2").addEventListener("click",function(){
      can already be marked loaded here by a cross-transfer read
      (checkPid checks every open transfer) before this transfer was
      ever opened on Step 2, and starting loading must not unmark it. */
-  var prevLoaded={};
-  (state.expected||[]).forEach(function(r){ if(r.loaded) prevLoaded[r.pid]=r.loadedAt||""; });
+  var prevLoaded={}, prevLoadedBy={};
+  (state.expected||[]).forEach(function(r){ if(r.loaded){ prevLoaded[r.pid]=r.loadedAt||""; prevLoadedBy[r.pid]=r.loadedBy||""; } });
   var prevRejected=state.rejected||[];
   state.expected=rows.map(function(r){
     var wasLoaded=Object.prototype.hasOwnProperty.call(prevLoaded, r.pid);
-    return {pid:r.pid, bb:r.bb, qty:r.qty, loaded:wasLoaded, loadedAt:wasLoaded? prevLoaded[r.pid] : ""};
+    return {pid:r.pid, bb:r.bb, qty:r.qty, loaded:wasLoaded, loadedAt:wasLoaded? prevLoaded[r.pid] : "",
+      loadedBy:wasLoaded? prevLoadedBy[r.pid] : ""};
   });
   state.rejected= prevLoaded && Object.keys(prevLoaded).length? prevRejected : [];
   var actT=getActive();
@@ -3365,12 +3828,17 @@ $("btnToStep2").addEventListener("click",function(){
     actT.draftRows=rows.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty}; });
     actT.capturedBlob=capturedBlob; actT.capturedExt=capturedExt;
     actT.ocrHtml=$("ocrStatus").innerHTML;
+    actT.loaderLog=loaderLogFor(actT);
   }
+  /* Start (or continue, after a handover) this loader's segment now,
+     so the log's start/continue time is the Start Loading tap. */
+  ensureLoaderSegment(actT, "start");
   stopCamera();
   showStep(2); /* unlocks audio + primes clips, then starts voice input */
   renderVerify();
   autosaveProgress();
   try{ monitorEnsureTransfer(monitorSnapshotFor(getActive())); }catch(e){}
+  maybePromptLoader();
   toast(rows.length+" to read");
 });
 
@@ -3414,6 +3882,8 @@ function saveCaptureToFolder(){
   readHeroDockFields();
   var data={ transfer:no, shipDate:$("fShipDate").value.trim(), from:$("fFrom").value.trim(), to:$("fTo").value.trim(),
     door:state.door, trailer:state.trailer, reefer:state.reefer,
+    loaderName:effectiveLoaderName(getActive()), username:effectiveLoaderName(getActive()),
+    loaderLog:serializeLoaderLog(getActive()),
     savedAt:new Date().toISOString(), skids:readRows() };
   jobs.push(writeToTransferFolder("transfer-"+no+".json", JSON.stringify(data,null,2), no));
   Promise.all(jobs).then(function(r){
@@ -3449,6 +3919,8 @@ function shareCapture(){
     readHeroDockFields();
     var data={ transfer:no, shipDate:$("fShipDate").value.trim(), from:$("fFrom").value.trim(), to:$("fTo").value.trim(),
       door:state.door, trailer:state.trailer, reefer:state.reefer,
+      loaderName:effectiveLoaderName(getActive()), username:effectiveLoaderName(getActive()),
+      loaderLog:serializeLoaderLog(getActive()),
       savedAt:new Date().toISOString(), skids:rows };
     files.push(new File([JSON.stringify(data,null,2)],"transfer-"+(no||"capture")+".json",{type:"application/json"}));
   }
@@ -3647,7 +4119,7 @@ function expectedListFor(t){
   if(t.id===activeId) return state.expected;
   if(t.expected && t.expected.length) return t.expected;
   if(t.draftRows && t.draftRows.length){
-    t.expected=t.draftRows.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty, loaded:false, loadedAt:""}; });
+    t.expected=t.draftRows.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty, loaded:false, loadedAt:"", loadedBy:""}; });
     if(!t.rejected) t.rejected=[];
     return t.expected;
   }
@@ -3679,14 +4151,16 @@ function autosaveTransfer(t){
      into WMS/<its number>/, exactly as the active transfer's
      autosave does. */
   if(!t || t.id===activeId){ autosaveProgress(); return; }
+  ensureLoaderSegment(t, "restamp");
   var list=t.expected||[];
   if(!list.length) return;
   var loadedRows=list.filter(function(r){ return r.loaded; });
   var missingRows=list.filter(function(r){ return !r.loaded; });
   var rec={ transfer:transferNoFor(t), shipDate:t.shipDate||"", from:t.from||"", to:t.to||"",
-    door:t.door||"", trailer:t.trailer||"", reefer:t.reefer||"",
+    door:t.door||"", trailer:t.trailer||"", reefer:t.reefer||"", loaderName:effectiveLoaderName(t),
+    loaderLog:serializeLoaderLog(t),
     finishedAt:"", complete:false,
-    loaded:loadedRows.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty, loadedAt:r.loadedAt}; }),
+    loaded:loadedRows.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty, loadedAt:r.loadedAt, loadedBy:r.loadedBy||""}; }),
     missing:missingRows.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty}; }),
     rejected:(t.rejected||[]).slice(),
     cases:loadedRows.reduce(function(s,r){ return s+(parseInt(r.qty,10)||0); },0),
@@ -3694,10 +4168,13 @@ function autosaveTransfer(t){
   var data={ app:"transfer", kind:"progress", version:2,
     transfer:rec.transfer, shipDate:rec.shipDate, from:cleanWh(rec.from), to:cleanWh(rec.to),
     door:rec.door, trailer:rec.trailer, reefer:rec.reefer,
+    loaderName:effectiveLoaderName(t), username:effectiveLoaderName(t),
+    loaderLog:serializeLoaderLog(t),
     savedAt:new Date().toISOString(), progress:true, step:2,
-    skids:list.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty, loaded:!!r.loaded, loadedAt:r.loadedAt||""}; }),
+    skids:list.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty, loaded:!!r.loaded, loadedAt:r.loadedAt||"", loadedBy:r.loadedBy||""}; }),
     rejected:rec.rejected.map(function(r){ return {pid:r.pid, at:r.at, source:r.source||""}; }) };
   var txt=recordText(rec)+embeddedBlock(data);
+  pushSharedTransfer(data, txt);
   t._autosave={ data:data, txt:txt, jsonTxt:JSON.stringify(data,null,2), at:nowTime(),
     txtName:autosaveFileName(data.transfer), jsonName:progressFileName(data.transfer) };
   var no=data.transfer||"";
@@ -3783,17 +4260,15 @@ function monitorCleanWh(v){
   return x==="—" ? "" : x;
 }
 function monitorLoaderName(snapshot){
+  /* The loader is whoever is logged in (or the username entered on
+     the Loader chip); a snapshot's recorded name only fills in
+     while no current username is known — Unknown never replaces
+     a real name. */
+  var cur=knownLoaderName();
+  if(cur) return cur;
   var raw="";
-  try{
-    if(snapshot && snapshot.loaderName) raw=snapshot.loaderName;
-    else if(typeof state!=="undefined" && state && state.loaderName) raw=state.loaderName;
-    else{
-      var t=(typeof getActive==="function")? getActive() : null;
-      if(t && t.loaderName) raw=t.loaderName;
-    }
-  }catch(e){}
-  raw=String(raw==null?"":raw).trim().slice(0,40);
-  return raw || "Felomino Remolador";
+  try{ if(snapshot && snapshot.loaderName) raw=snapshot.loaderName; }catch(e){}
+  return cleanLoaderName(raw) || effectiveLoaderName(getActive());
 }
 function monitorCreateArgs(snapshot){
   var reeferRaw=String(snapshot.reefer==null?"":snapshot.reefer).replace(/[^0-9\-]/g,"");
@@ -3827,7 +4302,7 @@ function monitorSnapshotFor(t){
         door:state.door||"", trailer:state.trailer||"", reefer:state.reefer||"",
         warehouseFrom:monitorCleanWh(state.from || (($("fFrom")&&$("fFrom").value)||"")),
         warehouseTo:monitorCleanWh(state.to || (($("fTo")&&$("fTo").value)||"")),
-        loaderName:((t && t.loaderName) || state.loaderName || ""),
+        loaderName:effectiveLoaderName(getActive()),
         totalSkids:rowsA.length,
         totalCases:rowsA.reduce(function(s,r){ return s+(parseInt(r.qty,10)||0); },0)
       };
@@ -3837,7 +4312,7 @@ function monitorSnapshotFor(t){
       transferNumber:t.transferNo||"",
       door:t.door||"", trailer:t.trailer||"", reefer:t.reefer||"",
       warehouseFrom:monitorCleanWh(t.from||""), warehouseTo:monitorCleanWh(t.to||""),
-      loaderName:(t.loaderName || ""),
+      loaderName:effectiveLoaderName(t),
       totalSkids:list.length,
       totalCases:list.reduce(function(s,r){ return s+(parseInt(r.qty,10)||0); },0)
     };
@@ -3852,7 +4327,7 @@ function monitorSnapshotFromRows(rows, tn){
       door:state.door||"", trailer:state.trailer||"", reefer:state.reefer||"",
       warehouseFrom:monitorCleanWh((($("fFrom")&&$("fFrom").value)||state.from||"")),
       warehouseTo:monitorCleanWh((($("fTo")&&$("fTo").value)||state.to||"")),
-      loaderName:((activeT && activeT.loaderName) || state.loaderName || ""),
+      loaderName:effectiveLoaderName(getActive()),
       totalSkids:rows.length,
       totalCases:rows.reduce(function(s,r){ return s+(parseInt(r.qty,10)||0); },0)
     };
@@ -3912,7 +4387,12 @@ function monitorEnsureTransfer(snapshot){
     if(e.ensuring) return e.ensuring;
     var args=monitorCreateArgs(snapshot);
     e.ensuring=monitorFindExisting(no).then(function(found){
-      if(found){ e.id=found; e.createdArgs=args; return found; }
+      if(found){
+        /* An entry the monitor already has may still carry an old
+           or Unknown loader — createdArgs starts empty so the
+           update below patches the current username onto it. */
+        e.id=found; e.createdArgs={}; return found;
+      }
       return monitorCall("createTransfer", args).then(function(res){
         e.id=(res && res.id) || null;
         e.createdArgs=args;
@@ -3920,6 +4400,7 @@ function monitorEnsureTransfer(snapshot){
       });
     }).then(function(id){
       e.ensuring=null;
+      if(id) monitorMaybeUpdate(no, e.pendingSnapshot || snapshot);
       return id;
     }).catch(function(){
       e.ensuring=null;
@@ -3993,6 +4474,7 @@ function checkPid(raw, source){
   var isActiveMatch=!matchedTransfer || matchedTransfer.id===activeId;
   var fromCamera = (source==="camera OCR");
   if(row && !row.loaded){
+    recordLoaderSkid(matchedTransfer, row);
     row.loaded=true; row.loadedAt=nowTime();
     try{ monitorRecord(monitorSnapshotFor(matchedTransfer), pid, parseInt(row.qty,10)||0, "loaded"); }catch(e){}
     setBanner("ok", matchedNo? "✓ Loaded — Transfer "+matchedNo : "✓ CORRECT", pid,
@@ -4039,11 +4521,13 @@ function renderVerify(){
   loaded.forEach(function(r){
     var li=document.createElement("li");
     li.innerHTML='<div><div class="p">'+esc(r.pid)+'</div><div class="d">'+
-      (r.bb?"BB "+esc(r.bb):"")+(r.qty?" · "+esc(r.qty)+" cases":"")+'</div></div>'+
+      (r.bb?"BB "+esc(r.bb):"")+(r.qty?" · "+esc(r.qty)+" cases":"")+
+      (r.loadedBy?" · by "+esc(r.loadedBy):"")+'</div></div>'+
       '<span class="tag ok">LOADED '+esc(r.loadedAt)+'</span>';
     ll.appendChild(li);
   });
   $("loadedEmpty").style.display=loaded.length?"none":"block";
+  renderLoaderLogInto($("loaderLogList"), $("loaderLogEmpty"), loaderLogFor(getActive()));
   var rl=$("remainingList"); rl.innerHTML="";
   left.forEach(function(r){
     var li=document.createElement("li");
@@ -4470,20 +4954,24 @@ $("btnBack1").addEventListener("click",function(){
     pendingPhoto=null; pendingSource=null; hideCapActions();
   }
 });
-$("btnFinish").addEventListener("click",function(){ stopScanning(); showStep(3); renderSummary(currentRecord(false)); });
+$("btnFinish").addEventListener("click",function(){ stopScanning(); autosaveProgress(); showStep(3); renderSummary(currentRecord(false)); });
 
 /* ---------------- Step 3 : finish / print sheet ---------------- */
 var lastRecord=null, shownRecord=null;
 function currentRecord(complete){
   readHeroDockFields();
+  ensureLoaderSegment(getActive(), "restamp");
   var loaded=state.expected.filter(function(r){return r.loaded;});
   var missing=state.expected.filter(function(r){return !r.loaded;});
+  var finishedIso=complete? new Date().toISOString() : "";
   return {
     transfer:state.transferNo, shipDate:state.shipDate, from:state.from, to:state.to,
-    door:state.door||"", trailer:state.trailer||"", reefer:state.reefer||"",
-    finishedAt: complete? new Date().toLocaleString() : "",
+    door:state.door||"", trailer:state.trailer||"", reefer:state.reefer||"", loaderName:effectiveLoaderName(getActive()),
+    loaderLog: complete? closedLoaderLog(loaderLogFor(getActive()), finishedIso)
+                       : serializeLoaderLog(getActive()),
+    finishedAt: complete? new Date(finishedIso).toLocaleString() : "",
     complete: !!complete,
-    loaded:loaded.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty, loadedAt:r.loadedAt}; }),
+    loaded:loaded.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty, loadedAt:r.loadedAt, loadedBy:r.loadedBy||""}; }),
     missing:missing.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty}; }),
     rejected:state.rejected.slice(),
     cases:loaded.reduce(function(s,r){ return s+(parseInt(r.qty,10)||0); },0),
@@ -4515,7 +5003,8 @@ function finishTransfer(){
 }
 function clearWorking(){
   state.expected=[]; state.rejected=[]; state.transferNo=""; state.shipDate="";
-  state.from=""; state.to=""; state.door=""; state.trailer=""; state.reefer=""; syncHeroDockFields();
+  state.from=""; state.to=""; state.door=""; state.trailer=""; state.reefer="";
+  state.loaderName=""; state.loaderLog=[]; syncHeroDockFields();
   state.lastPid=""; capturedBlob=null; capturedExt="jpg";
   sectionPhotos=[]; multiMode=false; endTapSections(); renderSectionStrip();
   $("skidRows").innerHTML="";
@@ -4534,6 +5023,8 @@ function renderSummary(rec){
   var shD=$("shDoor"); if(shD) shD.textContent=rec.door||"—";
   var shT=$("shTrailer"); if(shT) shT.textContent=rec.trailer||"—";
   var shR=$("shReefer"); if(shR) shR.textContent=rec.reefer||"—";
+  var shL=$("shLoader"); if(shL) shL.textContent=cleanLoaderName(rec.loaderName)||effectiveLoaderName(getActive());
+  renderLoaderLogInto($("sumLoaderLog"), $("sumLoaderLogEmpty"), rec.loaderLog||[]);
   $("shTimeWrap").style.display=rec.finishedAt?"":"none";
   if(rec.finishedAt) $("shTime").textContent=rec.finishedAt;
   $("sumLoaded").textContent=rec.loaded.length;
@@ -4547,7 +5038,7 @@ function renderSummary(rec){
   var ll=$("sumLoadedList"); ll.innerHTML="";
   rec.loaded.forEach(function(r){
     var li=document.createElement("li");
-    li.innerHTML='<div><div class="p">'+esc(r.pid)+'</div><div class="d">'+(r.bb?"BB "+esc(r.bb):"")+(r.qty?" · "+esc(r.qty)+" cases":"")+'</div></div><span class="tag ok">LOADED '+esc(r.loadedAt||"")+'</span>';
+    li.innerHTML='<div><div class="p">'+esc(r.pid)+'</div><div class="d">'+(r.bb?"BB "+esc(r.bb):"")+(r.qty?" · "+esc(r.qty)+" cases":"")+(r.loadedBy?" · by "+esc(r.loadedBy):"")+'</div></div><span class="tag ok">LOADED '+esc(r.loadedAt||"")+'</span>';
     ll.appendChild(li);
   });
   if(!rec.loaded.length) ll.innerHTML='<li><div class="d">None loaded.</div></li>';
@@ -4584,10 +5075,17 @@ function recordText(rec){
   L.push("Door: "+(rec.door||"—"));
   L.push("Trailer: "+(rec.trailer||"—"));
   L.push("Reefer temp: "+(rec.reefer||"—"));
+  L.push("Loader: "+(cleanLoaderName(rec.loaderName)||effectiveLoaderName(getActive())));
   if(rec.finishedAt) L.push("Finished: "+rec.finishedAt);
+  var recLog=cleanLoaderLog(rec.loaderLog);
+  if(recLog.length){
+    L.push("");
+    L.push("LOADER HANDOVER LOG");
+    recLog.forEach(function(seg, i){ L.push("  "+(i+1)+". "+loaderLogLine(seg, i, recLog.length)); });
+  }
   L.push("");
   L.push("LOADED "+rec.loaded.length+" OF "+total+" SKIDS · "+rec.cases+" OF "+totalCases+" CASES");
-  rec.loaded.forEach(function(r){ L.push("  ✓ "+r.pid+(r.bb?"  BB "+r.bb:"")+(r.qty?"  "+r.qty+" cases":"")+(r.loadedAt?"  at "+r.loadedAt:"")); });
+  rec.loaded.forEach(function(r){ L.push("  ✓ "+r.pid+(r.bb?"  BB "+r.bb:"")+(r.qty?"  "+r.qty+" cases":"")+(r.loadedAt?"  at "+r.loadedAt:"")+(r.loadedBy?"  by "+r.loadedBy:"")); });
   if(rec.missing.length){ L.push(""); L.push("MISSING — NOT LOADED ("+rec.missing.length+")"); rec.missing.forEach(function(r){ L.push("  ✗ "+r.pid+(r.bb?"  BB "+r.bb:"")+(r.qty?"  "+r.qty+" cases":"")); }); }
   if(rec.rejected && rec.rejected.length){ L.push(""); L.push("REJECTED SCANS ("+rec.rejected.length+")"); rec.rejected.forEach(function(r){ L.push("  ✗ "+r.pid+" at "+r.at); }); }
   return L.join("\n");
@@ -4669,23 +5167,30 @@ $("btnPrintReport").addEventListener("click",function(){
 function cleanWh(v){ var x=String(v==null?"":v).trim(); return x==="—" ? "" : x; }
 function buildProgressData(){
   readHeroDockFields();
+  stampLoader(getActive());
+  ensureLoaderSegment(getActive(), "restamp");
   return { app:"transfer", kind:"progress", version:2,
     transfer:state.transferNo || ($("fTransfer").value||"").trim(),
     shipDate:state.shipDate || ($("fShipDate").value||"").trim(),
     from:cleanWh(state.from || ($("fFrom").value||"").trim()),
     to:cleanWh(state.to || ($("fTo").value||"").trim()),
     door:state.door||"", trailer:state.trailer||"", reefer:state.reefer||"",
+    loaderName:effectiveLoaderName(getActive()), username:effectiveLoaderName(getActive()),
+    loaderLog:serializeLoaderLog(getActive()),
     savedAt:new Date().toISOString(), progress:true, step:currentStep,
-    skids:state.expected.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty, loaded:!!r.loaded, loadedAt:r.loadedAt||""}; }),
+    skids:state.expected.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty, loaded:!!r.loaded, loadedAt:r.loadedAt||"", loadedBy:r.loadedBy||""}; }),
     rejected:state.rejected.map(function(r){ return {pid:r.pid, at:r.at, source:r.source||""}; }) };
 }
 function progressDataFromRecord(rec){
   var skids=[];
-  (rec.loaded||[]).forEach(function(r){ skids.push({pid:r.pid, bb:r.bb||"", qty:r.qty||"", loaded:true, loadedAt:r.loadedAt||""}); });
-  (rec.missing||[]).forEach(function(r){ skids.push({pid:r.pid, bb:r.bb||"", qty:r.qty||"", loaded:false, loadedAt:""}); });
+  (rec.loaded||[]).forEach(function(r){ skids.push({pid:r.pid, bb:r.bb||"", qty:r.qty||"", loaded:true, loadedAt:r.loadedAt||"", loadedBy:r.loadedBy||""}); });
+  (rec.missing||[]).forEach(function(r){ skids.push({pid:r.pid, bb:r.bb||"", qty:r.qty||"", loaded:false, loadedAt:"", loadedBy:""}); });
   return { app:"transfer", kind:"progress", version:2,
     transfer:rec.transfer||"", shipDate:rec.shipDate||"", from:cleanWh(rec.from), to:cleanWh(rec.to),
     door:rec.door||"", trailer:rec.trailer||"", reefer:rec.reefer||"",
+    loaderName:(cleanLoaderName(rec.loaderName)||knownLoaderName()||effectiveLoaderName(getActive())),
+    username:(cleanLoaderName(rec.loaderName)||knownLoaderName()||effectiveLoaderName(getActive())),
+    loaderLog:cleanLoaderLog(rec.loaderLog),
     savedAt:new Date().toISOString(), progress:true, step:2, skids:skids,
     rejected:(rec.rejected||[]).map(function(r){ return {pid:r.pid, at:r.at, source:r.source||""}; }) };
 }
@@ -4729,7 +5234,7 @@ function normalizeProgressData(d){
     if(!list || !list.length) return;
     list.forEach(function(s){
       if(s==null) return;
-      var pid, bb="", qty="", loaded=false, loadedAt="";
+      var pid, bb="", qty="", loaded=false, loadedAt="", loadedBy="";
       if(typeof s==="string" || typeof s==="number"){
         pid=String(s).replace(/\D/g,"");
       }else{
@@ -4741,6 +5246,7 @@ function normalizeProgressData(d){
         qty=(q==null? "" : String(q).replace(/[^\d]/g,""));
         loaded=!!(s.loaded || s.isLoaded);
         loadedAt=s.loadedAt||"";
+        loadedBy=cleanLoaderName(s.loadedBy||s.loaded_by||s.loaderName||s.username);
       }
       if(!pid) return;
       var prev=byPid[pid];
@@ -4748,9 +5254,10 @@ function normalizeProgressData(d){
         if(!prev.bb && bb) prev.bb=bb;
         if(!prev.qty && qty) prev.qty=qty;
         if(loaded && !prev.loaded){ prev.loaded=true; prev.loadedAt=loadedAt; }
+        if(!prev.loadedBy && loadedBy) prev.loadedBy=loadedBy;
         return;
       }
-      var row={ pid:pid, bb:bb, qty:qty, loaded:loaded, loadedAt:loadedAt };
+      var row={ pid:pid, bb:bb, qty:qty, loaded:loaded, loadedAt:loadedAt, loadedBy:loadedBy };
       byPid[pid]=row; skids.push(row);
     });
   });
@@ -4766,6 +5273,13 @@ function normalizeProgressData(d){
     from:cleanWh(d.from!=null? d.from : (d.fromWh!=null? d.fromWh : d.from_warehouse)),
     to:cleanWh(d.to!=null? d.to : (d.toWh!=null? d.toWh : d.to_warehouse)),
     door:String(d.door||"").trim(), trailer:String(d.trailer||"").trim(), reefer:String(d.reefer||"").trim(),
+    loaderLog:cleanLoaderLog(d.loaderLog||d.loader_log||d.handoverLog||d.loaders),
+    loaderName:(function(){
+      var lg=cleanLoaderLog(d.loaderLog||d.loader_log||d.handoverLog||d.loaders);
+      return (lg.length? cleanLoaderName(lg[lg.length-1].username) : "") ||
+        cleanLoaderName(d.loaderName||d.username||d.updated_by||d.loader_name||
+          d.loadedBy||d.loaded_by||d.user_name||d.userName||d.loader);
+    })(),
     /* An explicit progress flag wins: a just-read report saved with
        progress:false (nothing loaded yet) opens on Step 1 to be
        checked, not straight into loading. Shapes with no flag fall
@@ -4849,14 +5363,33 @@ function parseLoadedReportText(text){
   var out={ transfer:grab(/Transfer #:\s*(.+)/), shipDate:grab(/Ship date:\s*(.+)/),
     from:grab(/From warehouse:\s*(.+)/), to:grab(/To warehouse:\s*(.+)/),
     door:grab(/Door:\s*(.+)/), trailer:grab(/Trailer:\s*(.+)/), reefer:grab(/Reefer temp:\s*(.+)/),
-    progress:true, skids:[], rejected:[] };
+    loaderName:cleanLoaderName(grab(/Loader:\s*(.+)/)),
+    loaderLog:[], progress:true, skids:[], rejected:[] };
   if(out.from==="—") out.from=""; if(out.to==="—") out.to="";
   if(out.door==="—") out.door=""; if(out.trailer==="—") out.trailer=""; if(out.reefer==="—") out.reefer="";
   var section="";
   t.split(/\r?\n/).forEach(function(line){
-    if(/^LOADED\s+\d+\s+OF\s+/i.test(line)) section="loaded";
+    if(/^LOADER HANDOVER LOG/i.test(line)) section="loaderlog";
+    else if(/^LOADED\s+\d+\s+OF\s+/i.test(line)) section="loaded";
     else if(/^MISSING/i.test(line)) section="missing";
     else if(/^REJECTED/i.test(line)) section="rejected";
+    else if(section==="loaderlog"){
+      var lm=line.match(/^\s*\d+\.\s+(.+?)\s+—\s+(?:started|continued)\s+(.+?)\s+—\s+(\d+)\s+skids?\s+·\s+(\d+)\s+cases?(?:\s+—\s+(.*))?$/);
+      if(lm){
+        var seg={ username:lm[1].trim(), startedAt:"", startedText:lm[2].trim(),
+          continuedAt:"", continuedText:"", endedAt:"", endedText:"", handedOverTo:"",
+          skidsLoaded:parseInt(lm[3],10)||0, casesLoaded:parseInt(lm[4],10)||0, lastLoadedAt:"" };
+        var cont=seg.startedText.match(/^(.*?)\s*\(continued\s+(.+)\)$/);
+        if(cont){ seg.startedText=cont[1].trim(); seg.continuedText=cont[2].trim(); }
+        if(seg.startedText==="time not recorded") seg.startedText="";
+        var tail=(lm[5]||"").trim();
+        var hand=tail.match(/^handed over to\s+(.+?)\s+at\s+(.+)$/);
+        var fin=tail.match(/^finished at\s+(.+)$/);
+        if(hand){ seg.handedOverTo=hand[1].trim(); seg.endedText=hand[2].trim(); }
+        else if(fin){ seg.endedText=fin[1].trim(); }
+        out.loaderLog.push(seg);
+      }
+    }
     else if(section==="loaded" || section==="missing"){
       /* Robust row parse: find the 7-digit PID anywhere on the line,
          then pull the load time and the case count out by their own
@@ -4870,12 +5403,15 @@ function parseLoadedReportText(text){
         var rest=line.slice(line.indexOf(pm[1])+pm[1].length);
         var tm=rest.match(/at\s+(\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM)?)/i);
         var qm=rest.match(/(\d+)\s+cases/i);
+        var bym=rest.match(/\bby\s+([^\s]+)\s*$/i);
         var bb=rest.replace(/at\s+\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM)?/i," ")
+                   .replace(/\bby\s+[^\s]+\s*$/i," ")
                    .replace(/\d+\s+cases/i," ")
                    .replace(/^\s*[✓✗]\s*/,"").replace(/\bBB\b/i," ")
                    .replace(/\s+/g," ").trim();
         out.skids.push({ pid:pm[1], bb:bb, qty:qm? qm[1] : "",
-          loaded:section==="loaded", loadedAt:(section==="loaded" && tm)? tm[1].trim() : "" });
+          loaded:section==="loaded", loadedAt:(section==="loaded" && tm)? tm[1].trim() : "",
+          loadedBy:(section==="loaded" && bym)? bym[1].trim() : "" });
       }
     }else if(section==="rejected"){
       var r=line.match(/^\s*[✗x]\s*(\d{7})\s+at\s+(.+)$/);
@@ -4938,9 +5474,11 @@ $("fileResume").addEventListener("change",function(e){
         state.transferNo=$("fTransfer").value.trim(); state.shipDate=$("fShipDate").value.trim();
         state.from=(whVal($("fFrom").value)==="—" ? "20" : whVal($("fFrom").value)); state.to=whVal($("fTo").value);
         state.expected=data.skids.map(function(s){
-          return {pid:String(s.pid||"").replace(/\D/g,""), bb:s.bb||"", qty:(s.qty==null?"":String(s.qty)), loaded:!!s.loaded, loadedAt:s.loadedAt||""};
+          return {pid:String(s.pid||"").replace(/\D/g,""), bb:s.bb||"", qty:(s.qty==null?"":String(s.qty)), loaded:!!s.loaded, loadedAt:s.loadedAt||"", loadedBy:s.loadedBy||""};
         }).filter(function(r){ return r.pid; });
         state.rejected=(data.rejected||[]).filter(function(r){ return r && r.pid; });
+        setLoaderLog(getActive(), data.loaderLog);
+        ensureLoaderSegment(getActive(), "continue");
         setRows(state.expected.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty}; }));
         showStep(2); renderVerify();
         unlockAudio(); /* the resume file pick is the gesture that unlocks the verdict sounds */
@@ -4948,13 +5486,18 @@ $("fileResume").addEventListener("change",function(e){
         resumeStatus("<b>Resumed transfer "+esc(state.transferNo||"")+"</b> — "+done+" of "+state.expected.length+" skids already loaded. Loading continues on Step 2.");
         toast("Resumed — "+done+" of "+state.expected.length+" loaded");
       }else{
+        setLoaderLog(getActive(), data.loaderLog);
         setRows(data.skids);
         resumeStatus("<b>Restored "+data.skids.length+" skids</b> from that file — check the rows, then tap <b>Start Loading</b>.");
         toast(data.skids.length+" skids restored");
       }
-      var at2=getActive(); if(at2) captureFormToTransfer(at2);
-      autosaveProgress();
-      try{ monitorEnsureTransfer(monitorSnapshotFor(getActive())); }catch(e){}
+      var at2=getActive();
+      if(at2){
+        if(!knownLoaderName() && cleanLoaderName(data.loaderName)) at2.loaderName=cleanLoaderName(data.loaderName);
+        captureFormToTransfer(at2);
+      }
+      restampTransfer(getActive());
+      if(data.progress || data.skids.some(function(sk){ return sk.loaded; })) maybePromptLoader();
       renderTransferList();
     }catch(err){
       resumeStatus("<b>That file could not be resumed.</b> Pick the <b>transfer-…-autosave.txt</b> file, the <b>transfer-progress-….json</b> file from Save progress, or the finished <b>transfer-…-loaded.txt</b> report. Photos, PDFs and Transfer.html cannot be resumed here.");
@@ -4987,7 +5530,7 @@ $("btnNew").addEventListener("click",function(){
     var srec=shownRecord;
     shareFinishFile(srec, function(result){
       shownRecord=null; lastRecord=null;
-      if(transfers.length){ loadTransfer(transfers[0]); }
+      if(transfers.length){ loadTransfer(transfers[0]); restampTransfer(transfers[0]); }
       else { var nt2=newTransferObj(); transfers.push(nt2); loadTransfer(nt2); }
       if(result==="shared") toast("Moved on — transfer "+(srec.transfer||"")+"'s file is filed only if you saved it into CPM Files / WMS / "+(srec.transfer||"")+" /");
       else toast("Moved on — "+finishFileName(srec.transfer)+" is in Downloads; move it into CPM Files / WMS / "+(srec.transfer||"")+" /");
@@ -5023,6 +5566,7 @@ $("btnNew").addEventListener("click",function(){
     }
   }else if(transfers.length){
     loadTransfer(transfers[0]);
+    restampTransfer(transfers[0]);
     toast("Transfer "+(transfers[0].transferNo||"new")+" — progress kept");
   }else{
     var t=newTransferObj(); transfers.push(t); loadTransfer(t);
@@ -5031,6 +5575,45 @@ $("btnNew").addEventListener("click",function(){
   lastRecord=null; shownRecord=null;
   cameraGranted().then(function(g){ if(g && currentStep===1) openReportCamera(); });
 });
+
+/* Loader chip: with a CPM login it just names the loader; with no
+   login it prompts (in-page) for a username for this tab. Saving
+   re-stamps the current transfer's autosave/shared row at once, so
+   monitoring regroups it under the entered name without waiting
+   for the next skid. */
+renderLoader();
+window.addEventListener("pageshow",function(){
+  renderLoader();
+  /* Back in this tab with a login now present (e.g. returned from
+     the CPM menu): stamp every open transfer with that username. */
+  if(knownLoaderName()) restampAllOpenTransfers();
+});
+(function(){
+  var chip=$("loaderChip"), popup=$("loaderPopup"), input=$("loaderInput");
+  if(!chip || !popup || !input) return;
+  function closeLoaderPopup(){ popup.classList.add("hidden"); }
+  chip.addEventListener("click",function(){
+    if(loginLoaderName()){ toast("Loader: "+loginLoaderName()+" — from your login"); return; }
+    input.value=manualLoaderName();
+    popup.classList.remove("hidden");
+    try{ input.focus(); input.select(); }catch(e){}
+  });
+  $("btnLoaderCancel").addEventListener("click",closeLoaderPopup);
+  popup.addEventListener("click",function(e){ if(e.target===popup) closeLoaderPopup(); });
+  function saveLoader(){
+    var name=cleanLoaderName(input.value);
+    if(!name){ toast("Enter your username, or Cancel to stay Unknown"); try{ input.focus(); }catch(e){} return; }
+    try{ window.sessionStorage.setItem(LOADER_MANUAL_KEY, name); }catch(e){}
+    renderLoader();
+    closeLoaderPopup();
+    toast("Loader: "+name);
+    /* Every open transfer regroups under this username at once —
+       one loader can be loading several transfer numbers. */
+    restampAllOpenTransfers();
+  }
+  $("btnLoaderSave").addEventListener("click",saveLoader);
+  input.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); saveLoader(); } });
+})();
 
 /* Start with one open transfer; + Add transfer opens more, each
    with its own report, skids and loaded progress. */
