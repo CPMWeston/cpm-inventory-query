@@ -1217,7 +1217,11 @@
     </header>
 
     <nav class="menu" aria-label="Main menu">
-      <a class="menucard" href="https://cpmweston.github.io/cpm-inventory-query/transfer.html" target="_blank" rel="noopener">
+      <!-- Transfer opens in this same tab (no target="_blank") so the
+           login remembered in sessionStorage is still there when the
+           Transfer MENU button comes back here — straight to the main
+           menu, no login again in the same browser session. -->
+      <a class="menucard" href="https://cpmweston.github.io/cpm-inventory-query/transfer.html">
         <span class="micon mi-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span>
         <span class="mtext"><span class="mtitle">Transfer</span></span>
         <span class="mchev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
@@ -2662,7 +2666,7 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
       "<li>SKU results also show the <b>Movement 2026</b> line: Opening, Issues, Receipts, XFER In, XFER Out, Production and Closing.</li>" +
       "</ul>" +
       "<h3>8. Transfer</h3><ul>" +
-      "<li><b>Transfer</b> in the main menu opens the Transfer app.</li>" +
+      "<li><b>Transfer</b> in the main menu opens the Transfer app. Its <b>MENU</b> button brings you back to this main menu — no login again in the same browser session.</li>" +
       "<li><b>Load Transfer Monitoring</b> is the supervisor view of loaders and transfer progress.</li>" +
       "</ul>" +
       "<h3>9. Search missing skid</h3><ul>" +
@@ -3554,8 +3558,13 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
     });
   });
   if(loginSessionUser()){
+    /* Already logged in this browser session (e.g. returning here
+       from the Transfer app's MENU button): skip the login screen
+       and go straight to the main menu. A fresh session has no
+       stored user, so it still shows the login screen below. */
     loginOverlay.hidden = true;
     document.body.classList.remove("login-locked");
+    showHome();
   }else{
     showLogin();
   }
