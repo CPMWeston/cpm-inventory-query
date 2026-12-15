@@ -907,18 +907,44 @@
   }
 </style>
 <style>
-  /* ---------- user guide: circled ? at the top right ---------- */
-  .hero h1,.hero .herokicker,.hero .herosub{padding-right:52px}
-  .helpbtn{
-    position:absolute;top:14px;right:16px;z-index:2;
+  /* ---------- user guide ? and exit × at the upper right corner ---------- */
+  .hero h1,.hero .herokicker,.hero .herosub{padding-right:100px}
+  .helpbtn,.exitbtn{
+    position:absolute;top:14px;z-index:2;
     width:40px;height:40px;border-radius:50%;cursor:pointer;
     border:1.5px solid rgba(255,255,255,.75);
     background:rgba(255,255,255,.16);color:#fff;
     font:inherit;font-size:22px;font-weight:700;line-height:1;
     display:flex;align-items:center;justify-content:center;padding:0;
   }
-  .helpbtn:active{background:rgba(255,255,255,.32)}
-  .helpbtn:focus-visible,.guideclose:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .helpbtn{right:64px}
+  .exitbtn{right:16px;font-size:27px;font-weight:600}
+  .helpbtn:active,.exitbtn:active{background:rgba(255,255,255,.32)}
+  .helpbtn:focus-visible,.exitbtn:focus-visible,.guideclose:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  /* ---------- exited screen (shown when the browser blocks closing) ---------- */
+  .exitedoverlay{
+    position:fixed;inset:0;z-index:200;
+    background:linear-gradient(105deg,#2f6bff 0%,#7b3ff2 52%,#e84393 100%);
+    color:#fff;display:flex;align-items:center;justify-content:center;
+    text-align:center;padding:24px 24px calc(24px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  .exitedoverlay[hidden]{display:none}
+  .exitedbox{max-width:420px}
+  .exitedmark{
+    width:72px;height:72px;margin:0 auto 18px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.16);
+    font-size:44px;font-weight:600;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .exitedbox h2{margin:0 0 10px;font-size:34px;font-weight:800;line-height:1.15;color:#fff}
+  .exitedbox p{margin:0 0 26px;font-size:18px;line-height:1.5;color:rgba(255,255,255,.94)}
+  .reopenbtn{
+    font:inherit;font-size:19px;font-weight:800;cursor:pointer;
+    min-height:56px;padding:14px 34px;border-radius:999px;
+    border:1.5px solid #fff;background:#fff;color:#5b2ee5;
+  }
+  .reopenbtn:active{filter:brightness(.94)}
+  .reopenbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
   .guideoverlay{
     z-index:90;
     padding-bottom:calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
@@ -1006,6 +1032,7 @@
       <h1>CPM Inventory Query</h1>
       <p class="herosub" id="homeSub">Latest report · 13 Dec 2026</p>
       <button type="button" class="helpbtn" aria-label="User guide" title="User guide">?</button>
+      <button type="button" class="exitbtn" aria-label="Exit app" title="Exit app">&times;</button>
       <div class="stats" id="stats"></div>
     </header>
 
@@ -1082,6 +1109,7 @@
   <div id="searchview" hidden>
     <header class="hero slim">
       <button type="button" class="helpbtn" aria-label="User guide" title="User guide">?</button>
+      <button type="button" class="exitbtn" aria-label="Exit app" title="Exit app">&times;</button>
       <button type="button" class="backbtn" id="backBtn">&#8249; Menu</button>
       <div class="herokicker" id="svKicker">Warehouse 20</div>
       <h1>CPM Inventory Query</h1>
@@ -1227,6 +1255,15 @@
         <button type="button" class="guideclose" id="guideClose" aria-label="Close user guide">&times;</button>
       </div>
       <div id="guideBody"></div>
+    </div>
+  </div>
+
+  <div class="exitedoverlay" id="exitedOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="exitedTitle">
+    <div class="exitedbox">
+      <div class="exitedmark" aria-hidden="true">&times;</div>
+      <h2 id="exitedTitle">Exited</h2>
+      <p>You have exited CPM Inventory Query.<br>You can close this tab or window now.</p>
+      <button type="button" class="reopenbtn" id="reopenBtn">Reopen app</button>
     </div>
   </div>
 
@@ -2448,6 +2485,9 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
       "<li>Hold each label inside the dashed frame, steady, for a second or two. A pallet ID that is not in the report must be read twice before it is listed, so one misread digit does not create a false missing skid. Always check the match against the real label.</li>" +
       "<li><b>Stop camera</b> pauses scanning, <b>Clear</b> empties the list, and <b>Generate PDF report</b> downloads a PDF of the missing skids found, with label photos. If the camera is denied or unavailable, use <b>Use a photo</b> or type a pallet ID / SKU and tap <b>Check</b>.</li>" +
       "</ul>" +
+      "<h3>9. Exit</h3><ul>" +
+      "<li>Tap the <b>×</b> at the upper right corner to exit the app — the camera stops if it is running. If the browser will not close the window, an <b>Exited</b> screen shows; tap <b>Reopen app</b> to come back. The circled <b>?</b> beside the × opens this guide.</li>" +
+      "</ul>" +
       "<section class='guidecopy' aria-label='Copyright and ownership'>" +
       "<h3>Copyright &amp; ownership</h3>" +
       "<p class='guidecopyline'>© 2026 Felomino Remolador. All rights reserved.</p>" +
@@ -3195,6 +3235,42 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
   });
   document.addEventListener("keydown", function(e){
     if(e.key === "Escape" && !guideOverlay.hidden) closeGuide();
+  });
+
+  /* ---------- exit app (× at the upper right corner, ? beside it) ---------- */
+  var exitedOverlay = document.getElementById("exitedOverlay");
+  var reopenBtn = document.getElementById("reopenBtn");
+  var exitOpener = null;
+  function exitApp(opener){
+    exitOpener = opener || null;
+    /* Stop the missing-skid camera if it is running. */
+    try{
+      if(typeof window.__stopMissingCamera === "function") window.__stopMissingCamera();
+    }catch(e){}
+    Array.prototype.forEach.call(document.querySelectorAll("video"), function(v){
+      try{
+        if(v.srcObject && v.srcObject.getTracks)
+          v.srcObject.getTracks().forEach(function(t){ t.stop(); });
+        v.srcObject = null;
+      }catch(e){}
+    });
+    /* Try to close the window; most browsers only allow this for
+       windows the app itself opened, so if we are still here a moment
+       later, show the exited screen instead. */
+    try{ window.close(); }catch(e){}
+    setTimeout(function(){
+      exitedOverlay.hidden = false;
+      document.body.style.overflow = "hidden";
+      reopenBtn.focus();
+    }, 300);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".exitbtn"), function(b){
+    b.addEventListener("click", function(){ exitApp(b); });
+  });
+  reopenBtn.addEventListener("click", function(){
+    exitedOverlay.hidden = true;
+    document.body.style.overflow = "";
+    if(exitOpener) exitOpener.focus();
   });
   function ensureWh20(){ if(SRC.key !== "wh20") setSource("wh20"); }
   document.getElementById("scanHome").addEventListener("click", function(){ showSearch(); ensureWh20(); qEl.focus(); });
@@ -5363,6 +5439,11 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
     overlay.hidden=true;
     document.body.style.overflow="";
   }
+  /* Let the exit × in the main header stop this camera too. */
+  window.__stopMissingCamera=function(){
+    if(running||stream) stopCamera();
+    overlay.hidden=true;
+  };
   var menuBtn=$("menuMissing");
   if(menuBtn) menuBtn.addEventListener("click",openWindow);
   $("msClose").addEventListener("click",closeWindow);
