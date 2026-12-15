@@ -972,6 +972,31 @@
     padding:0;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:2px}
   .fastmore{margin:14px 2px 24px}
 </style>
+<style>
+  /* ---------- SKU summary rows: larger, bolder type, bigger numbers ---------- */
+  .summarytable{font-size:21px;line-height:1.32;font-weight:600}
+  .summarytable th{font-size:15px;font-weight:800;padding:8px 10px}
+  .summarytable td{padding:9px 10px;overflow-wrap:anywhere}
+  .summarytable .skunum{font-size:32px;font-weight:800;line-height:1.12}
+  .summarytable .skudesc{font-size:19px;font-weight:700;color:var(--ink-2);margin-top:3px;line-height:1.3}
+  .summarytable .skidids{font-size:18px;font-weight:700;color:var(--ink-2);margin-top:3px;line-height:1.35}
+  .summarytable .descsub{font-size:18.5px;font-weight:600;color:var(--ink-2);margin-top:3px;line-height:1.38}
+  .summarytable .movementline{margin-top:5px}
+  .summarytable .availcell{white-space:normal}
+  .summarytable .availcell .descsub{font-weight:700}
+  .summarytable b{font-size:1.18em;font-weight:800;color:var(--ink)}
+  @media (max-width:560px){
+    .summarytable{font-size:19.5px}
+    .summarytable th{font-size:13.5px;padding:7px}
+    .summarytable th:nth-child(2){width:31%}
+    .summarytable th:nth-child(3){width:26%}
+    .summarytable td{padding:8px 7px}
+    .summarytable .skunum{font-size:28px}
+    .summarytable .skudesc{font-size:17.5px}
+    .summarytable .skidids{font-size:16.5px}
+    .summarytable .descsub{font-size:17px}
+  }
+</style>
 </head>
 <body>
 <div class="wrap">
