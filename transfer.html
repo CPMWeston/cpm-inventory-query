@@ -45,24 +45,23 @@
   /* Header */
   .hero{background:linear-gradient(120deg,#2563eb 0%,#7c3aed 55%,#db2777 100%);border:none;border-radius:24px;box-shadow:var(--shadow);
     padding:14px 14px 10px;margin-bottom:8px;color:#fff}
-  .hero .kicker{font-size:18px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.85);margin:0 0 2px}
-  .hero h1{font-size:clamp(12px,4.15vw,27px);line-height:1.1;margin:0;font-weight:800;letter-spacing:-.035em;color:#fff;white-space:nowrap;padding-right:56px}
+  /* Title at the top center, in two lines: CPM WESTON over
+     TRANSFER VERIFICATION, centered under the Menu / guide row. */
+  .hero-title{text-align:center;margin:2px 0 4px}
+  .hero .kicker{font-size:18px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.85);margin:0 0 2px;text-align:center}
+  .hero h1{font-size:clamp(12px,4.15vw,27px);line-height:1.1;margin:0;font-weight:800;letter-spacing:-.035em;color:#fff;white-space:nowrap;text-align:center}
   .hero .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
     border-radius:999px;padding:5px 12px;font-size:22px;font-weight:600;color:#fff}
   .chip b{color:#fff}
-  /* Loader chip: the logged-in username (from the CPM login) is the
-     loader name shown here and saved with every progress/autosave.
-     With no login it reads Unknown and tapping it prompts for a
-     username in-page. */
-  button.chip.loader-chip{font-family:inherit;cursor:pointer;min-height:44px;text-align:left;max-width:100%;white-space:nowrap}
-  button.chip.loader-chip b{overflow:hidden;text-overflow:ellipsis}
-  button.chip.loader-chip:active{background:rgba(255,255,255,.32)}
-  /* Loader handover guide lives inside this small circled "?":
-     the explanation is hidden in a popup until it is tapped,
-     same pattern as the install / resume circled "?" buttons. */
-  .loader-row{display:flex;align-items:center;gap:6px;max-width:100%;min-width:0}
-  .loader-row .loader-chip{flex:0 1 auto;min-width:0;overflow:hidden}
+  /* The loader username is NOT displayed in the header. The
+     logged-in username (from the CPM login) is still the loader
+     name saved with every progress/autosave behind the scenes.
+     Loader handover guide lives inside this small circled "?"
+     beside the Transfer chip: the explanation is hidden in a
+     popup until it is tapped, same pattern as the resume
+     circled "?" button. */
+  .transfer-row{display:flex;align-items:center;gap:6px;max-width:100%;min-width:0}
   .handover-qbtn{appearance:none;width:44px;height:44px;min-height:44px;border-radius:999px;flex:none;
     border:2px solid rgba(255,255,255,.65);background:rgba(255,255,255,.18);color:#fff;font-size:26px;font-weight:800;
     cursor:pointer;line-height:1;display:grid;place-items:center;padding:0;font-family:inherit}
@@ -111,11 +110,6 @@
     .hero-main .chip{padding:4px 9px;font-size:19px}
     .hero-main .chip label{font-size:16px}
     .hero-main .chip input{font-size:19px}
-    .hero-main .loader-chip{font-size:17px;padding:4px 8px}
-    /* Small circle wraps under the Loader chip rather than
-       truncating the loader username on narrow phones */
-    .loader-row{flex-wrap:wrap}
-    .loader-row .loader-chip{flex:0 0 auto;max-width:100%}
     .handover-qbtn{width:40px;height:40px;min-height:40px;font-size:24px}
     #hDoor{min-width:0}
     #hTrailer{min-width:0}
@@ -138,30 +132,18 @@
   .hero-prog i{display:block;height:100%;width:0;background:#fff;transition:width .25s}
   @media (prefers-reduced-motion: reduce){ .hero-prog i{transition:none} }
 
-  /* Install bar — shown only when the app is not yet installed */
-  .installbar{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);
-    border-radius:16px;box-shadow:var(--shadow);padding:8px 10px;margin-bottom:8px}
-  .installbar img{width:48px;height:48px;border-radius:11px;flex:none}
-  .installbar .txt{flex:1 1 auto;min-width:0;font-size:20px;line-height:1.3}
-  .installbar .txt b{display:block;font-size:23px}
-  .installbar .btn{min-height:48px;padding:8px 16px;font-size:22px;flex:none}
-  .installbar .x{appearance:none;border:none;background:transparent;color:var(--ink2);font-size:28px;line-height:1;
-    cursor:pointer;padding:6px 4px;min-height:44px;min-width:36px;flex:none}
-  .installbar .qbtn{appearance:none;width:44px;height:44px;min-height:44px;border-radius:999px;flex:none;
-    border:2px solid var(--ink2);background:var(--surface);color:var(--ink);font-size:26px;font-weight:800;
-    cursor:pointer;line-height:1;display:grid;place-items:center;padding:0;font-family:inherit}
-  .installbar .qbtn:active{transform:translateY(1px)}
   /* Resume file row: a small circled "?" sits beside the file
      picker; the explanation that used to sit under the picker lives
-     in a popup (same pattern as the install bar's circled "?") */
+     in a popup until that "?" is tapped */
   .filerow{display:flex;align-items:center;gap:8px}
   .filerow input[type=file]{flex:1 1 auto;width:auto;min-width:0}
   .filerow .qbtn{appearance:none;width:44px;height:44px;min-height:44px;border-radius:999px;flex:none;
     border:2px solid var(--ink2);background:var(--surface);color:var(--ink);font-size:26px;font-weight:800;
     cursor:pointer;line-height:1;display:grid;place-items:center;padding:0;font-family:inherit}
   .filerow .qbtn:active{transform:translateY(1px)}
-  /* Home-shortcut instructions popup — hidden until the install
-     bar's circled "?" is tapped; holds ONLY the shortcut steps */
+  /* Small popup sheets (loader name, handover guide, resume help,
+     report menu) — hidden until their button is tapped. The home
+     shortcut steps live in the main guide inside the header "?". */
   .shortcut-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:61;
     display:flex;align-items:flex-start;justify-content:center;padding:14px 10px}
   .shortcut-sheet{background:var(--surface);color:var(--ink);border-radius:16px;box-shadow:var(--shadow);
@@ -473,7 +455,7 @@
        Everything else in the app stays off the page. */
     body{background:#fff;color:#000}
     .wrap{max-width:none;padding:0}
-    .hero,#panel1,#panel2,.toast,#transferBar,.installbar,.guide-overlay,#handoverPopup,.shortcut-overlay,.screen-qbtn{display:none !important}
+    .hero,#panel1,#panel2,.toast,#transferBar,.guide-overlay,#handoverPopup,.shortcut-overlay,.screen-qbtn{display:none !important}
     #panel3{display:block !important;border:none;box-shadow:none;border-radius:0;padding:0;margin:0;background:#fff;color:#000}
     #panel3 .btnrow,#panel3 .savebox,#panel3 .prog,#finishSub{display:none !important}
     #panel3 .sheethead{border-bottom:2px solid #000}
@@ -494,16 +476,17 @@
   <header class="hero">
     <button class="guidebtn" id="btnGuide" type="button" aria-label="Open the user guide">?</button>
     <a class="menubtn" id="btnMenu" href="https://cpmweston.github.io/cpm-inventory-query/" aria-label="Back to main menu">&#8249; Menu</a>
-    <p class="kicker">CPM Weston</p>
-    <h1>TRANSFER VERIFICATION</h1>
+    <div class="hero-title">
+      <p class="kicker">CPM Weston</p>
+      <h1>TRANSFER VERIFICATION</h1>
+    </div>
     <div class="hero-main">
       <div class="hero-left">
-        <span class="chip">Transfer</span>
-        <div class="hero-tno" id="mTransfer" aria-label="Transfer number">—</div>
-        <div class="loader-row">
-          <button class="chip loader-chip" id="loaderChip" type="button" aria-label="Loader name. Tap to set it if no login was found.">Loader: <b id="mLoader">Unknown</b></button>
+        <div class="transfer-row">
+          <span class="chip">Transfer</span>
           <button class="handover-qbtn" id="btnHandoverGuide" type="button" aria-label="Loader handover guide" aria-expanded="false" aria-haspopup="dialog">?</button>
         </div>
+        <div class="hero-tno" id="mTransfer" aria-label="Transfer number">—</div>
       </div>
       <div class="hero-stack" aria-label="Door, reefer and trailer for this transfer">
         <span class="chip"><label for="hDoor">Door</label><input id="hDoor" inputmode="numeric" maxlength="2" placeholder="—" autocomplete="off" aria-label="Door number, 2 digits" /></span>
@@ -521,30 +504,11 @@
     </div>
   </header>
 
-  <!-- Install bar: filled in by the install script; stays hidden when
-       the app already runs installed (standalone) -->
-  <div class="installbar hidden" id="installBar">
-    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAVD0lEQVR4nO2df5BkVXXHv+feNz39Y3ZmfwW0lB/+QJFEosJGDUmtgYVEdomCUGLcNXG1FpZSt4zkD1Om8kcKKwVRq6ILlYIQFimDIVUJwUQECT82JKyIRARiCJLsRgOyM7OzMz0/u989+eP96Pe638+ZnnndPefU0rx+97173j33M/fePvfe8+isvccBEACAGK1jAB1fO48jksL5JCQVoCK3dlpV7bEFDOeZpIIDOSSrSChsovZkFSqUaUbjIr7kbcZFfMmTVawSoMUWMCM9bc+QXMBE7dEP2ZFngvZUQK1eqVppe7JUbS+1PWAAHNUC9Xzbg86Sd2hfWduTgZ5cBcxIT5uRV7PtQaSKsPZkFQATYOWo2jYkk427or/+rmrvUJFWwGz0rFoBM9GzsuatG9qZAICtrCUXeoSe1o1OZTCBldAj9CybHgAWUksu9Ag9YXoIDO9ACT1Cz7LpAWAJPUJPFu1Besi5AUztjkShR+jJQw/gOxJjcknXLfSsP3q8cTSIfUei0CP05KcHYEvoEXry0kMA2B8DCT1Cz3Lp8VogoUfoyUNP0JdoIa9uoUfoCZwMtUDpuoUeocdLdQ4saXvWpoADSU9rDJSuW+gResKp8D3R6bqFHqEnih50DqKFHqEnlZ7WONpdEy30CD3LoYfhzMYLPUJPLnoIDHYvU7G6hR6hJ40ehNZECz1dKuDA0+M9Q3BNtNDTpQKuK3rgLigTerpUwPVGD4GV0CP0eKm56UFwZ+qqGje95EJPnIoepof8ydQcJc9fvPSSCz1xKnqbHrcFCmkSeoSezPQQc5IjUegRepLpQYIjUegRelLpoVB4F6EnTwGFHuf8qgSYSi+50BOnop/o8dYDCT1Cz/LoAaCEHqFn2fRQe4g7oSdLKYQeVx0ja4ApoUfoiaKHWtE5hJ4spRB6XHWt1LQAU0KP0BNPDzEroSdTKYQeV117anyAKaFH6Emjh9oG0UKP0JOLHiAywJTQI/Rko4fcyVShR+hZFj0AK6EnWoXQ46pLoocig2wmFC+95EJPnIoBpIcRdCQKPUJPXnqobQyUULz0kgs9cSoGlx4Ex0AJxUsvudATp2Kg6SH2/EAJxUsvudATp2LQ6UFqgKn0kgs9HSqI1gs9FO1IFHpW1vbYDSgCkXt+gOmBPxsv9HSLHiJs3Krm62ya0DpFRb/TQ12LVA+hBwCUwtIcf/QLI1ddXxsqYe4kK4JSy9Te+/QgNJkq9Kyw7XHuMlAa7/tw5fo7Nr59e2mhzo0F1lZu7X1BD3XuC0u3u9ATp8IbQQMwNk45XV/z5dGP/+noKafr+gQTQ2nvzkGhB62dqUJPpIqc9PiiNGwbbPDOHaXP/tXGiz5WMTbmp1lrEFK09xE9Xgsk9ESqyE8PBTMhkIKxUa7R5Z+rffrWsbPfW5o9wXYD2hoQehDcFyb0rJweeJn4ojTAMDZO/0Xr2oOju2/YMLpV1SeYyG38+5keDryxMNnuQk+cinDPReGv/j1Kgw2YsW3X8IFDYxd8uNxc4MVZ1pY7ZupPegB/DCT0JCRlocfPJFiooJACEYyNDVvUVV8Y2XfL2Jm/PFSfYGNDK/fmvqPHHQMJPQlJ2ekJqogTpcEMY+NN5w/tv21s1+/XSsM0N2W0glL9Rw/aVyQKPatJj3s9QWkYA6Vx4d7Kp+4cO++y4fkZ47mLGP1DD+WIVN9hwdik9UwPt37SJovjnjY2tpyur/7i6O6bRreeruoTBvAnQPqAHmSNVN9hptikFdCjVDiJwioooD0uybsxISlBReSVwXwiTRFU4U5cZGmInOs1mMGMt19SfssFw4fvnH386/WFaVPZQGwY3Ov0UOulu0XTw4y5WXZvydD2RDQb6Q+WtVnKYoeI4jCUxmKdTRPZhcgdXA/XaMf+kXN/s/ydr5x8/qGFcg1DwzC206D1KD0ArHbjFkTPkIVzzi9pHW5gvO6greI7H6b9gEFuThH5EAeS2m6P6Z6Cj42Oe/3LFGFpgWsbCWg1WlnEdRcZnPJGa89Xtzx939zDN5+cONasjhERs+lReghMF3/oeMiOa04PEewmxjbSzXdttqwcRh9IYQMQiDB3wjx62/SRb0yDuTxCbBim5+gJjYFQBD1Bwy3McXWEmDP97eb5815rIbXSe42N6ib1/j/Y+Lb3lR86OHX0yfnhKlklsI2eooc4vC8Ma04PBf8pKIWMAA22uINrgzO3lT/+l6956p7pw7dOTf+8WR0lgNn0Cj0ILmlFEfS4EmiKRBwhbwJEaWy7enTfN1/3jt8eWaybxrzRGkQ9QQ/5+8JQED3UCZNIQPwebWSr/uAXT/mdW1576lmluakmDEihaHoYSAswFZvUJXog9GQQv0d70wXVvd847cIDW41tGnWbqFh6QMkBpmKTVoGejA7cdSvO6iI2IE2/tm/zdf/0xje8t2ovGmo5PAugB6FXXgo9PS7c+oXx06fn68cbpIH0X2SrSA+FpjL8z4LokY4sQdiAFJTG+EtLD3/51f98cLpUJWuYwEXSA8DKMYW5GvR4n0JPnLDTOSgszprvHZo8cmiyMWtqWzQMc9H0dLRAa0+PeH0SxdisNIHw0uOzD/3Zq688v1DdqMqjxHbBPZefms2RuHr0BI7Z+9fv0pU/Ca/PosljjcO3jD/3rWltYWSr5ib3Dj3E8Fqg4uiBd2xZ7tT0OhdmsGGlydh44o7JI4cmZ8eb1TEFwDSNZ8CeoMdrgQpte8iZOWfMTLNtd38qgwDOOMYKNn4U/ppZBQPDVWrtIcwpTp9Fmo4+Offo1yb+58hsZYOqbtRsG6+Oe4geAtPOD7Zm4wvpudxjQrVKsZfl145c+VDsQyaUPaya4eyNnzW/++djZ7yjZIy77DCj+PPw9XH70YPjz9w7zTaXR4htp1/vRXoAtA+iC6EHABj1k261JFRYhIoM6tIz6XiwNLO0Jbl1oBQv1o2dZ0GZU3ZniTSAZ/5h+rGbJyaPLlU3KgKZJhfua05M5YgorWtPj/PVWQyUWn/RDVhAe/TDJDxzR54J2qNUtOqAFKyhfF2wsaE0lMb/PbvwyFcnXjw8O1yl2hbNDcOhOu5FeoDAILpYeghgfxlhoINonexIAgAOJXHgwfwRjHtBcI1ifFKq9g4V7B2x9/+2R4wVx8GjNBZnzaMHJ5++Z6qxYGqbNBvDDYM+oIfJjRPdA/REq1jjPRU5tbeZ0q/sLOI0PCA8/0D9sZsnf/7CQnVUVUaVsU0PzLFnpQeAJfQsT3sUPe6ZZIz8SYnJY40Hbhr/r0dntUZts+YmG7vw9T356AmPgYSeLtAT7NfaxXfw2E1+4tDUE4emZieblVEFMDc5ioBepwetqQzXZELPCulxj4PmcsTps0jTS0/Mf/dLEy8/tzA8QtUxZew4PvqAHgq9K0PoyaA9hZ72QT4Q6LPq4/YjByd/eO8MG65uVrC5v+lhAOyPgYSe7rQ9fgsEt8+C0jA2nrpn+l9uPXHy5UZ1TBGR22c5mfQjPd71VlbjCj1Z6XEBMjb0EEjjZ88ufufGiWPfnx+uUW2zNs2gZ7lv6fGKbEnbk0V7dnoIcFbq6CHMTdmHb5166m9mmkumtkmx4bBnue/poY5B9MDSo8j18K06PcxWhYjw3P2zD35l8sT/NiqjVK6RSV+D0X/0wJ+NH2B6FIGAhToPlcnSYBNS13V6tMXjP2kcuWv6mfvqpTJqmxTbgc3tg0UPAXT5ZeODSg8BWmNpnhsL2LZz+Ox3l755w8xQiVr3dpceMMCKYGxuzpvyCIHBkWF+BoUeRDkSB4QepcAG9RO89XXqA5+pveuS4aPPNk0DNOzm3HV6nDNsWJETDiGyPgaKHgot5xgIegAQQSks1Nkaoh17KpfsrdQ2KmY0FtjZRcUZtC+PHueAgPVBD6PlSBwIegjQGo0lzM3yWe8auuJztTPOsQA0G7CGWkEzfG9fd+lxeizv8dYFPZQeYKp/6FEKYNSnePOp6ooDtQuuKDsePMcL7N9F7LYVQs9K6WEAbA0APQQojYVZVop+/cryzn3V0a0KcL3AQGCJjrQ93Wt7nOP4AFN9Qo9SsBuYm+Yz3mZdfqD21l8Zgj9z2bEkmeIKC6EnJz2+Jzp31bZdXBw9TlTXuZO8YbN6/yeqF+2uaKu9z4oToacr9LgtUMiUfUKPtrA0y3YT524vfeiztV84TQOtpemRQkkqhJ7l0IPAbHzf0KM02EZ9gl9/lt65r/bOHSX4S9MzbKOhthCtQk/bs+Whh8LrgXqdHieM99w0l8p08Z7Kzmuq5Ro526kybuSTtqe79CAuUn1v0cMAYGksLWJpnn/pV0uX7a86Dh53aXpGYW/rNHnZUmcd+M/DUak+AQBF1BB8tihcnDbyCOFq9j87U4PV7BYBLXwLpgeRkep7jR6nY5o+waeepnftq7575zAcdDIMloPCDLsJ0wRs90Q0HzE+e/dKjv/rd85wrpwz1p9HADvhNVlp6gV6qNOR2FP0KEBpzNdZa7zvyvKua6qjW5S/nSqvaAsjG2m4SjDOExC5n50PQL6xAlajFD68VO9kMAfE9E2Bz8RezwcXADEvzTZD1xdED8B09aXjsVUbqM61p0dr2EuYn+G3nj902bXVt5zXcvAsT4yNxTl/4NImvMxMA0IAe5ytPDcADuXB3Jyuc6ne/LuP/PviyYa2AC6AHnIfiYk79sajB+hxHDyzJ3h0i7p0b/XiPZXOSYlliNKobIjhB3Hne1GUJic+qxuktTB6GMgcqX4N6HFEW1iaY7uB9+wa3vXJahYHT3ZZs+hVq8UjAwR/XWxR9DiDfeeyDAGm1ooerWFszIzzaWfrKw/UznlPPgdPFhmE6FXkmoxcaxdJD9IDTK1Nz0VQCvMzXK7QB/ZXd3y0Uq6RMW64f5FOIW41p2tPj4cEk+OJRtH0NBd5YY7Pu3D48k/VXvsGr8/qUqszoMLe6zJQID1ICjC1VvSYJl5zpnXp3sp5F7kOHue1PSIJEuiKC6An6OCIdSSuBT0AAcbw2Bb15nOH4LTKEmczkwRrujB60HrdUxH0AGBGqUQ//t7SH11+4tu3zzn+ZTaDEOx3VSVQlwXQQ4ED5TrI/cda81lSNqhUSWnce3Duxt+b+o9/WyLlvodWJF4K67mcVP8g+m09WCt6nK/OkHlkjF5+sXnwM9N3/vHM9Lhxfn8ZswzjDr4USw/5B+y/rQeF0eMeGxgbpQpVRujItxZv3D11+J4Fp0cztvRoEVIgPXAOOPgrrOg9Fe6QyADAyCjNz/DdN9R/cP/ipfurZ52/0lkwX7jg9mzFfwcMENg4bQATUyH0BHyJ4b3xKJQe/6uxoS1s2ET//Uzj5v0nt3+kcrG3ORDchXciFyeUfkkGGapZIMAAumB6EAyyid6gx9dlmihXCYx/PjT/o4eXfuua6rZdwyB3JVCuunBen/DKC41v3zQ1VAHcbaOegQLOMd8uXkPtH3DbGacO/HwCVg7kw/71USo4pChUu4F8QjkziNg0TXO2SRpJK0BWkx7v2ZhauzJ6iR7/04mkMbKJZo6buz4/88x3F3cdqJ3quKpzrkUEYW7K/PiR+XKNnC6g09ARNk1aXdpZf9x2b9DQobGnq7ftZPK4OKRrqKIVFU8PnDFQdP0VS08gH9OENYTSZnr+saWffL+xfXdl+57WZFl2r6OyUNlAwzVnQRkI5JmDPAORZxeKN7Rn0NB66g5zB9d/+Sdj67gjk7S1i86v06LoCTbGGQJMFUqPk8QMY6OygbiJ+78296MHFy+5tnruxd7a1oxNEYMNw7iDUGYm9/HZ7yxaB9x2Jjk1fFkglQAGk+tjZwZ720KYY1P9M7Gp6A164L50t7fp8b9yEwA2bKHxY/bXr5+5+w9nJo7Z7ublbD+vWt2B7Kloyz8PPRS4TPULPX6SaaJUpuooPXXfwsGPnXjk9lln/jXVXRQ2patD6FkGPQhcpvLWn/dASUmrR4/zyTaMzbWN1Fjgf/zSzK2fmHzpySWl0ydApO3pCj0UMIg3lcF9Qw8YTgGMzVrzhi3q6A+Xbt8/+fd/cnJm3CgNJzpzpJBnSqEHK6AHgSKHW6Bs9ZdYtV5VteXTVXqc4hEYDNPkco1KZTxx9+xf7Dn+9H1zRG6PhpgejYSeldFDgSKrvmt7Ogvs/LYa2Uz1cfuez08euvb4z55bcl6m1NajeegIPSuiJ+CJDgfZ7Ed6fGOZJltDKA3Ti/+6cOwHi9uuqv3GdWPDNeWsLvKegb0nEXriny0zPQS0lnP0NT3k2dTYXBklpfnxO07etvuV5x6YdXaTGRvZ+BB6ctAD/1dYv9MTTGWbCVzbrCeOLv3t9a/+9adfmTjacH6jeTcKPd2hh9ypjAGix081TVMqE4FeeHjup0/Pb79u8ylvLhGhZSOhJzo1Oz0MgD65IzZSff/SEygwlGZ7yTQXedPrrfkTTXAkAULPsujJEWCq3+jxjcU2a4usIdRfbWiLhJ4u0oPQmuiBowdgtxjMbNgaEnq6TE9gTfQg0tN2GbPQ02V64P6MXwf0SNuzGvQQWAk9Qk/Es2U2SPu+sMSqjUFE6Fmv9FDb23oSqzYGEaFnHdMTaoESqzYGEaFnfdND/tt6Eqs2BhGhZ93TA+dXWGLVxiAi9Ag9ACU7EoUeoSfNIFGvvBR6hJ7sBol2JAo9Qk9Gg0Q4EoUeoSe7QTIHmBJ6hJ4og2QLMCX0CD0xBgnsCxN6hJ78BgntjRd6hJ68BmntjRd6hJ5lGMTblSH0CD3LMogXYCqi1oUeoSfdIKsbqV7oGWx6iGFJ2yP0rMQgqxWpXuhZD/RQ2ysvhR6hJ69BMjgShR6hJ94gaY5EoUfoSTRIoiNR6BF60gySNcCU0CP0RCrNFGBK6BF64pSmB5gSeoSeBIMooUfoWYlBVhSpXuhZ5/RgJZHqhR6hh+Le1iP0CD0ZDbKcSPVCj9Djn2m98lLoEXryGwT5ItULPUJPW6FyRKoXeoSeToNkDzAl9Ag9EQZp7Y0XeoSeZRhECT1Cz/INwukBpoQeoSeWHqQFmBJ6hJ4kegjxkeqFHqEnlR44r3sSeoSeZdHDFBNgSugRejLRg6AjUegRevLSQ20Bppz/AO44ALjzZOCAvcvWNz2RBok3V8C8Hak9Z5AoehBczhGt0rmUYx4oVKQBoic61TsTk7o+DNL+zJbQE/1sCW2P0OMeM4D/B8u+vyVKrEQBAAAAAElFTkSuQmCC" alt="" />
-    <div class="txt"><b>Add Transfer Verification to Home Shortcut</b></div>
-    <button class="btn primary hidden" id="btnInstall" type="button">Install</button>
-    <button class="qbtn" id="btnInstallGuide" type="button" aria-label="Show home shortcut instructions" aria-expanded="false">?</button>
-    <button class="x" id="btnInstallDismiss" type="button" aria-label="Dismiss install bar">×</button>
-  </div>
-
-  <!-- Home-shortcut instructions popup: stays hidden until the
-       install bar's circled "?" is tapped; shows ONLY these steps -->
-  <div class="shortcut-overlay hidden" id="shortcutPopup" role="dialog" aria-modal="true" aria-label="How to add the home shortcut">
-    <div class="shortcut-sheet">
-      <button class="screen-qbtn" type="button" data-guide-target="guideGood" aria-label="Open the user guide — home shortcut" aria-haspopup="dialog">?</button>
-      <p id="installHint">In Safari: tap Share, then “Add to Home Screen”. In Chrome on iPhone: tap •••, then “Add to Home Screen”. In Chrome on Android: tap ⋮, then “Add to Home screen”. It opens full screen with its own icon.</p>
-      <button class="btn primary" id="btnShortcutClose" type="button">Close</button>
-    </div>
-  </div>
-
   <!-- Loader prompt: only when no CPM login username is in this
        tab's session. The typed name is kept for this tab only, under
-       its own key — it never writes the CPM login key. Cancel keeps
-       Loader: Unknown. -->
+       its own key — it never writes the CPM login key. The username
+       is not displayed in the header; it is saved with the transfer
+       behind the scenes. Cancel keeps the loader already recorded. -->
   <div class="shortcut-overlay hidden" id="loaderPopup" role="dialog" aria-modal="true" aria-labelledby="loaderTitle">
     <div class="shortcut-sheet">
       <button class="screen-qbtn" type="button" data-guide-target="guideHeader" aria-label="Open the user guide — loader name" aria-haspopup="dialog">?</button>
@@ -560,7 +524,7 @@
   </div>
 
   <!-- Loader handover guide popup: stays hidden until the small
-       circled "?" beside the Loader chip in the header is tapped -->
+       circled "?" beside the Transfer chip in the header is tapped -->
   <div class="shortcut-overlay hidden" id="handoverPopup" role="dialog" aria-modal="true" aria-labelledby="handoverTitle">
     <div class="shortcut-sheet">
       <button class="screen-qbtn" type="button" data-guide-target="guideHeader" aria-label="Open the user guide — loader handover" aria-haspopup="dialog">?</button>
@@ -858,6 +822,14 @@
     <p><b>Every screen has a small circled ? at its upper right corner</b> — Open transfers, each step, and every popup. Tap it any time to open this guide at that screen's section; closing the guide brings you back to the screen or popup you were on.</p>
     <p>Transfer checks a shipping report against the skids you actually load. Work through the three steps: capture the report, read each skid tag as it goes on the trailer, then finish and file the list.</p>
 
+    <h3 id="guideHomeShortcut">Add Transfer Verification to Home Shortcut</h3>
+    <p>Add Transfer Verification to your home screen — it opens full screen, with its own icon and no browser bar:</p>
+    <ul>
+      <li><b>Safari:</b> tap <b>Share</b>, then <b>“Add to Home Screen”</b>.</li>
+      <li><b>Google Chrome on iPhone:</b> tap the <b>•••</b> menu, then <b>“Add to Home Screen”</b>.</li>
+      <li><b>Chrome on Android:</b> tap the <b>⋮</b> menu, then <b>“Add to Home screen”</b>.</li>
+    </ul>
+
     <h3>Process flow — start to finish</h3>
     <div class="flow" role="img" aria-label="Process flow: Start, then Step 1 capture the report, Step 2 read the skid IDs, Step 3 finish and save, then Done. If you stop halfway, resume later from the saved file and it picks up on Step 2.">
       <div class="fstart">START</div>
@@ -892,8 +864,8 @@
 
     <h3 id="guideHeader">Header — door, trailer, reefer &amp; loading totals</h3>
     <p>Tap <b>&#8249; Menu</b> at the top of the header to go back to the <b>CPM main menu</b> — it stays visible on every step.</p>
-    <p><b>Loader</b> in the header is your <b>login username</b> — log in on the CPM main menu first and it carries over here by itself. It is saved with every progress and autosave, and re-stamped onto a transfer whenever you open, switch to, resume or start loading it, so loading monitoring groups it under your name right away — several usernames loading several transfer numbers each show side by side there, and each card in <b>Open transfers</b> names its loader. A recorded username is never overwritten by <b>Unknown</b>. With no login and no recorded name it reads <b>Loader: Unknown</b>; tap it to enter your username for this tab, and every open transfer regroups under it at once.</p>
-    <p><b>Loader handover:</b> tap the small circled <b>?</b> beside <b>Loader</b> in the header — the handover guide is inside it.</p>
+    <p>Your <b>login username</b> is the loader — log in on the CPM main menu first and it carries over here by itself. The username is <b>not displayed</b> in the header, but it is saved with every progress and autosave, and re-stamped onto a transfer whenever you open, switch to, resume or start loading it, so loading monitoring groups it under your name right away — several usernames loading several transfer numbers each show side by side there, and each card in <b>Open transfers</b> names its loader. A recorded username is never overwritten by <b>Unknown</b>. With no login, the app asks for your username once when loading starts, and every open transfer regroups under it at once.</p>
+    <p><b>Loader handover:</b> tap the small circled <b>?</b> beside <b>Transfer</b> in the header — the handover guide is inside it.</p>
     <p>The header under <b>TRANSFER VERIFICATION</b> holds the dock details for the transfer on screen. The <b>transfer number</b> shows big on one line under the <b>Transfer</b> chip, on the left — it reads <b>—</b> until a report is read. Type the dock numbers straight into their chips at the top — the values sit right-aligned in each chip. <b>Door</b> takes a 2-digit number, <b>Trailer</b> a 3-digit number, and <b>Reefer</b> a 2-digit number with <b>°F</b> always shown after it (type just the digits, the °F is already there). They stay visible on every step, belong to that transfer only, and are saved with it (autosave, resume and the finished file all carry them, and the Finish sheet shows them).</p>
     <p>Under them the header shows the live totals for that transfer: <b>Skids loaded</b> (loaded / on the report) and <b>Cases loaded</b> (loaded cases / total cases), plus a <b>loading progress</b> bar with its percentage. Each card in <b>Open transfers</b> has its own status bar too, with that transfer's skids loaded, cases loaded, percentage, and its door / trailer / reefer when they are set — so every open transfer's progress is visible at a glance.</p>
 
@@ -944,7 +916,6 @@
     <ul>
       <li>Your transfer <b>files</b> save into your own Files app. Worked transfers also save to the shared list by transfer number — the skid list, loaded progress and report text — so they list under <b>REPORT → Choose a file</b> for the team and can be loaded from there on any phone. Loading progress is also shared automatically with the <b>Transfer Loading Monitor</b> so a supervisor can follow the load live.</li>
       <li>Allow <b>camera</b> access when the phone asks (and the <b>microphone</b>, if you want voice input).</li>
-      <li>Use the <b>Add Transfer Verification to Home Shortcut</b> bar at the top to add Transfer Verification to your home screen — it opens full screen, with its own icon and no browser bar. In Safari: tap Share, then “Add to Home Screen”. In Google Chrome on iPhone: tap the ••• menu, then “Add to Home Screen”. In Chrome on Android: tap the ⋮ menu, then “Add to Home screen”.</li>
     </ul>
 
     <h3>Copyright &amp; ownership</h3>
@@ -993,22 +964,22 @@ var transfers=[], activeId=null, currentStep=1, transferSeq=1;
 /* ---------------- Loader = logged-in username ----------------
    The CPM main menu remembers the verified login for the tab in
    sessionStorage under cpmInventoryQueryUser; coming here in the
-   same tab, that username IS the loader name: shown in the header
-   (Loader: username), saved as loaderName/username in every
+   same tab, that username IS the loader name: not displayed in the header,
+   but saved as loaderName/username in every
    progress/autosave record, and sent as updated_by on the shared
    Supabase transfers row, so Load Transfer Monitoring groups the
    transfer under that name — several usernames, each loading
    several transfer numbers, group side by side there.
    Every open transfer also keeps its OWN loaderName (the name it
    was opened/resumed with, or the current username once stamped).
-   The current logged-in (or chip-entered) username re-stamps a
+   The current logged-in (or prompt-entered) username re-stamps a
    transfer whenever it is opened, switched to, resumed, started
    or autosaved. Crucially, "Unknown" is only a display fallback:
    a session with no login NEVER overwrites a real username already
    recorded on a transfer — that was how monitoring ended up
    showing "Unknown loader" for a transfer someone was loading.
    With no login and no recorded name the loader is Unknown until
-   the Loader chip is tapped and a username entered — that typed
+   the loader prompt asks for a username — that typed
    name lives under its OWN session key, never the CPM login key,
    so it cannot stand in for a verified login back at the menu. */
 var LOADER_LOGIN_KEY="cpmInventoryQueryUser";
@@ -1026,7 +997,7 @@ function manualLoaderName(){
   try{ return cleanLoaderName(window.sessionStorage.getItem(LOADER_MANUAL_KEY)); }catch(e){ return ""; }
 }
 /* A real username for THIS session, or "" when nobody is logged in
-   and no name was entered on the Loader chip. */
+   and no name was entered at the loader prompt. */
 function knownLoaderName(){ return loginLoaderName() || manualLoaderName(); }
 /* The loader to save/show for one transfer: the current username
    wins (whoever is loading it now); otherwise the name recorded
@@ -1048,14 +1019,11 @@ function effectiveLoaderName(t){
   return "Unknown";
 }
 function loaderName(t){ return effectiveLoaderName(t); }
-function renderLoader(){
-  var act=(typeof getActive==="function")? getActive() : null;
-  var name=effectiveLoaderName(act);
-  var el=document.getElementById("mLoader");
-  if(el) el.textContent=name;
-  var chip=document.getElementById("loaderChip");
-  if(chip) chip.title="Loader: "+name;
-}
+/* The username is not displayed anywhere in the header, so there
+   is nothing to render — the loader name is only stamped onto the
+   transfer (stampLoader) for monitoring, autosaves and the loader
+   log. Kept as a no-op for its existing callers. */
+function renderLoader(){}
 /* Stamp the current username onto a transfer (when one is known)
    and keep the header in step for the transfer on screen. A
    recorded name is left untouched when no username is known. */
@@ -1541,7 +1509,7 @@ function loadTransfer(t){
   $("fShipDate").value=t.shipDate||"";
   $("fFrom").value=t.from||"20";
   $("fTo").value=t.to||"";
-  $("ocrStatus").innerHTML=t.ocrHtml||"";
+  $("ocrStatus").innerHTML=sanitizeOcrHtml(t.ocrHtml||"");
   var rows=(t.draftRows && t.draftRows.length)? t.draftRows
     : (t.expected||[]).map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty}; });
   setRows(rows.map(function(r){ return {pid:r.pid, bb:r.bb, qty:r.qty}; }));
@@ -1630,6 +1598,40 @@ function nowTime(){
   return p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
 }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+/* The OCR summary HTML kept on a transfer object is never restored
+   raw: it passes this strict allowlist first — only the summary's
+   own div/span/b/br tags and rs-* classes survive, every other tag
+   and attribute (event handlers, links, images, scripts) is
+   stripped, and text is re-escaped. A summary that somehow arrived
+   from a shared record written by someone else can therefore show
+   as plain formatted text only, never run markup in this browser. */
+function sanitizeOcrHtml(html){
+  if(!html) return "";
+  var doc;
+  try{ doc=new DOMParser().parseFromString(String(html),"text/html"); }
+  catch(e){ return esc(html); }
+  var okTags={DIV:1,SPAN:1,B:1,BR:1};
+  var dropTags={SCRIPT:1,STYLE:1,IFRAME:1,OBJECT:1,EMBED:1,LINK:1,META:1,TITLE:1,
+    NOSCRIPT:1,TEMPLATE:1,SVG:1,MATH:1,FORM:1,INPUT:1,BUTTON:1,A:1,IMG:1,
+    VIDEO:1,AUDIO:1,SOURCE:1};
+  var okClass={"rs-line":1,"rs-note":1,"rs-prods":1,"rs-prow":1,sku:1,nm:1,n:1,ck:1};
+  function clean(node){
+    var out="";
+    for(var i=0;i<node.childNodes.length;i++){
+      var child=node.childNodes[i];
+      if(child.nodeType===3){ out+=esc(child.textContent); continue; }
+      if(child.nodeType!==1) continue;
+      var tag=child.tagName;
+      if(dropTags[tag]) continue;
+      if(!okTags[tag]){ out+=clean(child); continue; }
+      if(tag==="BR"){ out+="<br>"; continue; }
+      var cls=String(child.className||"").split(/\s+/).filter(function(c){ return okClass[c]; }).join(" ");
+      out+="<"+tag.toLowerCase()+(cls? ' class="'+cls+'"' : "")+">"+clean(child)+"</"+tag.toLowerCase()+">";
+    }
+    return out;
+  }
+  return clean(doc.body);
+}
 
 /* ---------------- Audio: correct / error at MAXIMUM volume ----------------
    The phone's own volume setting is the only ceiling a web page cannot
@@ -4317,8 +4319,8 @@ function monitorCleanWh(v){
   return x==="—" ? "" : x;
 }
 function monitorLoaderName(snapshot){
-  /* The loader is whoever is logged in (or the username entered on
-     the Loader chip); a snapshot's recorded name only fills in
+  /* The loader is whoever is logged in (or the username entered at
+     the loader prompt); a snapshot's recorded name only fills in
      while no current username is known — Unknown never replaces
      a real name. */
   var cur=knownLoaderName();
@@ -5633,11 +5635,12 @@ $("btnNew").addEventListener("click",function(){
   cameraGranted().then(function(g){ if(g && currentStep===1) openReportCamera(); });
 });
 
-/* Loader chip: with a CPM login it just names the loader; with no
-   login it prompts (in-page) for a username for this tab. Saving
-   re-stamps the current transfer's autosave/shared row at once, so
-   monitoring regroups it under the entered name without waiting
-   for the next skid. */
+/* Loader name: the username is not displayed in the header. With
+   a CPM login it carries over by itself; with no login the app
+   prompts (in-page, maybePromptLoader) for a username for this
+   tab when loading starts. Saving re-stamps the current
+   transfer's autosave/shared row at once, so monitoring regroups
+   it under the entered name without waiting for the next skid. */
 renderLoader();
 window.addEventListener("pageshow",function(){
   renderLoader();
@@ -5646,15 +5649,9 @@ window.addEventListener("pageshow",function(){
   if(knownLoaderName()) restampAllOpenTransfers();
 });
 (function(){
-  var chip=$("loaderChip"), popup=$("loaderPopup"), input=$("loaderInput");
-  if(!chip || !popup || !input) return;
+  var popup=$("loaderPopup"), input=$("loaderInput");
+  if(!popup || !input) return;
   function closeLoaderPopup(){ popup.classList.add("hidden"); }
-  chip.addEventListener("click",function(){
-    if(loginLoaderName()){ toast("Loader: "+loginLoaderName()+" — from your login"); return; }
-    input.value=manualLoaderName();
-    popup.classList.remove("hidden");
-    try{ input.focus(); input.select(); }catch(e){}
-  });
   $("btnLoaderCancel").addEventListener("click",closeLoaderPopup);
   popup.addEventListener("click",function(e){ if(e.target===popup) closeLoaderPopup(); });
   function saveLoader(){
@@ -5663,7 +5660,7 @@ window.addEventListener("pageshow",function(){
     try{ window.sessionStorage.setItem(LOADER_MANUAL_KEY, name); }catch(e){}
     renderLoader();
     closeLoaderPopup();
-    toast("Loader: "+name);
+    toast("Loader saved");
     /* Every open transfer regroups under this username at once —
        one loader can be loading several transfer numbers. */
     restampAllOpenTransfers();
@@ -5686,67 +5683,17 @@ cameraGranted().then(function(g){ if(g) openReportCamera(); });
 })();
 </script>
 <script>
-/* ---------------- Install from the home screen ----------------
-   Android / desktop Chrome: the browser fires beforeinstallprompt —
-   the Install button in the bar then shows the menu steps to install.
-   iPhone / iPad Safari has no prompt. Either way the bar itself shows
-   only the title: the home-shortcut steps (Share → Add to Home Screen)
-   live in a small popup that opens only when the bar's circled "?" is
-   tapped. The apple-touch-icon and the apple-mobile-web-app-* tags in
-   the head are what make the installed icon open full screen with no
-   browser bar.
-   The bar hides itself for good (this session) once the app runs
-   standalone, and after a successful install. */
+/* ---------------- Home-screen shortcut ----------------
+   There is no install bar on the main screen: the steps to add
+   Transfer Verification to the home screen (Share / menu ->
+   Add to Home Screen) live in the main guide inside the header
+   circled "?", under "Add Transfer Verification to Home
+   Shortcut". The apple-touch-icon and apple-mobile-web-app-*
+   tags in the head are what make the home-screen icon open
+   full screen with no browser bar. Only the service worker
+   registration remains here. */
 (function(){
   "use strict";
-  var bar=document.getElementById("installBar");
-  if(!bar) return;
-  var btn=document.getElementById("btnInstall");
-  var hint=document.getElementById("installHint");
-  var popup=document.getElementById("shortcutPopup");
-  var qbtn=document.getElementById("btnInstallGuide");
-  function showPopup(){ popup.classList.remove("hidden"); qbtn.setAttribute("aria-expanded","true"); }
-  function hidePopup(){ popup.classList.add("hidden"); qbtn.setAttribute("aria-expanded","false"); }
-  var standalone=(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
-    || window.navigator.standalone===true;
-  if(standalone) return; /* already installed — nothing to show */
-
-  var ua=window.navigator.userAgent||"";
-  var isIOS=/iphone|ipad|ipod/i.test(ua) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
-
-  if(isIOS){
-    hint.textContent="In Safari: tap Share, then \u201CAdd to Home Screen\u201D. In Chrome on iPhone: tap \u2022\u2022\u2022, then \u201CAdd to Home Screen\u201D. In Chrome on Android: tap \u22EE, then \u201CAdd to Home screen\u201D. It opens full screen with its own icon.";
-  } else {
-    hint.textContent="In Safari: tap Share, then \u201CAdd to Home Screen\u201D. In Chrome on iPhone: tap \u2022\u2022\u2022, then \u201CAdd to Home Screen\u201D. In Chrome on Android: tap \u22EE, then \u201CAdd to Home screen\u201D. It opens full screen with its own icon.";
-  }
-  bar.classList.remove("hidden");
-
-  window.addEventListener("beforeinstallprompt",function(e){
-    e.preventDefault();
-    btn.classList.remove("hidden");
-    hint.textContent="In Safari: tap Share, then \u201CAdd to Home Screen\u201D. In Chrome on iPhone: tap \u2022\u2022\u2022, then \u201CAdd to Home Screen\u201D. In Chrome on Android: tap \u22EE, then \u201CAdd to Home screen\u201D. It opens full screen with its own icon.";
-  });
-  btn.addEventListener("click",function(){
-    /* In-page install steps: the browser's own install action lives
-       in its menu, so the button opens the popup that spells out
-       where to tap. */
-    hint.textContent="In Chrome on iPhone: tap \u2022\u2022\u2022, then \u201CAdd to Home Screen\u201D. In Chrome on Android: tap \u22EE, then \u201CAdd to Home screen\u201D. In Safari: tap Share, then \u201CAdd to Home Screen\u201D. It gets its own icon and opens full screen.";
-    showPopup();
-  });
-  /* The circled "?" on the bar toggles the shortcut-steps popup;
-     the popup's Close button and a tap on the dimmed backdrop
-     hide it again. */
-  qbtn.addEventListener("click",function(){
-    if(popup.classList.contains("hidden")) showPopup(); else hidePopup();
-  });
-  document.getElementById("btnShortcutClose").addEventListener("click",hidePopup);
-  popup.addEventListener("click",function(e){ if(e.target===popup) hidePopup(); });
-  window.addEventListener("appinstalled",function(){ bar.classList.add("hidden"); hidePopup(); });
-  document.getElementById("btnInstallDismiss").addEventListener("click",function(){
-    bar.classList.add("hidden");
-    hidePopup();
-  });
-
   if("serviceWorker" in navigator){
     navigator.serviceWorker.register("data:application/javascript;base64,LyogVHJhbnNmZXIg4oCUIHNlcnZpY2Ugd29ya2VyLgogICBDYWNoZXMgdGhlIGFwcCBzaGVsbCBzbyB0aGUgaW5zdGFsbGVkIGFwcCBvcGVucyBmYXN0IGFuZCBrZWVwcwogICB3b3JraW5nIG9uIHdlYWsgd2FyZWhvdXNlIFdpLUZpLiBOZXR3b3JrLWZpcnN0OiBhIGZyZXNoIGNvcHkgb2YgdGhlCiAgIHBhZ2UgYWx3YXlzIHdpbnMgd2hlbiB0aGUgbmV0d29yayBhbnN3ZXJzLCB0aGUgY2FjaGUgaXMgb25seSB0aGUKICAgZmFsbGJhY2suICovCnZhciBDQUNIRSA9ICJ0cmFuc2Zlci12MiI7CnZhciBTSEVMTCA9IFsKICAiLi4vaW5kZXguaHRtbCIsCiAgIi4vbWFuaWZlc3Qud2VibWFuaWZlc3QiLAogICIuL2ljb24tMTkyLnBuZyIsCiAgIi4vaWNvbi01MTIucG5nIiwKICAiLi9pY29uLTE4MC5wbmciCl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgcmV0dXJuIGMuYWRkQWxsKFNIRUxMKTsgfSkKICAgICAgLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KQogICAgICAuY2F0Y2goZnVuY3Rpb24gKCkge30pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGspIHsKICAgICAgICByZXR1cm4gayA9PT0gQ0FDSEUgPyBudWxsIDogY2FjaGVzLmRlbGV0ZShrKTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZSkgewogIGlmIChlLnJlcXVlc3QubWV0aG9kICE9PSAiR0VUIikgcmV0dXJuOwogIGUucmVzcG9uZFdpdGgoCiAgICBmZXRjaChlLnJlcXVlc3QpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dChlLnJlcXVlc3QsIGNvcHkpOyB9KS5jYXRjaChmdW5jdGlvbiAoKSB7fSk7CiAgICAgIHJldHVybiByZXM7CiAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7CiAgICAgIHJldHVybiBjYWNoZXMubWF0Y2goZS5yZXF1ZXN0LCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KTsKICAgIH0pCiAgKTsKfSk7Cg==").catch(function(){});
   }
@@ -5801,8 +5748,8 @@ cameraGranted().then(function(g){ if(g) openReportCamera(); });
 </script>
 <script>
 /* ---------------- Resume help: circled "?" beside the file picker ----------------
-   Same pattern as the install bar's circled "?": tapping it toggles
-   the popup holding the which-file explanation; the popup's Close
+   Tapping it toggles the popup holding the which-file
+   explanation; the popup's Close
    button and a tap on the dimmed backdrop hide it again. */
 (function(){
   "use strict";
@@ -5821,7 +5768,7 @@ cameraGranted().then(function(g){ if(g) openReportCamera(); });
 <script>
 /* ---------------- Loader handover guide: small circled "?" ----------------
    Same pattern as the resume circled "?": tapping the small circle
-   beside the Loader chip toggles the handover guide popup; the
+   beside the Transfer chip toggles the handover guide popup; the
    popup's Close button and a tap on the dimmed backdrop hide it. */
 (function(){
   "use strict";
