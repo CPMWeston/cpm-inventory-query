@@ -368,6 +368,22 @@
     border:2px solid rgba(255,255,255,.65);background:rgba(255,255,255,.18);color:#fff;font-size:32px;font-weight:800;
     cursor:pointer;line-height:1;display:grid;place-items:center;padding:0;font-family:inherit}
   .guidebtn:active{transform:translateY(1px)}
+  /* Small circled "?" at the upper right corner of every app screen
+     and sub-screen (Open transfers, Steps 1-3, and every popup).
+     The main header already has its larger guide "?" and is left
+     as-is. Each of these opens the same user guide, scrolled to
+     that screen's section. Titles reserve room on the right so
+     nothing slides under the circle. */
+  .panel,.shortcut-sheet,.guide-sheet{position:relative}
+  .screen-qbtn{position:absolute;top:10px;right:10px;z-index:5;width:40px;height:40px;min-height:40px;
+    border-radius:999px;border:2px solid var(--ink2);background:var(--surface);color:var(--ink);
+    font-size:24px;font-weight:800;cursor:pointer;line-height:1;display:grid;place-items:center;
+    padding:0;font-family:inherit;box-shadow:var(--shadow)}
+  .screen-qbtn:active{transform:translateY(1px)}
+  .screen-qbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .panel>h2,.tbar-head,#panel3 .sheethead,.shortcut-sheet>h2,.guide-sheet>h2{padding-right:52px}
+  .shortcut-sheet>p:first-of-type{padding-right:52px}
+  .shortcut-sheet>h2~p:first-of-type{padding-right:0}
   /* Back to the CPM main menu — top-left of the hero, visible on
      every step; same pill as the main app's "‹ Menu" back button,
      sized up for glove taps like the rest of this app. */
@@ -376,7 +392,7 @@
     border:2px solid rgba(255,255,255,.65);border-radius:999px;padding:6px 18px;margin:0 0 8px;min-height:48px}
   .menubtn:active{background:rgba(255,255,255,.32);transform:translateY(1px)}
   .menubtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
-  .guide-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;overflow-y:auto;
+  .guide-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:70;overflow-y:auto;
     display:flex;align-items:flex-start;justify-content:center;padding:14px 10px 28px}
   .guide-sheet{background:var(--surface);color:var(--ink);border-radius:20px;box-shadow:var(--shadow);
     max-width:760px;width:100%;padding:16px}
@@ -457,7 +473,7 @@
        Everything else in the app stays off the page. */
     body{background:#fff;color:#000}
     .wrap{max-width:none;padding:0}
-    .hero,#panel1,#panel2,.toast,#transferBar,.installbar,.guide-overlay,#handoverPopup,.shortcut-overlay{display:none !important}
+    .hero,#panel1,#panel2,.toast,#transferBar,.installbar,.guide-overlay,#handoverPopup,.shortcut-overlay,.screen-qbtn{display:none !important}
     #panel3{display:block !important;border:none;box-shadow:none;border-radius:0;padding:0;margin:0;background:#fff;color:#000}
     #panel3 .btnrow,#panel3 .savebox,#panel3 .prog,#finishSub{display:none !important}
     #panel3 .sheethead{border-bottom:2px solid #000}
@@ -519,6 +535,7 @@
        install bar's circled "?" is tapped; shows ONLY these steps -->
   <div class="shortcut-overlay hidden" id="shortcutPopup" role="dialog" aria-modal="true" aria-label="How to add the home shortcut">
     <div class="shortcut-sheet">
+      <button class="screen-qbtn" type="button" data-guide-target="guideGood" aria-label="Open the user guide — home shortcut" aria-haspopup="dialog">?</button>
       <p id="installHint">In Safari: tap Share, then “Add to Home Screen”. In Chrome on iPhone: tap •••, then “Add to Home Screen”. In Chrome on Android: tap ⋮, then “Add to Home screen”. It opens full screen with its own icon.</p>
       <button class="btn primary" id="btnShortcutClose" type="button">Close</button>
     </div>
@@ -530,6 +547,7 @@
        Loader: Unknown. -->
   <div class="shortcut-overlay hidden" id="loaderPopup" role="dialog" aria-modal="true" aria-labelledby="loaderTitle">
     <div class="shortcut-sheet">
+      <button class="screen-qbtn" type="button" data-guide-target="guideHeader" aria-label="Open the user guide — loader name" aria-haspopup="dialog">?</button>
       <h2 id="loaderTitle">Loader name</h2>
       <p>No login found. Enter your username so you are the current loader — if another loader started this transfer, the handover to you is recorded in its loader log. Cancel keeps the loader already recorded.</p>
       <div class="field"><label for="loaderInput">Username</label>
@@ -545,6 +563,7 @@
        circled "?" beside the Loader chip in the header is tapped -->
   <div class="shortcut-overlay hidden" id="handoverPopup" role="dialog" aria-modal="true" aria-labelledby="handoverTitle">
     <div class="shortcut-sheet">
+      <button class="screen-qbtn" type="button" data-guide-target="guideHeader" aria-label="Open the user guide — loader handover" aria-haspopup="dialog">?</button>
       <h2 id="handoverTitle">Loader handover guide</h2>
       <p>If the first loader cannot continue and another username continues loading the same transfer, the transfer keeps a <b>loader log</b> — each loader's username, the time they started or continued, how many skids and cases that loader loaded, and who they handed over to.</p>
       <p style="margin-top:8px">The <b>current loader is always the latest username</b> — the loader who most recently loaded a skid. The log shows on the Read step, is saved in every autosave and shared copy, and is printed in the finish report.</p>
@@ -554,6 +573,7 @@
 
   <!-- ============ OPEN TRANSFERS ============ -->
   <section class="panel" id="transferBar">
+    <button class="screen-qbtn" type="button" data-guide-target="guideMulti" aria-label="Open the user guide — open transfers" aria-haspopup="dialog">?</button>
     <div class="tbar-head">
       <h2>Open transfers (<span id="openCount">1</span>)</h2>
       <button class="btn primary" id="btnAddTransfer" type="button">+ Add transfer</button>
@@ -568,6 +588,7 @@
        as soon as it is read, and on every autosave after. -->
   <div class="shortcut-overlay hidden" id="reportSourcePopup" role="dialog" aria-modal="true" aria-labelledby="reportSourceTitle">
     <div class="shortcut-sheet report-source-sheet">
+      <button class="screen-qbtn" type="button" data-guide-target="guideStep1" aria-label="Open the user guide — load report" aria-haspopup="dialog">?</button>
       <h2 id="reportSourceTitle">Load report</h2>
       <div class="report-source-options">
         <button class="btn report-source-btn" id="btnReportTakePhoto" type="button"><span>Take photo</span></button>
@@ -588,6 +609,7 @@
        number only. Tap one to load its report. -->
   <div class="shortcut-overlay hidden" id="sharedDirectoryPopup" role="dialog" aria-modal="true" aria-labelledby="sharedDirectoryTitle">
     <div class="shortcut-sheet report-source-sheet">
+      <button class="screen-qbtn" type="button" data-guide-target="guideStep1" aria-label="Open the user guide — choose a file" aria-haspopup="dialog">?</button>
       <h2 id="sharedDirectoryTitle">Choose a file</h2>
       <div class="shared-list">
         <div class="status" id="sharedFolderStatus"></div>
@@ -599,7 +621,8 @@
 
   <!-- ============ STEP 1 : CAPTURE SHIPPING REPORT ============ -->
   <section class="panel" id="panel1">
-
+    <button class="screen-qbtn" type="button" data-guide-target="guideStep1" aria-label="Open the user guide — capture the report" aria-haspopup="dialog">?</button>
+    <h2>Capture the report</h2>
     <div class="cambox" id="cambox1">
       <span class="live-dot">● CAMERA</span>
       <video id="video1" class="noir" playsinline muted autoplay></video>
@@ -658,7 +681,8 @@
          used to be printed under the picker -->
     <div class="shortcut-overlay hidden" id="resumePopup" role="dialog" aria-modal="true" aria-label="Which file to pick to resume">
       <div class="shortcut-sheet">
-        <p>Pick the <b>transfer-…-autosave.txt</b> file, the <b>transfer-progress-….json</b> file, or the finished <b>transfer-…-loaded.txt</b> report — all three resume here, with every loaded skid still marked loaded. Do not pick <b>Transfer.html</b>: that is the app itself, and iPhone Files cannot open it as an app — open Transfer from its link or home-screen icon instead.</p>
+        <button class="screen-qbtn" type="button" data-guide-target="guideResume" aria-label="Open the user guide — resume a saved transfer" aria-haspopup="dialog">?</button>
+      <p>Pick the <b>transfer-…-autosave.txt</b> file, the <b>transfer-progress-….json</b> file, or the finished <b>transfer-…-loaded.txt</b> report — all three resume here, with every loaded skid still marked loaded. Do not pick <b>Transfer.html</b>: that is the app itself, and iPhone Files cannot open it as an app — open Transfer from its link or home-screen icon instead.</p>
         <button class="btn primary" id="btnResumeClose" type="button">Close</button>
       </div>
     </div>
@@ -712,6 +736,7 @@
 
   <!-- ============ STEP 2 : VERIFY SKIDS ============ -->
   <section class="panel hidden" id="panel2">
+    <button class="screen-qbtn" type="button" data-guide-target="guideStep2" aria-label="Open the user guide — read skid IDs" aria-haspopup="dialog">?</button>
     <h2>Read skid IDs</h2>
 
     <div class="banner" id="banner">
@@ -784,6 +809,7 @@
 
   <!-- ============ STEP 3 : FINISH ============ -->
   <section class="panel hidden" id="panel3">
+    <button class="screen-qbtn" type="button" data-guide-target="guideStep3" aria-label="Open the user guide — finish and save" aria-haspopup="dialog">?</button>
     <div class="sheethead">
       <div class="tno">Transfer <span id="shTransfer">—</span></div>
       <div class="row"><span>Date <b id="shDate">—</b></span><span>WH <b id="shRoute">— → —</b></span><span id="shTimeWrap">Done <b id="shTime">—</b></span></div>
@@ -827,7 +853,9 @@
 <!-- ============ USER GUIDE ============ -->
 <div class="guide-overlay hidden" id="guideOverlay" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
   <div class="guide-sheet">
+    <button class="screen-qbtn" type="button" data-guide-target="" aria-label="Open the user guide — back to the top of the guide" aria-haspopup="dialog">?</button>
     <h2 id="guideTitle">User guide</h2>
+    <p><b>Every screen has a small circled ? at its upper right corner</b> — Open transfers, each step, and every popup. Tap it any time to open this guide at that screen's section; closing the guide brings you back to the screen or popup you were on.</p>
     <p>Transfer checks a shipping report against the skids you actually load. Work through the three steps: capture the report, read each skid tag as it goes on the trailer, then finish and file the list.</p>
 
     <h3>Process flow — start to finish</h3>
@@ -862,14 +890,14 @@
       <div class="fdone">DONE</div>
     </div>
 
-    <h3>Header — door, trailer, reefer &amp; loading totals</h3>
+    <h3 id="guideHeader">Header — door, trailer, reefer &amp; loading totals</h3>
     <p>Tap <b>&#8249; Menu</b> at the top of the header to go back to the <b>CPM main menu</b> — it stays visible on every step.</p>
     <p><b>Loader</b> in the header is your <b>login username</b> — log in on the CPM main menu first and it carries over here by itself. It is saved with every progress and autosave, and re-stamped onto a transfer whenever you open, switch to, resume or start loading it, so loading monitoring groups it under your name right away — several usernames loading several transfer numbers each show side by side there, and each card in <b>Open transfers</b> names its loader. A recorded username is never overwritten by <b>Unknown</b>. With no login and no recorded name it reads <b>Loader: Unknown</b>; tap it to enter your username for this tab, and every open transfer regroups under it at once.</p>
     <p><b>Loader handover:</b> tap the small circled <b>?</b> beside <b>Loader</b> in the header — the handover guide is inside it.</p>
     <p>The header under <b>TRANSFER VERIFICATION</b> holds the dock details for the transfer on screen. The <b>transfer number</b> shows big on one line under the <b>Transfer</b> chip, on the left — it reads <b>—</b> until a report is read. Type the dock numbers straight into their chips at the top — the values sit right-aligned in each chip. <b>Door</b> takes a 2-digit number, <b>Trailer</b> a 3-digit number, and <b>Reefer</b> a 2-digit number with <b>°F</b> always shown after it (type just the digits, the °F is already there). They stay visible on every step, belong to that transfer only, and are saved with it (autosave, resume and the finished file all carry them, and the Finish sheet shows them).</p>
     <p>Under them the header shows the live totals for that transfer: <b>Skids loaded</b> (loaded / on the report) and <b>Cases loaded</b> (loaded cases / total cases), plus a <b>loading progress</b> bar with its percentage. Each card in <b>Open transfers</b> has its own status bar too, with that transfer's skids loaded, cases loaded, percentage, and its door / trailer / reefer when they are set — so every open transfer's progress is visible at a glance.</p>
 
-    <h3>Step 1 — Capture the report</h3>
+    <h3 id="guideStep1">Step 1 — Capture the report</h3>
     <ol>
       <li>Tap the camera box to open the camera. The <b>Transfer # prints at the top-left corner</b> of the report — it is read from the first (top) section, so keep it inside that first shot.</li>
       <li>Use the zoom (.5 / 1× / 2 / 3, or the Fine slider) so the print fills the frame. The report is captured in <b>4 close-up sections</b> — there is no button to start it: fill the frame with the <b>top</b> of the report and <b>tap the camera screen</b>, and that tap saves section 1 at once (no photo to OK, the camera stays live). Move down a little each tap, overlapping a row or two, and tap again for each next section, top to bottom. A bar under the camera counts the sections as you go; its <b>Cancel</b> stops early and keeps the sections already taken.</li>
@@ -879,7 +907,7 @@
       <li>Fill in the header chips for this load — <b>Door</b>, <b>Trailer</b> and <b>Reefer</b> temp setting — before or while you load. The header's <b>Skids loaded</b> and <b>Cases loaded</b> totals and its status bar update by themselves as skids are marked loaded.</li>
     </ol>
 
-    <h3>Step 2 — Read the skid IDs</h3>
+    <h3 id="guideStep2">Step 2 — Read the skid IDs</h3>
     <ol>
       <li>Tap the <b>camera screen</b> and point it at the <b>printed 7-digit number</b> on a skid tag: the camera takes a <b>still photo</b> of the tag, reads the number from the photo, and turns off again — it never stays on recording while it waits. One tap per tag, and every read is checked at once. The number is read as text — it is not a barcode scan.</li>
       <li><b>Sound verdicts — no hands, no paper.</b> There is no switch to turn on: every verdict on this step plays its sound <b>automatically</b>, so keep the volume up. Only the scheme sound plays — no recorded voice. For a skid that belongs: the <b>correct chime</b> means the skid is on an open transfer and is marked loaded in it. For a skid that does not belong: the <b>error sound</b> means do not load it. The correct chime also plays for a tag that was already counted — the banner shows <b>“ALREADY LOADED — Transfer …”</b>. You verify by hearing it — you never have to look at the phone or check the paper report.</li>
@@ -889,7 +917,7 @@
       <li><b>Test ✓</b> and <b>Test ✗</b> play the verdict sound — correct chime and error sound only, no voice — exactly as a correct and a wrong skid sound, so you know them before you start. If a verdict is ever silent, tap <b>Test ✓</b> once to unlock sound. Sounds play at maximum — keep the phone volume up too.</li>
     </ol>
 
-    <h3>Step 3 — Finish and file it</h3>
+    <h3 id="guideStep3">Step 3 — Finish and file it</h3>
     <ol>
       <li>When every skid is loaded — or you're done — tap <b>Finish</b>. The sheet shows how many skids and cases were loaded and lists any <b>missing</b> skids. Check missing skids before the trailer leaves.</li>
       <li>Save the finished file: on iPhone tap <b>“Save to CPM Files / WMS”</b> and file it into <b>CPM Files → WMS → &lt;transfer number&gt;</b>. <b>Download report</b> puts the same list in Downloads instead. The report photo — or the section photos — is saved along with it.</li>
@@ -898,11 +926,11 @@
       <li><b>Finish &amp; close this transfer</b> files this transfer and moves you to the next open one.</li>
     </ol>
 
-    <h3>More than one transfer at once</h3>
+    <h3 id="guideMulti">More than one transfer at once</h3>
     <p>Tap <b>+ Add transfer</b> to open another one. Each open transfer keeps its own report, skids, loaded progress, and its own door, trailer and reefer setting — the header chips swap to the transfer you switch to, and each card shows its own loading status bar with its skids and cases loaded. Tap its card in the <b>Open transfers</b> bar to switch, and the <b>×</b> on a card closes only that transfer.</p>
     <p><b>You do not need to switch before reading a skid.</b> When several transfers are open — for example, several transfers loading into one trailer — every skid read (camera, typing or voice) <b>checks all open transfers at once</b>. If the skid is on one of them, it is marked loaded in <b>that</b> transfer, the banner shows its number (<b>“Loaded — Transfer 2100894”</b>, or <b>“ALREADY LOADED — Transfer …”</b> if it was already counted there), and the verdict sound plays as always. That transfer's progress and autosave update right away, even while another transfer is on screen. If the skid is on none of the open transfers, it is rejected as before. If the last skid of a transfer that is <b>not</b> on screen is loaded this way, its card simply shows it complete — the finish sheet only opens by itself for the transfer on screen.</p>
 
-    <h3>Autosave, save progress &amp; resume</h3>
+    <h3 id="guideResume">Autosave, save progress &amp; resume</h3>
     <p><b>Autosave runs by itself.</b> Every time a skid is loaded (or rejected) on Step 2, the app rebuilds the full save — transfer number, ship date, warehouses, every skid row, which skids are loaded and when, and the rejected reads — and the green <b>Autosave</b> bar shows the time it saved. Where a WMS folder has been picked (desktop), the files are also written straight into <b>WMS / &lt;transfer number&gt; /</b> on every skid, with no tap needed.</p>
     <p>On iPhone no web page is allowed to write into the Files app by itself — Apple only lets a page hand a file to the share sheet. So on iPhone, tap <b>Save autosave file</b> (or <b>Save progress</b>) whenever you want the latest copy in Files: the share sheet opens with <b>transfer-…-autosave.txt</b> — tap <b>“Save to Files”</b>. That one file opens as a readable loaded list AND carries all the transfer data inside it.</p>
     <p>To resume: open Transfer from its <b>link or home-screen icon</b>, go to Step 1, and pick the file under <b>“Resume a saved transfer”</b>. The <b>transfer-…-autosave.txt</b>, the <b>transfer-progress-….json</b> and the finished <b>transfer-…-loaded.txt</b> all resume here — loading continues where you stopped, with the skids already loaded still marked loaded and the missing ones back on the to-load list.</p>
@@ -912,7 +940,7 @@
     <p><b>Pressing the power button always locks the phone — no app or web page can stop that; it is the iPhone itself.</b> Just unlock and come back: the screen-awake hold re-acquires and your progress is intact. If your phone's browser does not support the hold at all, set <b>Settings → Display &amp; Brightness → Auto-Lock → Never</b> while you are loading, and set it back afterwards.</p>
     <p><b>Transfer.html in the Files app will not open.</b> That file is the app saved as a web page — iPhone Files only previews it or hands it to another app, it cannot run it. Always open Transfer from the shared link or the home-screen icon, never by tapping Transfer.html in Files. The finished .txt report is a record to read and file — to keep working on that transfer, resume it inside the app as above.</p>
 
-    <h3>Good to know</h3>
+    <h3 id="guideGood">Good to know</h3>
     <ul>
       <li>Your transfer <b>files</b> save into your own Files app. Worked transfers also save to the shared list by transfer number — the skid list, loaded progress and report text — so they list under <b>REPORT → Choose a file</b> for the team and can be loaded from there on any phone. Loading progress is also shared automatically with the <b>Transfer Loading Monitor</b> so a supervisor can follow the load live.</li>
       <li>Allow <b>camera</b> access when the phone asks (and the <b>microphone</b>, if you want voice input).</li>
@@ -5725,18 +5753,50 @@ cameraGranted().then(function(g){ if(g) openReportCamera(); });
 })();
 </script>
 <script>
-/* ---------------- User guide: "?" button in the hero ---------------- */
+/* ---------------- User guide: circled "?" on every screen ----------------
+   The main header keeps its original larger guide "?". Every other
+   screen and sub-screen carries a small circled "?" at its upper
+   right corner (.screen-qbtn): Open transfers, Steps 1-3, and each
+   popup. All of them open this same guide; a screen's "?" scrolls
+   straight to that screen's section (data-guide-target), and the
+   guide sits above the popups, so closing it returns to the popup
+   or screen underneath. The guide's own "?" scrolls back to its top. */
 (function(){
   "use strict";
   var ov=document.getElementById("guideOverlay");
   if(!ov) return;
-  document.getElementById("btnGuide").addEventListener("click",function(){
+  var lastOpener=null;
+  function openGuide(targetId,opener){
+    lastOpener=opener||null;
     ov.classList.remove("hidden");
-  });
-  document.getElementById("btnGuideClose").addEventListener("click",function(){
+    requestAnimationFrame(function(){
+      var t=targetId?document.getElementById(targetId):null;
+      if(t){
+        ov.scrollTop+=t.getBoundingClientRect().top-ov.getBoundingClientRect().top-12;
+      }else{
+        ov.scrollTop=0;
+      }
+    });
+  }
+  function closeGuide(){
     ov.classList.add("hidden");
+    if(lastOpener && document.contains(lastOpener)) lastOpener.focus();
+    lastOpener=null;
+  }
+  document.getElementById("btnGuide").addEventListener("click",function(){
+    openGuide("",this);
   });
-  ov.addEventListener("click",function(e){ if(e.target===ov) ov.classList.add("hidden"); });
+  var qbtns=document.querySelectorAll(".screen-qbtn");
+  for(var i=0;i<qbtns.length;i++){
+    qbtns[i].addEventListener("click",function(){
+      openGuide(this.getAttribute("data-guide-target")||"",this);
+    });
+  }
+  document.getElementById("btnGuideClose").addEventListener("click",closeGuide);
+  ov.addEventListener("click",function(e){ if(e.target===ov) closeGuide(); });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape" && !ov.classList.contains("hidden")) closeGuide();
+  });
 })();
 </script>
 <script>

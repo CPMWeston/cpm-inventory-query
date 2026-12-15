@@ -28,6 +28,7 @@
       --green:#4ade80; --green-bg:#123524;
       --amber:#fbbf24; --amber-bg:#3a2c08;
       --red:#fda4a4; --red-bg:#3d1717;
+      --blue:#7aa2ff;
       --chip:#1e2a4a; --shadow:0 10px 28px rgba(0,0,0,.45);
     }
   }
@@ -74,7 +75,7 @@
   .updated{font-weight:700;opacity:.92}
 
   /* ---- summary ---- */
-  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+  .stats{position:relative;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
   @media(min-width:720px){.stats{grid-template-columns:repeat(5,1fr)}}
   .stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 15px}
   .stat .n{font-family:"Barlow Semi Condensed",sans-serif;font-size:1.85rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
@@ -88,7 +89,7 @@
   .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--muted)}
   .search input{
     width:100%;min-height:48px;border:1px solid var(--line);border-radius:14px;
-    background:var(--panel);color:var(--ink);padding:11px 14px 11px 42px;font-weight:600;font-size:1rem;outline:none;
+    background:var(--panel);color:var(--ink);padding:11px 52px 11px 42px;font-weight:600;font-size:1rem;outline:none;
   }
   .search input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,86,230,.22)}
 
@@ -230,6 +231,7 @@
   .log-row .lcount{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
 
   .empty{
+    position:relative;
     background:var(--panel);border:1px dashed var(--line);border-radius:18px;
     padding:34px 20px;text-align:center;color:var(--muted);font-weight:700;
   }
@@ -261,7 +263,20 @@
     color:#fff;font-weight:800;font-size:1.3rem;line-height:1;
   }
   .guide-btn:active{transform:translateY(1px)}
-  body.wall .guide-btn{display:none}
+  /* Small circled ? at the upper-right corner of every sub-screen:
+     totals, search, loader group, transfer card, handover panel,
+     skid list, loader log and the empty states. The main screen
+     keeps the ? it already has in the hero. */
+  .guide-btn.sm{width:32px;height:32px;min-height:32px;font-size:1.05rem}
+  .guide-btn.on-light{border-color:var(--line);background:var(--panel2);color:var(--blue)}
+  .guide-btn.on-white{border-color:#d8e0ec;background:#eef2fb;color:#2456e6}
+  .guide-corner{position:absolute;top:10px;right:10px;z-index:2}
+  .search .guide-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:2}
+  .search .guide-btn:active{transform:translateY(calc(-50% + 1px))}
+  .chain-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .chain-head .chain-title{flex:1;margin-bottom:0}
+  .skids-head{display:flex;align-items:center;gap:8px}
+  .skids-head h3{flex:1}
   .guide-overlay{
     display:none;position:fixed;inset:0;z-index:60;
     background:rgba(8,12,26,.58);
@@ -323,15 +338,17 @@
     <div class="stat"><div class="n" id="stLoading">—</div><div class="l" id="stLoadingLabel">Cases loaded</div></div>
     <div class="stat"><div class="n" id="stSkids">—</div><div class="l">Skids loaded</div></div>
     <div class="stat"><div class="n" id="stPct">—</div><div class="l">Overall progress</div><div class="bar"><i id="stBar" style="width:0%"></i></div></div>
+    <button class="guide-btn sm on-light guide-corner" type="button" data-guide="totals" aria-label="Guide: live totals" title="How to use: live totals">?</button>
   </section>
 
   <div class="banner" id="banner" role="alert"></div>
 
   <div class="controls">
-    <label class="search">
+    <div class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Search username, transfer, door, trailer…" autocomplete="off" aria-label="Search username, transfer, door or trailer">
-    </label>
+      <button class="guide-btn sm on-light" type="button" data-guide="search" aria-label="Guide: search" title="How to use: search">?</button>
+    </div>
   </div>
 
   <div id="board"></div>
@@ -344,6 +361,7 @@
       <h2 id="guideTitle">Loader handover guide</h2>
       <button class="guide-close" id="btnGuideClose" type="button" aria-label="Close handover guide">×</button>
     </div>
+    <div id="guideBody">
     <p>If the first loader cannot continue loading a transfer, another loader takes over with their own username. Both loaders stay on the record — the first loader is never removed.</p>
     <ol>
       <li>The continuing loader signs in with <b>their own username</b>.</li>
@@ -353,6 +371,7 @@
     </ol>
     <p class="guide-note">Every handover is recorded in the <b>Loader log</b> below the board, and in the downloaded log report: both usernames, the handover time, and how much was loaded before the handover.</p>
     <p>If a card says <b>“Loader username not recorded”</b>, that transfer was saved without a username. The loader's name appears as soon as loading is saved under their signed-in username.</p>
+    </div>
     <button class="guide-ok" id="btnGuideOk" type="button">Got it</button>
   </div>
 </div>
@@ -428,6 +447,11 @@
   function fmt(n){ return Number(n || 0).toLocaleString("en-CA"); }
   function pct(loaded, total){ return total ? Math.round(loaded / total * 100) : 0; }
 
+  /* Small circled ? for a sub-screen; opens that screen's GUI guide. */
+  function guideBtn(key, label, cls){
+    return '<button class="guide-btn ' + (cls || "") + '" type="button" data-guide="' + key +
+      '" aria-label="' + esc(label) + '" title="' + esc(label) + '">?</button>';
+  }
   function showToast(msg, info){
     toast.textContent = msg;
     toast.className = "toast show" + (info ? " info" : "");
@@ -903,7 +927,8 @@
        continued the load, each with what they loaded. */
     var chainHtml = "";
     if(t.chain.length > 1){
-      chainHtml = '<div class="chain"><div class="chain-title">Loader handover</div>' +
+      chainHtml = '<div class="chain"><div class="chain-head"><div class="chain-title">Loader handover</div>' +
+        guideBtn("handover", "Loader handover guide", "sm") + '</div>' +
         t.chain.map(function(e, i){
           var c = chainCounts(t, i);
           var count = "";
@@ -927,7 +952,8 @@
     return '<article class="card' + (t.status === "complete" ? " complete" : "") + (fresh ? " fresh" : "") + (justLoaded ? " just-loaded" : "") + '">' +
       '<div class="card-top"><div><div class="site">CPM WESTON</div>' +
       '<div class="card-title">LOADING STATUS</div></div>' +
-      '<span class="status' + (t.status === "complete" ? " done" : "") + '">' + statusLabel(t) + '</span></div>' +
+      '<span class="status' + (t.status === "complete" ? " done" : "") + '">' + statusLabel(t) + '</span>' +
+      guideBtn("card", "Guide: transfer card", "sm") + '</div>' +
 
       '<div class="trow"><div class="tno-wrap"><span class="tlabel">Transfer</span>' +
       '<div class="tno">' + esc(t.no || "—") + '</div></div>' +
@@ -954,7 +980,8 @@
             (open ? "Hide skid list" : "Skid list · " + fmt(t.loadedSkids) + " loaded, " + fmt(remaining) + " to load") +
           '</button>' +
           '<div class="skids' + (open ? " open" : "") + '">' +
-            "<h3>Loaded (" + fmt(loaded.length) + ")</h3>" + skidRows(loaded, true) +
+            '<div class="skids-head"><h3>Loaded (' + fmt(loaded.length) + ')</h3>' +
+            guideBtn("skids", "Guide: skid list", "sm on-white") + '</div>' + skidRows(loaded, true) +
             "<h3>To load (" + fmt(toLoad.length) + ")</h3>" + skidRows(toLoad, false) +
             (t.rejected.length ? "<h3>Rejected scans (" + fmt(t.rejected.length) + ")</h3>" + rejectedRows(t.rejected) : "") +
           '</div>'
@@ -1010,7 +1037,8 @@
     }).join("");
     el.innerHTML =
       '<div class="log-head"><h2>Loader log</h2>' +
-      '<button class="log-btn" type="button" id="btnLogReport">Download log report</button></div>' +
+      '<button class="log-btn" type="button" id="btnLogReport">Download log report</button>' +
+      guideBtn("log", "Guide: loader log", "sm on-light") + '</div>' +
       '<p class="log-note">' + (entries.length
         ? "Every loader handover is recorded here and in the downloaded report — first loader and continuing loader both stay on the record."
         : "No loader handover yet. If the first loader cannot continue and another username takes over a transfer, both loaders are recorded here and in the downloaded log report.") +
@@ -1096,7 +1124,8 @@
     document.getElementById("stBar").style.width = overall + "%";
 
     if(!transfers.length){
-      board.innerHTML = '<div class="empty"><div class="big">No transfers actively loading</div>' +
+      board.innerHTML = '<div class="empty">' + guideBtn("empty", "Guide: no transfers loading", "sm on-light guide-corner") +
+        '<div class="big">No transfers actively loading</div>' +
         'Completed and not-started transfers are cleared from this board automatically. As soon as loading starts, the username and transfer appear here.</div>';
       foot.textContent = "Updates the moment a skid is loaded";
       return;
@@ -1104,7 +1133,8 @@
 
     var visible = transfers.filter(matches);
     if(!visible.length){
-      board.innerHTML = '<div class="empty"><div class="big">Nothing matches</div>' +
+      board.innerHTML = '<div class="empty">' + guideBtn("search", "Guide: search", "sm on-light guide-corner") +
+        '<div class="big">Nothing matches</div>' +
         'No actively loading transfer matches this search. Clear the search to see all loading transfers.</div>';
       foot.textContent = "";
       return;
@@ -1166,6 +1196,7 @@
             (lastMs ? " · last update " + esc(ago(lastMs)) : "") +
           '</div></div>' +
           '<div class="loader-pct"><div class="n">' + gPct + '%</div><div class="l">Loaded</div></div>' +
+          guideBtn("loader", "Guide: loader group", "sm on-light") +
           '<div class="loader-bar"><i style="width:' + gPct + '%"></i></div>' +
         '</div>' +
         '<div class="cards">' + list.map(cardHtml).join("") + '</div>' +
@@ -1319,7 +1350,8 @@
           setLive("err", "Could not load transfers.");
           banner.textContent = "Could not load transfers. Tap Refresh to try again — retrying automatically.";
           if(!transfers.length){
-            board.innerHTML = '<div class="empty"><div class="big">Transfers could not be loaded</div>' +
+            board.innerHTML = '<div class="empty">' + guideBtn("offline", "Guide: transfers could not be loaded", "sm on-light guide-corner") +
+              '<div class="big">Transfers could not be loaded</div>' +
               'Tap Refresh to try again.</div>';
           }
         }
@@ -1489,10 +1521,97 @@
     };
   }
 
-  /* ---- Handover guide dialog (circled ? button) ---- */
+  /* ---- GUI guides: small circled ? on every screen ----
+     The main screen keeps the ? it already has (loader handover
+     guide). Every sub-screen carries its own small circled ? at its
+     upper-right corner, opening the guide for that part of the GUI. */
+  var GUIDES = {
+    handover: {title: "Loader handover guide", html:
+      "<p>If the first loader cannot continue loading a transfer, another loader takes over with their own username. Both loaders stay on the record \u2014 the first loader is never removed.</p>" +
+      "<ol>" +
+      "<li>The continuing loader signs in with <b>their own username</b>.</li>" +
+      "<li>They open the <b>same transfer number</b> and load the next skid.</li>" +
+      "<li>This board updates <b>the moment that skid is loaded</b> \u2014 the continuing username becomes the <b>Current loader</b> on the transfer card and at the top of its group.</li>" +
+      "<li>The card shows the handover chain: <b>Started loading</b> (first username) \u2192 <b>Continued loading \u00b7 now</b> (current username), with the skids and cases each loader loaded.</li>" +
+      "</ol>" +
+      '<p class="guide-note">Every handover is recorded in the <b>Loader log</b> below the board, and in the downloaded log report: both usernames, the handover time, and how much was loaded before the handover.</p>' +
+      "<p>If a card says <b>\u201cLoader username not recorded\u201d</b>, that transfer was saved without a username. The loader's name appears as soon as loading is saved under their signed-in username.</p>"},
+    totals: {title: "How to use: live totals", html:
+      "<p>These five boxes are the totals for <b>every transfer actively loading right now</b>:</p>" +
+      "<ol>" +
+      "<li><b>Usernames</b> \u2014 how many loaders are loading, counting both loaders of a handed-over transfer.</li>" +
+      "<li><b>In progress</b> \u2014 how many transfers are being loaded.</li>" +
+      "<li><b>Cases loaded</b> and <b>Skids loaded</b> \u2014 loaded so far out of the total.</li>" +
+      "<li><b>Overall progress</b> \u2014 the percentage of all skids loaded, with its bar.</li>" +
+      "</ol>" +
+      '<p class="guide-note">The totals update <b>the moment a username loads a skid</b>. Completed and not-started transfers are cleared automatically, so they are not counted here.</p>'},
+    search: {title: "How to use: search", html:
+      "<p>Tap the search box and type to find a transfer fast. You can search by:</p>" +
+      "<ol>" +
+      "<li><b>Username</b> of the loader \u2014 including the first loader of a handed-over transfer.</li>" +
+      "<li><b>Transfer number</b>, for example <b>2101585</b>.</li>" +
+      "<li><b>Door</b>, <b>trailer</b> or <b>reefer</b> temperature.</li>" +
+      "</ol>" +
+      "<p>Type more than one word to narrow it down, for example a username plus a door number. <b>Clear the search box</b> to see every actively loading transfer again.</p>" +
+      '<p class="guide-note">Search only filters what is on the board \u2014 it never changes or deletes any loading data.</p>'},
+    loader: {title: "How to use: loader group", html:
+      "<p>Each group belongs to one <b>current loader username</b>. Every transfer that username is loading sits inside their group, so several loaders loading several transfers at once all show side by side.</p>" +
+      "<ol>" +
+      "<li>The name and circle are the <b>username loading right now</b>.</li>" +
+      "<li>Under the name: how many transfers, skids and cases, and when it last updated. <b>\u201cContinued from\u201d</b> names the first loader when this loader took over.</li>" +
+      "<li>The percentage and bar on the right are that loader's <b>overall loaded progress</b>.</li>" +
+      "</ol>" +
+      '<p class="guide-note">The moment a different username loads the next skid on a transfer, the transfer moves to that username\u2019s group \u2014 that is a <b>loader handover</b>, and both names stay on the card and in the Loader log.</p>'},
+    card: {title: "How to use: transfer card", html:
+      "<p>One card is one transfer being loaded:</p>" +
+      "<ol>" +
+      "<li>The big number is the <b>transfer number</b>. The pill at the top right says <b>Loading</b> or <b>Complete</b>.</li>" +
+      "<li><b>Door</b>, <b>reefer</b> temperature and <b>trailer</b> are on the right \u2014 a dash means not entered yet.</li>" +
+      "<li><b>Skids loaded</b> and <b>cases loaded</b> show loaded out of total, and the white bar is the <b>loading progress</b> percentage.</li>" +
+      "<li>The white chip names the <b>Current loader</b> \u2014 the username who loaded the last skid. The card flashes when a new skid lands.</li>" +
+      "<li>Small chips below show the last skid loaded, skids left, loading pace and finish time when known, rejected scans, and when it last updated.</li>" +
+      "</ol>" +
+      '<p class="guide-note">Tap <b>Skid list</b> at the bottom of the card to see every skid. A yellow <b>\u201cNo update\u201d</b> chip means that transfer has not been saved for a while.</p>'},
+    skids: {title: "How to use: skid list", html:
+      "<p>This list opens from the <b>Skid list</b> button on a transfer card:</p>" +
+      "<ol>" +
+      "<li><b>Loaded</b> \u2014 skids already on the trailer: skid ID, cases, best-before (BB), who loaded it, and the time it was loaded.</li>" +
+      "<li><b>To load</b> \u2014 skids still waiting: skid ID, cases and best-before.</li>" +
+      "<li><b>Rejected scans</b> \u2014 scans that did not belong to this transfer, with the time they were rejected.</li>" +
+      "</ol>" +
+      '<p class="guide-note">Tap <b>Hide skid list</b> on the card to close it. The list updates by itself the moment the loader loads the next skid.</p>'},
+    log: {title: "How to use: loader log", html:
+      "<p>The Loader log records every <b>loader handover</b>: when the first loader could not continue and another username took over the same transfer.</p>" +
+      "<ol>" +
+      "<li>Each line shows the <b>time</b>, the <b>transfer number</b>, who <b>started</b> and who <b>continued loading</b>.</li>" +
+      "<li>It also shows how many skids and cases were already loaded <b>before the handover</b>.</li>" +
+      "<li>Tap <b>Download log report</b> to save the full report: every transfer, every loader in order, what each loader loaded, and the handover log.</li>" +
+      "</ol>" +
+      '<p class="guide-note">The log stays here even after a transfer finishes and clears off the board, so the first loader is never lost from the record.</p>'},
+    empty: {title: "How to use: empty board", html:
+      "<p>The board is empty because <b>no transfer is actively loading right now</b>.</p>" +
+      "<ol>" +
+      "<li>Completed and not-started transfers are <b>cleared off the board automatically</b> \u2014 only actively loading transfers stay.</li>" +
+      "<li>As soon as a loader loads the first skid, their <b>username and transfer appear here</b> at that moment.</li>" +
+      "<li>Tap <b>Refresh &amp; clear</b> at the top any time to fetch the latest and clear anything not actively loading.</li>" +
+      "</ol>" +
+      '<p class="guide-note">Nothing is deleted \u2014 finished transfers stay on record and in the Loader log report below.</p>'},
+    offline: {title: "How to use: could not load", html:
+      "<p>The board could not fetch the transfers just now, usually because of a weak signal.</p>" +
+      "<ol>" +
+      "<li>Tap <b>Refresh &amp; clear</b> at the top to try again.</li>" +
+      "<li>The board also <b>retries by itself</b> and refreshes the moment the internet returns \u2014 Wi-Fi or cellular both work.</li>" +
+      "<li>Nothing is cleared while it cannot refresh, so no loading data is lost.</li>" +
+      "</ol>"}
+  };
   var guideOverlay = document.getElementById("guideOverlay");
   var btnGuide = document.getElementById("btnGuide");
-  function openGuide(){
+  var guideOpener = null;
+  function openGuide(key, opener){
+    var g = GUIDES[key] || GUIDES.handover;
+    document.getElementById("guideTitle").textContent = g.title;
+    document.getElementById("guideBody").innerHTML = g.html;
+    guideOpener = opener || btnGuide;
     guideOverlay.hidden = false;
     guideOverlay.classList.add("open");
     document.getElementById("btnGuideClose").focus();
@@ -1500,9 +1619,14 @@
   function closeGuide(){
     guideOverlay.classList.remove("open");
     guideOverlay.hidden = true;
-    btnGuide.focus();
+    if(guideOpener) guideOpener.focus();
   }
-  btnGuide.addEventListener("click", openGuide);
+  btnGuide.addEventListener("click", function(){ openGuide("handover", btnGuide); });
+  /* Every sub-screen ? button, including ones rendered later. */
+  document.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-guide]") : null;
+    if(b) openGuide(b.getAttribute("data-guide"), b);
+  });
   document.getElementById("btnGuideClose").addEventListener("click", closeGuide);
   document.getElementById("btnGuideOk").addEventListener("click", closeGuide);
   guideOverlay.addEventListener("click", function(e){
