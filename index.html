@@ -1036,67 +1036,102 @@
   body.login-locked{overflow:hidden}
   .loginoverlay{
     position:fixed;inset:0;z-index:150;overflow-y:auto;box-sizing:border-box;
-    background:linear-gradient(105deg,#2f6bff 0%,#7b3ff2 52%,#e84393 100%);
+    background:
+      radial-gradient(560px 380px at 12% -6%, rgba(255,255,255,.38), rgba(255,255,255,0) 62%),
+      radial-gradient(480px 360px at 92% 8%, rgba(147,197,253,.38), rgba(147,197,253,0) 65%),
+      radial-gradient(540px 420px at 88% 112%, rgba(255,170,205,.42), rgba(255,170,205,0) 62%),
+      radial-gradient(420px 320px at 4% 104%, rgba(167,139,250,.36), rgba(167,139,250,0) 65%),
+      linear-gradient(128deg,#4a7de2 0%,#6d5df0 38%,#9b4fd8 68%,#d95d9e 100%);
     display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
-    gap:12px;
-    padding:14px 14px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    gap:14px;
+    padding:16px 16px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
   }
   .loginoverlay[hidden]{display:none}
   /* Full trailer photo, never cropped: both the CONCORD and MARC ANGELO
      logos stay fully visible, and the card sits below it instead of
-     covering them. Width is capped by viewport height (42dvh worth of
+     covering them. Width is capped by viewport height (44dvh worth of
      the 1290x726 photo) so photo + card fit on desktop without scrolling;
      on a portrait phone the photo simply spans the screen width. */
   .logintrailer{
-    display:block;flex:0 0 auto;margin-top:auto;
-    width:min(100%, calc(42vh * 1290 / 726));
-    width:min(100%, calc(42dvh * 1290 / 726));
-    height:auto;border-radius:18px;
-    box-shadow:0 10px 30px rgba(26,16,64,.35);
+    display:block;flex:0 0 auto;align-self:center;margin-top:auto;
+    margin-left:auto;margin-right:auto;box-sizing:border-box;
+    width:min(100%, calc(44vh * 1290 / 726));
+    width:min(100%, calc(44dvh * 1290 / 726));
+    height:auto;padding:6px;background:rgba(255,255,255,.92);
+    border:1px solid rgba(255,255,255,.75);border-radius:20px;
+    box-shadow:0 22px 48px rgba(30,18,80,.42),0 4px 14px rgba(30,18,80,.25),inset 0 1px 0 rgba(255,255,255,.9);
   }
   .logincard{
-    position:relative;z-index:2;flex:0 0 auto;margin-bottom:auto;
-    width:100%;max-width:300px;box-sizing:border-box;
-    background:#fff;border-radius:16px;
-    padding:14px 16px 12px;box-shadow:0 14px 36px rgba(38,16,64,.38);
+    position:relative;z-index:2;flex:0 0 auto;align-self:center;margin-bottom:auto;
+    margin-left:auto;margin-right:auto;overflow:hidden;
+    width:100%;max-width:340px;box-sizing:border-box;
+    background:linear-gradient(165deg,rgba(255,255,255,.97) 0%,rgba(248,246,255,.93) 100%);
+    -webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25);
+    border:1px solid rgba(255,255,255,.8);border-radius:20px;
+    padding:20px 20px 18px;
+    box-shadow:0 24px 52px rgba(30,18,80,.42),0 6px 18px rgba(30,18,80,.22),inset 0 1px 0 rgba(255,255,255,.95);
   }
-  .loginkicker{margin:0;font-size:11px;font-weight:800;letter-spacing:.14em;color:#7c3aed}
-  .logincard h1{margin:2px 0 1px;font-size:22px;line-height:1.12;font-weight:850;color:#131a26}
+  .logincard::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:4px;
+    background:linear-gradient(105deg,#2f6bff 0%,#7b3ff2 52%,#e84393 100%);
+  }
+  .loginkicker{margin:0;font-size:11px;font-weight:800;letter-spacing:.2em;color:#7c3aed}
+  .logincard h1{margin:4px 0 2px;font-size:26px;line-height:1.12;font-weight:850;letter-spacing:-.01em;color:#131a26}
   @supports ((background-clip:text) or (-webkit-background-clip:text)){
     .logincard h1{background:linear-gradient(105deg,#2f6bff 0%,#7b3ff2 52%,#e84393 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
   }
-  .loginsub{margin:0 0 10px;font-size:13px;line-height:1.35;color:#4a5468}
-  .loginfield{margin:0 0 9px}
-  .loginfield label{display:block;margin:0 0 4px;font-size:14px;font-weight:800;color:#131a26}
+  .loginsub{margin:0 0 16px;font-size:13.5px;line-height:1.4;color:#4a5468}
+  .loginfield{margin:0 0 12px}
+  .loginfield label{display:block;margin:0 0 6px;font-size:13.5px;font-weight:800;letter-spacing:.01em;color:#232c3d}
+  .logininputwrap{position:relative}
+  .logininputwrap svg{
+    position:absolute;left:12px;top:50%;transform:translateY(-50%);
+    width:18px;height:18px;color:#8b7cc8;pointer-events:none;
+    transition:color .18s ease;
+  }
+  .logininputwrap:focus-within svg{color:#7b3ff2}
   .loginfield input{
-    width:100%;box-sizing:border-box;min-height:42px;padding:8px 11px;
+    width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px 10px 39px;
     font:inherit;font-size:16px;font-weight:650;color:#131a26;
-    background:#f2f5ff;border:2px solid #d3dcf5;border-radius:10px;
+    background:rgba(242,245,255,.9);border:1.5px solid #d3dcf5;border-radius:12px;
+    transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease;
   }
-  .loginfield input:focus{outline:3px solid #7b3ff2;outline-offset:1px;border-color:#7b3ff2;background:#fff;box-shadow:0 0 0 5px rgba(123,63,242,.16)}
+  .loginfield input::placeholder{color:#9aa5bb;font-weight:550}
+  .loginfield input:hover{border-color:#b9c6ee}
+  .loginfield input:focus{outline:none;border-color:#7b3ff2;background:#fff;box-shadow:0 0 0 4px rgba(123,63,242,.16)}
   .loginbtn{
-    width:100%;min-height:44px;margin-top:1px;padding:9px 14px;cursor:pointer;
-    font:inherit;font-size:16px;font-weight:850;color:#fff;
-    background:linear-gradient(105deg,#2f6bff 0%,#7b3ff2 52%,#e84393 100%);border:none;border-radius:11px;
-    box-shadow:0 6px 16px rgba(123,63,242,.35);
+    width:100%;min-height:48px;margin-top:4px;padding:11px 14px;cursor:pointer;
+    font:inherit;font-size:16px;font-weight:850;letter-spacing:.01em;color:#fff;
+    background:linear-gradient(105deg,#2f6bff 0%,#7b3ff2 52%,#e84393 100%);border:none;border-radius:12px;
+    box-shadow:0 10px 24px rgba(123,63,242,.42),0 3px 8px rgba(47,107,255,.28),inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
   }
-  .loginbtn:active{filter:brightness(.94)}
+  .loginbtn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.05);
+    box-shadow:0 14px 30px rgba(123,63,242,.48),0 4px 10px rgba(47,107,255,.3),inset 0 1px 0 rgba(255,255,255,.35)}
+  .loginbtn:active:not(:disabled){transform:translateY(0);filter:brightness(.95);
+    box-shadow:0 6px 16px rgba(123,63,242,.4),inset 0 1px 0 rgba(255,255,255,.3)}
+  @media (prefers-reduced-motion:reduce){
+    .loginbtn,.loginfield input,.logininputwrap svg{transition:none}
+    .loginbtn:hover:not(:disabled),.loginbtn:active:not(:disabled){transform:none}
+  }
   .loginbtn:disabled{opacity:.65;cursor:wait}
   .loginbtn:focus-visible{outline:3px solid #7b3ff2;outline-offset:2px}
   @media (min-width:700px){
-    .logincard{padding:13px 16px 12px}
-    .loginsub{margin-bottom:9px}
-    .loginfield{margin-bottom:8px}
-    .loginfield input{min-height:40px}
-    .loginbtn{min-height:42px}
+    .logincard{padding:18px 20px 16px}
+    .loginsub{margin-bottom:14px}
+    .loginfield{margin-bottom:11px}
+    .loginfield input{min-height:44px}
+    .loginbtn{min-height:46px}
   }
   @media (max-height:720px){
     .loginoverlay{gap:10px;padding-top:10px}
-    .logincard{padding:11px 14px 10px}
-    .loginsub{margin-bottom:8px}
-    .loginfield{margin-bottom:7px}
-    .loginfield input{min-height:40px}
-    .loginbtn{min-height:42px}
+    .logincard{padding:14px 16px 12px}
+    .logincard h1{font-size:23px}
+    .loginsub{margin-bottom:10px}
+    .loginfield{margin-bottom:8px}
+    .loginfield label{margin-bottom:4px}
+    .loginfield input{min-height:42px}
+    .loginbtn{min-height:44px}
   }
   /* ---------- "Not assigned user" popup ---------- */
   .loginpop{
@@ -1108,8 +1143,9 @@
   .loginpop[hidden]{display:none}
   .loginpopbox{
     width:100%;max-width:380px;text-align:center;
-    background:#fff;border-radius:20px;padding:30px 24px 24px;
-    box-shadow:0 18px 48px rgba(0,0,0,.45);
+    background:linear-gradient(165deg,rgba(255,255,255,.98),rgba(248,246,255,.95));
+    border:1px solid rgba(255,255,255,.8);border-radius:20px;padding:30px 24px 24px;
+    box-shadow:0 24px 56px rgba(20,10,60,.5),inset 0 1px 0 rgba(255,255,255,.95);
   }
   .loginpopmark{
     width:64px;height:64px;margin:0 auto 16px;border-radius:50%;
@@ -1121,8 +1157,16 @@
     min-width:160px;min-height:58px;padding:13px 34px;cursor:pointer;
     font:inherit;font-size:21px;font-weight:850;color:#fff;
     background:linear-gradient(105deg,#2f6bff 0%,#7b3ff2 52%,#e84393 100%);border:none;border-radius:999px;
+    box-shadow:0 10px 24px rgba(123,63,242,.42),inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
   }
-  .loginpopok:active{filter:brightness(.94)}
+  .loginpopok:hover{transform:translateY(-1px);filter:brightness(1.05);
+    box-shadow:0 14px 30px rgba(123,63,242,.48),inset 0 1px 0 rgba(255,255,255,.35)}
+  .loginpopok:active{transform:translateY(0);filter:brightness(.95)}
+  @media (prefers-reduced-motion:reduce){
+    .loginpopok{transition:none}
+    .loginpopok:hover,.loginpopok:active{transform:none}
+  }
   .loginpopok:focus-visible{outline:3px solid #7b3ff2;outline-offset:2px}
 </style>
 </head>
@@ -1136,12 +1180,18 @@
     <p class="loginsub">CPM Inventory Query</p>
     <div class="loginfield">
       <label for="loginUser">Username</label>
-      <input id="loginUser" name="username" type="text" autocomplete="username"
-             autocapitalize="none" autocorrect="off" spellcheck="false" required>
+      <div class="logininputwrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+        <input id="loginUser" name="username" type="text" autocomplete="username" placeholder="Enter username"
+               autocapitalize="none" autocorrect="off" spellcheck="false" required>
+      </div>
     </div>
     <div class="loginfield">
       <label for="loginPass">Password</label>
-      <input id="loginPass" name="password" type="password" autocomplete="current-password" required>
+      <div class="logininputwrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.4" fill="currentColor" stroke="none"/></svg>
+        <input id="loginPass" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required>
+      </div>
     </div>
     <button type="submit" class="loginbtn" id="loginBtn">Log in</button>
   </form>
