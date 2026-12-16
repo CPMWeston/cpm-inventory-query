@@ -414,7 +414,16 @@
     padding:10px 12px;font-family:inherit;min-height:64px}
   .tcard.active{border-color:var(--accent);background:var(--accent-soft)}
   .tcard .tmain{flex:1 1 auto;min-width:0}
-  .tcard .tno{font-size:29px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.15;overflow-wrap:anywhere}
+  .tcard .tno{font-size:29px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}
+  /* Capture transfer heading: one line only, sized to fit beside
+     the circled "?" at phone width. */
+  .panel h2.capture-title{white-space:nowrap;font-size:clamp(27px,8.2vw,36px)}
+  @media (max-width:560px){
+    .tcard{gap:8px;padding:10px}
+    .tcard .tno{font-size:26px}
+    .tcard button.tstep{font-size:15px;letter-spacing:.02em;padding:8px 10px;white-space:nowrap}
+    .tcard .tx{width:40px;height:40px}
+  }
   .tcard .tprog{font-size:23px;font-weight:700;color:var(--ink2);line-height:1.25}
   .tcard.active .tprog{color:var(--ink)}
   .tcard .tbar{height:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:5px}
@@ -535,8 +544,8 @@
        as soon as it is read, and on every autosave after. -->
   <div class="shortcut-overlay hidden" id="reportSourcePopup" role="dialog" aria-modal="true" aria-labelledby="reportSourceTitle">
     <div class="shortcut-sheet report-source-sheet">
-      <button class="screen-qbtn" type="button" data-guide-target="guideStep1" aria-label="Open the user guide — load report" aria-haspopup="dialog">?</button>
-      <h2 id="reportSourceTitle">Load report</h2>
+      <button class="screen-qbtn" type="button" data-guide-target="guideStep1" aria-label="Open the user guide — load transfer" aria-haspopup="dialog">?</button>
+      <h2 id="reportSourceTitle">Load transfer</h2>
       <div class="report-source-options">
         <button class="btn report-source-btn" id="btnReportTakePhoto" type="button"><span>Take photo</span></button>
         <button class="btn report-source-btn" id="btnReportUploadPhoto" type="button"><span>Select photo from gallery</span></button>
@@ -568,8 +577,8 @@
 
   <!-- ============ STEP 1 : CAPTURE SHIPPING REPORT ============ -->
   <section class="panel" id="panel1">
-    <button class="screen-qbtn" type="button" data-guide-target="guideStep1" aria-label="Open the user guide — capture the report" aria-haspopup="dialog">?</button>
-    <h2>Capture the report</h2>
+    <button class="screen-qbtn" type="button" data-guide-target="guideStep1" aria-label="Open the user guide — capture transfer" aria-haspopup="dialog">?</button>
+    <h2 class="capture-title">Capture transfer</h2>
     <div class="cambox" id="cambox1">
       <span class="live-dot">● CAMERA</span>
       <video id="video1" class="noir" playsinline muted autoplay></video>
@@ -797,12 +806,12 @@
     </ul>
 
     <h3>Process flow — start to finish</h3>
-    <div class="flow" role="img" aria-label="Process flow: Start, then Step 1 capture the report, Step 2 read the skid IDs, Step 3 finish and save, then Done. If you stop halfway, resume later from the saved file and it picks up on Step 2.">
+    <div class="flow" role="img" aria-label="Process flow: Start, then Step 1 capture transfer, Step 2 read the skid IDs, Step 3 finish and save, then Done. If you stop halfway, resume later from the saved file and it picks up on Step 2.">
       <div class="fstart">START</div>
       <div class="farrow" aria-hidden="true">↓</div>
       <div class="fnode">
-        <h4>Step 1 — Capture the report</h4>
-        <p>Tap the live camera screen to photograph the report. For a long report, tap <b>4 times, top to bottom</b> — the 4th tap merges the close-up sections and reads them by OCR automatically. Or tap the transfer card's blue <b>REPORT</b> button and choose <b>Take photo</b>, <b>Select photo from gallery</b>, or <b>Choose a file</b> — Choose a file lists the shared transfers by transfer number, tap one to load it. A report you read is uploaded to that shared list by its transfer number right away.</p>
+        <h4>Step 1 — Capture transfer</h4>
+        <p>Tap the live camera screen to photograph the report. For a long report, tap <b>4 times, top to bottom</b> — the 4th tap merges the close-up sections and reads them by OCR automatically. Or tap the transfer card's blue <b>LOAD TRANSFER</b> button and choose <b>Take photo</b>, <b>Select photo from gallery</b>, or <b>Choose a file</b> — Choose a file lists the shared transfers by transfer number, tap one to load it. A report you read is uploaded to that shared list by its transfer number right away.</p>
         <p>Then check the <b>transfer number, ship date and warehouses</b>, and set <b>Door, Reefer and Trailer</b>.</p>
       </div>
       <div class="farrow" aria-hidden="true">↓</div>
@@ -830,18 +839,18 @@
 
     <h3 id="guideHeader">Header — door, trailer, reefer &amp; loading totals</h3>
     <p>Tap <b>&#8249; Menu</b> at the top of the header to go back to the <b>CPM main menu</b> — it stays visible on every step.</p>
-    <p>Your <b>login username</b> is the loader — log in on the CPM main menu first and it carries over here by itself. The username is <b>not displayed</b> in the header, but it is saved with every progress and autosave, and re-stamped onto a transfer whenever you open, switch to, resume or start loading it, so loading monitoring groups it under your name right away — several usernames loading several transfer numbers each show side by side there, and each card in <b>Open transfers</b> names its loader. A recorded username is never overwritten by <b>Unknown</b>. With no login, the app asks for your username once when loading starts, and every open transfer regroups under it at once.</p>
+    <p>Your <b>login username</b> is the loader — log in on the CPM main menu first and it carries over here by itself. The username is <b>not displayed</b> in the header, but it is saved with every progress and autosave, and re-stamped onto a transfer whenever you open, switch to, resume or start loading it, so loading monitoring groups it under your name right away — several usernames loading several transfer numbers each show side by side there. Cards in <b>Open transfers</b> show the transfer number only — no loader name or other detail text on the card; that information is in this guide and in the loader log. A recorded username is never overwritten by <b>Unknown</b>. With no login, the app asks for your username once when loading starts, and every open transfer regroups under it at once.</p>
     <p><b>Loader handover guide:</b> If the first loader cannot continue and another username continues loading the same transfer, the transfer keeps a <b>loader log</b> — each loader's username, the time they started or continued, how many skids and cases that loader loaded, and who they handed over to.</p>
     <p>The <b>current loader is always the latest username</b> — the loader who most recently loaded a skid. The log shows on the Read step, is saved in every autosave and shared copy, and is printed in the finish report.</p>
     <p>The header under <b>TRANSFER VERIFICATION</b> holds the dock details for the transfer on screen. The <b>transfer number</b> shows big on one line under the <b>Transfer</b> chip, on the left — it reads <b>—</b> until a report is read. Type the dock numbers straight into their chips at the top — the values sit right-aligned in each chip. <b>Door</b> takes a 2-digit number, <b>Trailer</b> a 3-digit number, and <b>Reefer</b> a 2-digit number with <b>°F</b> always shown after it (type just the digits, the °F is already there). They stay visible on every step, belong to that transfer only, and are saved with it (autosave, resume and the finished file all carry them, and the Finish sheet shows them).</p>
-    <p>Under them the header shows the live totals for that transfer: <b>Skids loaded</b> (loaded / on the report) and <b>Cases loaded</b> (loaded cases / total cases), plus a <b>loading progress</b> bar with its percentage. Each card in <b>Open transfers</b> has its own status bar too, with that transfer's skids loaded, cases loaded, percentage, and its door / trailer / reefer when they are set — so every open transfer's progress is visible at a glance.</p>
+    <p>Under them the header shows the live totals for that transfer: <b>Skids loaded</b> (loaded / on the report) and <b>Cases loaded</b> (loaded cases / total cases), plus a <b>loading progress</b> bar with its percentage. Each card in <b>Open transfers</b> shows that transfer's number only (— before a report is read) with its <b>LOAD TRANSFER</b> button and a progress bar once skids are on it — no detail text on the card. The header above shows the on-screen transfer's skids loaded, cases loaded and percentage.</p>
 
-    <h3 id="guideStep1">Step 1 — Capture the report</h3>
+    <h3 id="guideStep1">Step 1 — Capture transfer</h3>
     <ol>
       <li>Tap the camera box to open the camera. The <b>Transfer # prints at the top-left corner</b> of the report — it is read from the first (top) section, so keep it inside that first shot.</li>
       <li>Use the zoom (.5 / 1× / 2 / 3, or the Fine slider) so the print fills the frame. The report is captured in <b>4 close-up sections</b> — there is no button to start it: fill the frame with the <b>top</b> of the report and <b>tap the camera screen</b>, and that tap saves section 1 at once (no photo to OK, the camera stays live). Move down a little each tap, overlapping a row or two, and tap again for each next section, top to bottom. A bar under the camera counts the sections as you go; its <b>Cancel</b> stops early and keeps the sections already taken.</li>
-      <li>After the <b>4th tap</b> the app <b>merges all 4 photos and reads them by itself</b> — the process continues on its own, and there is no Read button. A row read twice is merged, not doubled — close-ups stay sharp where one whole-page photo would read blurry. You can also pick <b>2 to 4 close-up photos</b> at once with <b>REPORT → Select photo from gallery</b> — they read together the same way, by themselves.</li>
-      <li>No paper copy? Tap <b>REPORT</b> on the transfer card: <b>Take photo</b> opens the report camera, <b>Select photo from gallery</b> picks a photo of the report, and <b>Choose a file</b> lists the shared transfers by transfer number — tap one to load it with its loaded progress. A report read from a photo is uploaded to that shared list by transfer number as soon as it is read, so the team can pick it under Choose a file on any phone.</li>
+      <li>After the <b>4th tap</b> the app <b>merges all 4 photos and reads them by itself</b> — the process continues on its own, and there is no Read button. A row read twice is merged, not doubled — close-ups stay sharp where one whole-page photo would read blurry. You can also pick <b>2 to 4 close-up photos</b> at once with <b>LOAD TRANSFER → Select photo from gallery</b> — they read together the same way, by themselves.</li>
+      <li>No paper copy? Tap <b>LOAD TRANSFER</b> on the transfer card: <b>Take photo</b> opens the report camera, <b>Select photo from gallery</b> picks a photo of the report, and <b>Choose a file</b> lists the shared transfers by transfer number — tap one to load it with its loaded progress. A report read from a photo is uploaded to that shared list by transfer number as soon as it is read, so the team can pick it under Choose a file on any phone.</li>
       <li>Check the result: transfer number, ship date, warehouses, and every skid row (PID, best-before, qty). Fix anything wrong by tapping the field, add a missing row with <b>+ Add row</b>, then tap <b>Start Loading</b>.</li>
       <li>Fill in the header chips for this load — <b>Door</b>, <b>Trailer</b> and <b>Reefer</b> temp setting — before or while you load. The header's <b>Skids loaded</b> and <b>Cases loaded</b> totals and its status bar update by themselves as skids are marked loaded.</li>
     </ol>
@@ -866,7 +875,7 @@
     </ol>
 
     <h3 id="guideMulti">More than one transfer at once</h3>
-    <p>Tap <b>+ Add transfer</b> to open another one. Each open transfer keeps its own report, skids, loaded progress, and its own door, trailer and reefer setting — the header chips swap to the transfer you switch to, and each card shows its own loading status bar with its skids and cases loaded. Tap its card in the <b>Open transfers</b> bar to switch, and the <b>×</b> on a card closes only that transfer.</p>
+    <p>Tap <b>+ Add transfer</b> to open another one. Each open transfer keeps its own report, skids, loaded progress, and its own door, trailer and reefer setting — the header chips swap to the transfer you switch to, and each card shows its transfer number only, with a progress bar once loading starts — no detail text on the card. Tap its card in the <b>Open transfers</b> bar to switch, and the <b>×</b> on a card closes only that transfer.</p>
     <p><b>You do not need to switch before reading a skid.</b> When several transfers are open — for example, several transfers loading into one trailer — every skid read (camera, typing or voice) <b>checks all open transfers at once</b>. If the skid is on one of them, it is marked loaded in <b>that</b> transfer, the banner shows its number (<b>“Loaded — Transfer 2100894”</b>, or <b>“ALREADY LOADED — Transfer …”</b> if it was already counted there), and the verdict sound plays as always. That transfer's progress and autosave update right away, even while another transfer is on screen. If the skid is on none of the open transfers, it is rejected as before. If the last skid of a transfer that is <b>not</b> on screen is loaded this way, its card simply shows it complete — the finish sheet only opens by itself for the transfer on screen.</p>
 
     <h3 id="guideResume">Autosave, save progress &amp; resume</h3>
@@ -882,7 +891,7 @@
 
     <h3 id="guideGood">Good to know</h3>
     <ul>
-      <li>Your transfer <b>files</b> save into your own Files app. Worked transfers also save to the shared list by transfer number — the skid list, loaded progress and report text — so they list under <b>REPORT → Choose a file</b> for the team and can be loaded from there on any phone. Loading progress is also shared automatically with the <b>Transfer Loading Monitor</b> so a supervisor can follow the load live.</li>
+      <li>Your transfer <b>files</b> save into your own Files app. Worked transfers also save to the shared list by transfer number — the skid list, loaded progress and report text — so they list under <b>LOAD TRANSFER → Choose a file</b> for the team and can be loaded from there on any phone. Loading progress is also shared automatically with the <b>Transfer Loading Monitor</b> so a supervisor can follow the load live.</li>
       <li>Allow <b>camera</b> access when the phone asks (and the <b>microphone</b>, if you want voice input).</li>
     </ul>
 
@@ -1383,23 +1392,19 @@ function renderTransferList(){
     card.setAttribute("tabindex","0");
     card.setAttribute("aria-label","Switch to transfer "+(no||"new"));
     var pct=c.total? Math.round(c.loaded/c.total*100):0;
-    var dockBits=["Loader "+effectiveLoaderName(t)];
-    var cardLog=loaderLogFor(t);
-    if(cardLog.length>1) dockBits.push(cardLog.length+" loaders in log");
-    var dDoor= isActive? state.door : (t.door||"");
-    var dTrailer= isActive? state.trailer : (t.trailer||"");
-    var dReefer= isActive? state.reefer : (t.reefer||"");
-    if(dDoor) dockBits.push("Door "+dDoor);
-    if(dTrailer) dockBits.push("Trailer "+dTrailer);
-    if(dReefer) dockBits.push("Reefer "+dReefer);
+    /* Clean card, one line: the transfer number only (— before a
+       report is read), the LOAD TRANSFER button, and ×. No detail
+       or instruction text on the card — loader, progress counts
+       and dock details are explained in the user guide (?) only;
+       the header shows the on-screen transfer's totals. A thin
+       progress bar under the number is the only extra, once
+       skids are on the transfer. */
     card.innerHTML='<div class="tmain">'+
-      '<div class="tno">'+(no? "Transfer "+esc(no) : "New transfer")+'</div>'+
-      '<div class="tprog">'+(c.total? c.loaded+" of "+c.total+" skids loaded · "+c.loadedCases+" of "+c.totalCases+" cases · "+pct+"%" : "No report read yet")+'</div>'+
-      (dockBits.length? '<div class="tprog">'+esc(dockBits.join(" · "))+'</div>' : "")+
+      '<div class="tno">'+(no? esc(no) : "—")+'</div>'+
       (c.total? '<div class="tbar"><i style="width:'+pct+'%"></i></div>' : "")+
       '</div>'+
       (stepLbl==="Report"
-        ? '<button class="tstep report-btn" type="button" aria-haspopup="dialog" aria-label="Load report for transfer '+(no||"new")+'">Report</button>'
+        ? '<button class="tstep report-btn" type="button" aria-haspopup="dialog" aria-label="Load transfer '+(no||"new")+'">Load transfer</button>'
         : '<span class="tstep">'+esc(stepLbl)+'</span>')+
       '<button class="tx" type="button" aria-label="Close transfer '+(no||"new")+'">×</button>';
     card.addEventListener("click",function(){ switchToTransfer(t.id); });
@@ -3942,7 +3947,7 @@ function shareCapture(){
       savedAt:new Date().toISOString(), skids:rows };
     files.push(new File([JSON.stringify(data,null,2)],"transfer-"+(no||"capture")+".json",{type:"application/json"}));
   }
-  if(!files.length){ toast("Capture the report first"); return; }
+  if(!files.length){ toast("Capture transfer first"); return; }
   navigator.share({files:files, title:"Transfer "+(no||"")}).catch(function(){});
 }
 if(shareFilesOK()) $("btnShareReport").classList.remove("hidden");
