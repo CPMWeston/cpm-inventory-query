@@ -806,9 +806,6 @@
   .racklegend .sw.none{background:var(--rack-none)}
   /* One continuous bay row: level labels stay fixed on the left while
      the bays swipe left / right inside the box, bay numbers running
-     continuously (no stacked blocks of 7). */
-  .rackswipehint{
-    font-size:14.5px;font-weight:600;color:var(--ink-2);margin-top:12px;line-height:1.35;
   }
   /* The layer/depth labels live OUTSIDE the swipeable bay strip, in a
      fixed-width column that can neither shrink nor scroll, so Top /
@@ -1281,56 +1278,56 @@
       </a>
       <a class="menucard" href="https://cpmweston.github.io/cpm-inventory-query/monitoring.html" target="_blank" rel="noopener">
         <span class="micon mi-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2"/></svg></span>
-        <span class="mtext"><span class="mtitle">Load Transfer Monitoring</span>
-        <span class="msub">Supervisor view — loaders &amp; transfer progress</span></span>
+        <span class="mtext"><span class="mtitle">Load Transfer Monitoring</span></span>
+
         <span class="mchev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
       </a>
       <div class="srcswitch" role="group" aria-label="Inventory source">
         <button type="button" class="srcitem active" data-srcwrap="wh20" data-src="wh20"
                 aria-haspopup="dialog" aria-label="Warehouse 20 — open saved reports">
-          <span class="srcbtn">Warehouse 20<span id="wh20Date">Latest · 13 Dec 2026</span></span>
+          <span class="srcbtn">Warehouse 20</span>
           <span class="srcup" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M6.5 9.5L12 4l5.5 5.5"/><path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11A2.5 2.5 0 0 0 20 18.5V17"/></svg></span>
         </button>
         <button type="button" class="srcitem" data-srcwrap="adv" data-src="adv"
                 aria-haspopup="dialog" aria-label="WH48 — open saved reports">
-          <span class="srcbtn">WH48<span id="advDate">27 Nov 2026</span></span>
+          <span class="srcbtn">WH48</span>
           <span class="srcup" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M6.5 9.5L12 4l5.5 5.5"/><path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11A2.5 2.5 0 0 0 20 18.5V17"/></svg></span>
         </button>
       </div>
       <button type="button" class="menucard" id="menuSearch">
         <span class="micon mi-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
-        <span class="mtext"><span class="mtitle">Search inventory</span>
-        <span class="msub"><span id="msSkids">3,328</span> skids · <span id="msSkus">399</span> SKUs in the latest report</span></span>
+        <span class="mtext"><span class="mtitle">Search inventory</span></span>
+
         <span class="mchev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
       </button>
       <button type="button" class="menucard" id="menuFast">
         <span class="micon mi-orange"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span>
-        <span class="mtext"><span class="mtitle">Fast-moving SKUs</span>
-        <span class="msub">Fast-moving by 2026 outbound movement (Issues + XFER Out)</span></span>
+        <span class="mtext"><span class="mtitle">Fast-moving SKUs</span></span>
+
         <span class="mchev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
       </button>
       <button type="button" class="menucard" id="menuEmpty">
         <span class="micon mi-teal"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.5" y="5" width="2" height="14" rx="0.6"/><rect x="7.3" y="5" width="1.2" height="14"/><rect x="10.3" y="5" width="2.6" height="14" rx="0.6"/><rect x="14.8" y="5" width="1.2" height="14"/><rect x="17.8" y="5" width="2" height="14" rx="0.6"/></svg></span>
-        <span class="mtext"><span class="mtitle">Empty locations</span>
-        <span class="msub" id="msEmpty">895 open slots · 262 Cooler · 633 Freezer</span></span>
+        <span class="mtext"><span class="mtitle">Empty locations</span></span>
+
         <span class="mchev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
       </button>
       <button type="button" class="menucard" id="menuHeld">
         <span class="micon mi-pink"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg></span>
-        <span class="mtext"><span class="mtitle">On hold</span>
-        <span class="msub" id="msHeld">309 skids on hold in the latest report</span></span>
+        <span class="mtext"><span class="mtitle">On hold</span></span>
+
         <span class="mchev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
       </button>
       <button type="button" class="menucard" id="menuMissing">
         <span class="micon mi-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.4"/></svg></span>
-        <span class="mtext"><span class="mtitle">SEARCH MISSING SKID</span>
-        <span class="msub">Live camera reads labels — finds missing skids, PDF report</span></span>
+        <span class="mtext"><span class="mtitle">SEARCH MISSING SKID</span></span>
+
         <span class="mchev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
       </button>
       <button type="button" class="menucard" id="menuLoc">
         <span class="micon mi-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
-        <span class="mtext"><span class="mtitle">Browse by location</span>
-        <span class="msub">Cooler, Freezer &amp; CUA — area, aisle, level, position</span></span>
+        <span class="mtext"><span class="mtitle">Browse by location</span></span>
+
         <span class="mchev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
       </button>
     </nav>
@@ -1432,30 +1429,12 @@
             <option value="">Choose an aisle first…</option>
           </select>
         </div>
-        <p class="locnote" id="locNote">Pick Cooler, Freezer or CUA first, then an aisle — the last bar lists that aisle's locations to pick from.</p>
       </div>
     </form>
   </section>
 
   <main id="results" aria-live="polite"></main>
 
-  <footer>
-    <p id="aboutData"><strong>About this data.</strong> Snapshots, not live — two separate reports, each searched
-    on its own — pick Warehouse 20 or WH48 in the main menu — never combined: Warehouse 20 (latest, 13 Dec 2026,
-    3,328 skids) and WH48 (WH48 Inventory IN and OUT, 27 Nov 2026, 6,959 pallets). The
-    same pallet ID can appear in both reports with different quantities and dates — the result
-    always comes from the source you picked. Product details (full description, shelf life in
-    days, Mode) come from the inventory master database (8,952 SKUs). Best-before: Warehouse 20
-    has it on file for 1,012 of its 3,328 skids; the rest were reported by lot, so
-    the lot is shown instead; WH48 has it for every pallet (from its ExpiryDate). The WH48 file has no locations and no hold status — its Location shows — and
-    its hold shows as not in file, never as available or on hold; its First and Last dates are shown
-    instead. Skids are shown oldest to newest by best-before date, with skids that have
-    no best-before last. TI-HI is the full-pallet reference (403 SKUs): cases per layer × layers per
-    pallet. A skid that is not in the selected report returns “not found” for that source. Empty
-    locations are the Warehouse 20 report's own empty list from the 13 Dec 2026 snapshot — 895
-    slots (262 Cooler, 633 Freezer). Each empty slot is a bay × Top / Middle / Floor × Front / Back slot with no skid on it;
-    CUA is a single bulk location, not rack slots, so it does not appear on the empty list.</p>
-  </footer>
   </div>
 
 
@@ -1478,14 +1457,12 @@
         <h2 class="uptitle" id="dirTitle">Saved reports</h2>
         <button type="button" class="helpbtn qbtn qbtn-light" data-guide="guide-reports" aria-label="User guide — warehouse reports" title="User guide">?</button>
       </div>
-      <p class="upsub" id="dirSub">Saved reports — tap one to load it.</p>
       <div id="dirBody" aria-live="polite"></div>
       <div class="dirupload">
         <label class="diruplabel" for="uploadInput" id="dirUploadLabel">Upload new report file</label>
         <input type="file" id="uploadInput" class="dirfileinput" multiple
                accept=".pdf,.xlsx,.xls,.csv,.json,.txt,.docx,.zip,application/pdf"
                aria-label="Upload new report file">
-        <p class="upsub" id="dirUploadNote">PDF, Excel, CSV, JSON, TXT, Word or ZIP — you can pick more than one file.</p>
       </div>
       <button type="button" class="dirsearch" id="dirSearch">Search Warehouse 20</button>
       <div class="upactions">
@@ -1615,17 +1592,6 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
         "<span><b>" + fmtN(EMPTY.length) + "</b> " +
         (emptyMissing("Cooler") && !msCool ? "Freezer " : emptyMissing("Freezer") && !msFrz ? "Cooler " : "") +
         "empty locations</span>" : "");
-    document.getElementById("msSkids").textContent = fmtN(INV.length);
-    document.getElementById("msSkus").textContent = fmtN(Object.keys(skuCount).length);
-    var msMissing = SOURCES.wh20.emptyMissingSections || [];
-    document.getElementById("msEmpty").textContent =
-      fmtN(typeof EMPTY !== "undefined" && EMPTY ? EMPTY.length : 0) + " open slots · " +
-      (msMissing.length ?
-        [msCool ? fmtN(msCool) + " Cooler" : "", msFrz ? fmtN(msFrz) + " Freezer" : ""]
-          .filter(Boolean).join(" · ") +
-        " · " + msMissing.join("/") + " list not included" :
-        fmtN(msCool) + " Cooler · " + fmtN(msFrz) + " Freezer");
-    document.getElementById("msHeld").textContent = fmtN(heldCount) + " skids on hold in the latest report";
   }
   renderHomeStats();
 
@@ -1948,10 +1914,10 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
     locLevelEl.disabled = !rack;
     locSideEl.disabled = !rack;
     if(!rack){ locLevelEl.value = ""; locSideEl.value = ""; }
-    if(!a) locNoteEl.textContent = locNoteDefault();
-    else if(rack) locNoteEl.textContent = "Aisle " + a.label + " (" + a.sec + ", Warehouse " + a.wh + ") — narrow by Top, Middle (Mid) or Floor and Front or Back, or pick the exact location.";
-    else if(a.sec === "CUA") locNoteEl.textContent = "CUA has one location — pick it in the last bar.";
-    else locNoteEl.textContent = "Aisle " + a.label + " (" + a.sec + ", Warehouse " + a.wh + ") — these are bay codes, so Top / Middle / Floor and Front / Back do not apply; pick the exact location.";
+    if(locNoteEl && !a) if(locNoteEl) locNoteEl.textContent = locNoteDefault();
+    else if(locNoteEl && rack) locNoteEl.textContent = "Aisle " + a.label + " (" + a.sec + ", Warehouse " + a.wh + ") — narrow by Top, Middle (Mid) or Floor and Front or Back, or pick the exact location.";
+    else if(locNoteEl && a.sec === "CUA") locNoteEl.textContent = "CUA has one location — pick it in the last bar.";
+    else if(locNoteEl) locNoteEl.textContent = "Aisle " + a.label + " (" + a.sec + ", Warehouse " + a.wh + ") — these are bay codes, so Top / Middle / Floor and Front / Back do not apply; pick the exact location.";
   }
   function fillLocations(){
     var a = currentAisle(), lvl = locLevelEl.value, side = locSideEl.value;
@@ -2684,6 +2650,7 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
     return "<div class='startstate'>" +
       "<h3 id='guide-menu'>Main menu — the circled ? button</h3><ul>" +
       "<li>Every screen and sub-screen has a small circled <b>?</b> at the <b>upper right corner</b>. Tap it for this guide — it opens at the section for the screen you are on. Tap the guide's <b>×</b>, or tap outside the guide, to close it and go back to that screen.</li>" +
+      "<li>Commands show their name only \u2014 no details or instructions on the screens. Every guide and instruction is here in this user guide, behind the circled <b>?</b>.</li>" +
       "<li>Main menu cards: <b>Transfer</b> and <b>Load Transfer Monitoring</b> open those apps. <b>Warehouse 20</b> / <b>WH48</b> open that warehouse's saved reports. <b>Search inventory</b>, <b>Fast-moving SKUs</b>, <b>Empty locations</b>, <b>On hold</b> and <b>Browse by location</b> open Search already set up for that job. <b>SEARCH MISSING SKID</b> opens the camera scanner. <b>Scan barcode to begin</b> opens Search ready for a scanned or typed code. In Search, <b>‹ Menu</b> brings you back to the main menu.</li>" +
       "</ul>" +
       "<h3 id='guide-login'>1. Login</h3><ul>" +
@@ -2698,6 +2665,8 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
       "<li>Tap a <b>report date</b> in the directory to load that report and go to Search. To search the report already loaded, tap <b>Search Warehouse 20</b> or <b>Search WH48</b> in the directory.</li>" +
       "<li>Tap <b>Upload new report file</b> below the saved reports to add a new report for that warehouse. You can pick more than one PDF, Excel, CSV, JSON, TXT, Word or ZIP file; check the confirmation summary before you tap <b>Replace</b>.</li>" +
       "<li>Warehouse 20 and WH48 are separate reports and are never combined. WH48 has no rack locations and no hold status in its file.</li>" +
+      "<li><b>About the data:</b> the reports are snapshots, not live. The same pallet ID can appear in both reports with different quantities and dates \u2014 results always come from the source you picked. Product details (full description, shelf life in days, Mode) come from the inventory master database. Where Warehouse 20 has no best-before on file for a skid, its lot is shown instead; WH48 best-before comes from its ExpiryDate, and WH48 shows its First and Last dates. Skids are shown oldest to newest by best-before, with no-best-before skids last. <b>TI-HI</b> is the full-pallet reference: cases per layer \u00d7 layers per pallet. A skid not in the selected report returns \u201cnot found\u201d for that source.</li>" +
+      "<li><b>Empty locations</b> are the Warehouse 20 report's own empty list: each empty slot is a bay \u00d7 Top / Middle / Floor \u00d7 Front / Back slot with no skid on it (double-depth racking \u2014 each level shows its Back slot above its Front slot). CUA is a single bulk location, not rack slots, so it does not appear on the empty list.</li>" +
       "</ul>" +
       "<h3 id='guide-search'>3. Search inventory</h3><ul>" +
       "<li><b>SKU</b> — every skid of that product, oldest to newest best-before; skids with no best-before are last.</li>" +
@@ -2730,7 +2699,7 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
       "<li><b>SHORT-DATED</b> — SL Left is below Min to DC (Sales SL is negative), so the skid is already under the DC minimum. A <b>—</b> means the value is not on file or the skid has no best-before date, so short-dated cannot be checked for it.</li>" +
       "</ul>" +
       "<h3 id='guide-fast'>7. Fast-moving SKUs</h3><ul>" +
-      "<li><b>Fast-moving SKUs</b> are ranked highest to lowest by <b>2026 outbound movement</b> — Issues + XFER Out. Tap a SKU to see its skids.</li>" +
+      "<li><b>Fast-moving SKUs</b> are ranked highest to lowest by <b>2026 outbound movement</b> — abs(Issues) + abs(XFER Out) from the Warehouse 20 Inventory Movement Report, 01 Jan–30 Dec 2026. If movement data is missing, the list is ranked by cases on hand instead. Tap a SKU to see its skids.</li>" +
       "<li>SKU results also show the <b>Movement 2026</b> line: Opening, Issues, Receipts, XFER In, XFER Out, Production and Closing.</li>" +
       "</ul>" +
       "<h3 id='guide-transfer'>8. Transfer</h3><ul>" +
@@ -2855,9 +2824,6 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
       html += "<p class='rackstats'><b>" + fmtN(frontEmpty) + "</b> empty Front · " +
         "no Back slots in this aisle in the report</p>";
     }
-    html += "<p class='rackstats'>Bay <b>1</b> starts at the <b>" +
-      (bayOneLeft ? "left" : "right") + "</b> in this aisle — bay numbers increase " +
-      (bayOneLeft ? "left to right" : "right to left") + ".</p>";
     html += "<div class='racklegend'>" +
       "<span><span class='sw empty'></span>Empty</span>" +
       (filtered ? "<span><span class='sw empty other'></span>Empty, outside your filter</span>" : "") +
@@ -2873,10 +2839,6 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
        scroll through the bay numbers continuously, with the
        Top / Middle / Floor Front / Back labels fixed on the left. */
     var displayBays = bayOneLeft ? allBays : allBays.slice().reverse();
-    if(displayBays.length > 6){
-      html += "<p class='rackswipehint'>↔ Swipe left / right — bays run continuously from " +
-        displayBays[0] + " to " + displayBays[displayBays.length - 1] + ".</p>";
-    }
     var labelsHtml = "<div class='racklabels' aria-hidden='true'>" +
       "<div class='racklabelrow rackbaylabel'><span class='rackrowlabel'>Bay</span></div>";
     var cellsHtml = "<div class='rackblock' style='--cols:" + displayBays.length + "'>";
@@ -2914,8 +2876,7 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
       "<div class='rackscroll' tabindex='0' role='region' aria-label='Aisle " + esc(aisle) +
       " bays " + displayBays[0] + " to " + displayBays[displayBays.length - 1] +
       ", swipe left or right to scroll bays'>" + cellsHtml + "</div></div>";
-    html += "<div class='rackdetail' id='rackDetail'>Tap a slot for its location. " +
-      "Green ○ is empty; Front is the aisle side and Back is the slot behind it.</div>";
+    html += "<div class='rackdetail' id='rackDetail'></div>";
     html += "</section>";
     return html;
   }
@@ -3048,10 +3009,7 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
       (aisleHits.length === 1 ? "" : "s") + " · <b>" + fmtN(aisleCases) + "</b> cases in this aisle" +
       (aisles.length > 1 ? " · " + fmtN(sorted.length - nonRackN) + " in the racking across " +
         fmtN(aisles.length) + " aisles" : "") +
-      ". Tap a highlighted slot for its skid ID, cases, best-before and hold.</p>";
-    html += "<p class='rackstats'>Bay <b>1</b> starts at the <b>" +
-      (bayOneLeft ? "left" : "right") + "</b> in this aisle — bay numbers increase " +
-      (bayOneLeft ? "left to right" : "right to left") + ".</p>";
+      ".</p>";
     html += "<div class='racklegend'>" +
       "<span><span class='sw hit'></span>Your skid — number is its cases</span>" +
       "<span><span class='sw empty'></span>Empty</span>" +
@@ -3060,10 +3018,6 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
     var levels = ["Top", "Middle", "Floor"];
     var sides = hasBack ? ["Back", "Front"] : ["Front"];
     var displayBays = bayOneLeft ? allBays : allBays.slice().reverse();
-    if(displayBays.length > 6){
-      html += "<p class='rackswipehint'>↔ Swipe left / right — bays run continuously from " +
-        displayBays[0] + " to " + displayBays[displayBays.length - 1] + ".</p>";
-    }
     var oldestLoc = aisleHits[0][F.loc];
     var labelsHtml = "<div class='racklabels' aria-hidden='true'>" +
       "<div class='racklabelrow rackbaylabel'><span class='rackrowlabel'>Bay</span></div>";
@@ -3174,24 +3128,7 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
       (hits.length === 1 ? "" : "s") + " · no skid in the latest report</p>";
     var allCool = 0, allFrz = 0;
     EMPTY.forEach(function(x){ if(x.sec === "Cooler") allCool++; else if(x.sec === "Freezer") allFrz++; });
-    if(emptyView === "rack"){
-      html += "<p class='defnote'>Double-depth racking as of " + esc(SOURCES.wh20.dateLabel) +
-        " — pick an aisle; each level shows its Back slot above its Front slot." +
-        (emptyMissingNote() ? " " + emptyMissingNote() + "." : "") + "</p>";
-    } else if(emptyMissingNote()){
-      html += "<p class='defnote'>These are the " +
-        (allFrz && !allCool ? "Freezer " : allCool && !allFrz ? "Cooler " : "") +
-        "empty slots for Warehouse 20 as of " + esc(SOURCES.wh20.dateLabel) + " — " +
-        fmtN(EMPTY.length) + " empty slots in total, each a bay × " +
-        "level (Top / Middle / Floor) × Front / Back position with no skid on it. " +
-        emptyMissingNote() + ". CUA is one bulk location, so it is not on the list.</p>";
-    } else {
-      html += "<p class='defnote'>These are the empty slots for Warehouse 20 as of " +
-        esc(SOURCES.wh20.dateLabel) + " — " + fmtN(EMPTY.length) + " empty slots in total (" +
-        fmtN(allCool) + " Cooler, " + fmtN(allFrz) + " Freezer), each a bay × " +
-        "level (Top / Middle / Floor) × Front / Back position with no skid on it. CUA is one bulk " +
-        "location, so it is not on the list.</p>";
-    }
+    if(emptyMissingNote()) html += "<p class='defnote'>" + esc(emptyMissingNote()) + ".</p>";
     html += emptyToggleHtml();
     if(emptyView === "rack"){
       html += rackViewHtml(hits, perAisle);
@@ -3363,13 +3300,7 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
       });
     }
     var shown = Math.min(fastShow, rows.length);
-    var html = "<p class='summaryline'><b>" + esc(label) + "</b></p>" +
-      "<p class='defnote'>" + (hasMovement
-        ? "Ranked highest to lowest by abs(Issues) + abs(XFER Out) from the Warehouse 20 " +
-          "Inventory Movement Report, 01 Jan–30 Dec 2026. Tap a SKU to see its skids " +
-          "in the latest report (13 Dec 2026)."
-        : "Movement data is missing, so this is ranked by cases on hand in the latest report.") +
-      " Showing " + fmtN(shown) + " of " + fmtN(rows.length) + " SKUs.</p>";
+  var html = "<p class='summaryline'><b>" + esc(label) + "</b> \u00b7 Showing " + fmtN(shown) + " of " + fmtN(rows.length) + " SKUs</p>";
     html += "<h3 class='tabletitle'>" + esc(label) + "</h3>" +
       "<div class='tablecard'><table class='invtable'><thead><tr>" +
       "<th>Rank</th><th>SKU</th><th class='num'>" +
@@ -3876,9 +3807,9 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
     uploadKey = dirKey;
     uploadInput.value = "";
     dirTitleEl.textContent = sourceName(dirKey) + " reports";
-    dirSubEl.textContent = "Saved reports for " + sourceName(dirKey) +
+    if(dirSubEl) dirSubEl.textContent = "Saved reports for " + sourceName(dirKey) +
       " — tap one to load it.";
-    dirUploadNote.textContent = "For " + sourceName(dirKey) +
+    if(dirUploadNote) dirUploadNote.textContent = "For " + sourceName(dirKey) +
       " · PDF, Excel, CSV, JSON, TXT, Word or ZIP — you can pick more than one file.";
     dirSearchBtn.textContent = "Search " + sourceName(dirKey);
     dirOverlay.hidden = false;
@@ -4973,9 +4904,6 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
       a.groupSub = "Snapshot · " + a.dateLabel;
       a.notFound = "the WH48 report of " + a.dateLabel + " —";
     }
-    document.getElementById("wh20Date").textContent = "Latest · " + w.dateLabel;
-    document.getElementById("advDate").textContent =
-      (a.uploaded ? "Latest · " : "") + a.dateLabel;
     document.getElementById("homeSub").textContent = "Latest report · " + w.dateLabel;
     document.getElementById("svKicker").textContent = SRC.kicker;
     document.getElementById("svSub").textContent = SRC.sub;
@@ -4988,7 +4916,7 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
     var aHoldKnown = ADV.some(function(r){ return r[F.held] !== null; });
     var cool = 0, frz = 0;
     EMPTY.forEach(function(s){ if(s.sec === "Cooler") cool++; else if(s.sec === "Freezer") frz++; });
-    document.getElementById("aboutData").innerHTML =
+    var aboutEl=document.getElementById("aboutData"); if(aboutEl) aboutEl.innerHTML =
       "<strong>About this data.</strong> Snapshots, not live — two separate reports, each " +
       "searched on its own — pick Warehouse 20 or WH48 in the main menu — never combined: Warehouse 20 " +
       "(latest, " + esc(w.dateLabel) + ", " + fmtN(INV.length) + " skids) and WH48 (" +
@@ -5295,13 +5223,12 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
       <video id="msVideo" playsinline muted autoplay></video>
       <div class="msPlaceholder" id="msPlaceholder">
         <b>Camera off</b>
-        <span>Tap <b>Start camera</b>, then point the phone at skid labels while you walk. The app reads each label live — SKU, pallet ID and best-before — and flags missing skids.</span>
       </div>
       <div class="msGuide" aria-hidden="true"></div>
       <div class="msLive" id="msLive" hidden>&#9679; LIVE</div>
     </div>
 
-    <p class="msStatus" id="msStatus" aria-live="polite">Ready. Start the camera, or type a pallet ID / SKU below.</p>
+    <p class="msStatus" id="msStatus" aria-live="polite">Ready</p>
 
     <div class="msControls">
       <button type="button" class="msBtn primary" id="msCamBtn">Start camera</button>
@@ -5329,10 +5256,9 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
     </div>
 
     <h3 class="msMatchesHead">Missing skids found</h3>
-    <p class="msEmpty" id="msEmpty">None yet. A skid counts as missing when the Warehouse 20 report holds it <b>M / Missing</b>, has <b>no location</b> for it, or it is <b>not in the report</b> at all. A SKU with missing skids in the report is listed too.</p>
+    <p class="msEmpty" id="msEmpty">None yet</p>
     <div id="msList"></div>
 
-    <p class="msNote">Hold the label inside the dashed frame, steady, for a second or two. Reading happens on this phone, frame by frame, while the video stays live. Check each match against the label before you act on it — a misread digit can look like a skid that is not in the report, so unknown pallet IDs must be read twice before they are listed.</p>
   </div>
 </div>
 
@@ -5387,8 +5313,7 @@ var MOVEMENT2026 = {"00998":["MA PORK SOUVLAKI 4PK 320G X 8",0,-4,0,0,0,4,0,0,0,
         if(sku){ (skuMissing[sku]=skuMissing[sku]||[]).push(r); }
       }
     });
-    var dateEl=$("wh20Date");
-    reportLabel="Warehouse 20"+(dateEl&&dateEl.textContent?" · "+dateEl.textContent.trim():"");
+      reportLabel="Warehouse 20";
     reportInfoEl.textContent=reportLabel+" · "+data.length.toLocaleString("en-CA")+
       " skids · "+missingInReport+" missing (held M / no location) in report";
   }

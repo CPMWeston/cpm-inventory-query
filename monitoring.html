@@ -43,7 +43,7 @@
   button{min-height:40px;cursor:pointer}
   .wrap{max-width:1180px;margin:0 auto;padding:14px 14px 36px}
   body.wall .wrap{max-width:none;zoom:1.35}
-  body.wall .controls,body.wall .foot{display:none}
+  body.wall .controls{display:none}
 
   /* ---- hero ---- */
   .hero{
@@ -223,7 +223,6 @@
     margin-left:auto;border:1.5px solid var(--blue);background:var(--panel);color:var(--blue);
     font-weight:800;border-radius:999px;padding:8px 16px;font-size:.95rem;
   }
-  .log-note{color:var(--muted);font-weight:600;margin:0 0 8px}
   .log-row{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--line);font-weight:700}
   .log-row .lt{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
   .log-row .lno{font-weight:800;font-variant-numeric:tabular-nums}
@@ -236,7 +235,6 @@
     padding:34px 20px;text-align:center;color:var(--muted);font-weight:700;
   }
   .empty .big{font-family:"Barlow Semi Condensed",sans-serif;font-size:1.5rem;color:var(--ink);font-weight:800;margin-bottom:6px}
-  .foot{color:var(--muted);font-weight:600;font-size:.9rem;text-align:center;margin-top:8px}
 
   .toast{
     position:fixed;left:50%;transform:translate(-50%,140%);z-index:50;
@@ -329,7 +327,7 @@
       </button>
     </div>
     <h1>Load Transfer Monitoring</h1>
-    <p class="sub">Current loading status for every username and transfer in progress. The board updates the moment a username loads a skid, showing that username as the current loader. Completed and not-started transfers are cleared off the board automatically — only actively loading transfers stay. <span class="updated" id="updated" aria-live="polite">Loading transfers…</span></p>
+    <p class="sub"><span class="updated" id="updated" aria-live="polite"></span></p>
   </header>
 
   <section class="stats" aria-label="Totals">
@@ -346,14 +344,13 @@
   <div class="controls">
     <div class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search username, transfer, door, trailer…" autocomplete="off" aria-label="Search username, transfer, door or trailer">
+      <input id="q" type="search" placeholder="Search" autocomplete="off" aria-label="Search">
       <button class="guide-btn sm on-light" type="button" data-guide="search" aria-label="Guide: search" title="How to use: search">?</button>
     </div>
   </div>
 
   <div id="board"></div>
   <section class="logsec" id="logSec" aria-label="Loader log report"></section>
-  <p class="foot" id="foot"></p>
 </main>
 <div class="guide-overlay" id="guideOverlay" hidden>
   <div class="guide-box" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
@@ -370,7 +367,7 @@
       <li>The card shows the handover chain: <b>Started loading</b> (first username) → <b>Continued loading · now</b> (current username), with the skids and cases each loader loaded.</li>
     </ol>
     <p class="guide-note">Every handover is recorded in the <b>Loader log</b> below the board, and in the downloaded log report: both usernames, the handover time, and how much was loaded before the handover.</p>
-    <p>If a card says <b>“Loader username not recorded”</b>, that transfer was saved without a username. The loader's name appears as soon as loading is saved under their signed-in username.</p>
+    <p>If the username shows <b>“—”</b> (and the card says <b>“Loader username not recorded”</b>), that transfer was saved without a username. The loader's username appears there as soon as loading is saved under their signed-in username.</p>
     </div>
     <button class="guide-ok" id="btnGuideOk" type="button">Got it</button>
   </div>
@@ -395,7 +392,6 @@
   var liveLabel = document.getElementById("liveLabel");
   var updatedEl = document.getElementById("updated");
   var banner = document.getElementById("banner");
-  var foot = document.getElementById("foot");
   var toast = document.getElementById("toast");
 
   var transfers = [];      /* what the board shows */
@@ -848,6 +844,17 @@
     if(h < 24) return h + "h " + (m % 60) + "m ago";
     return Math.floor(h / 24) + "d ago";
   }
+  /* Short last-update for the loader line: now / 46m ago / 2h ago. */
+  function agoShort(ms){
+    if(!ms) return "";
+    var s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+    if(s < 45) return "now";
+    var m = Math.round(s / 60);
+    if(m < 60) return m + "m ago";
+    var h = Math.floor(m / 60);
+    if(h < 24) return h + "h ago";
+    return Math.floor(h / 24) + "d ago";
+  }
   function clockTime(ms){
     if(!ms) return "";
     return new Date(ms).toLocaleTimeString("en-CA", {hour:"numeric", minute:"2-digit"});
@@ -977,7 +984,7 @@
 
       (t.totalSkids
         ? '<button class="skid-btn" type="button" data-skids="' + esc(t.no) + '" aria-expanded="' + open + '">' +
-            (open ? "Hide skid list" : "Skid list · " + fmt(t.loadedSkids) + " loaded, " + fmt(remaining) + " to load") +
+            (open ? "Hide skid list" : "Skid list") +
           '</button>' +
           '<div class="skids' + (open ? " open" : "") + '">' +
             '<div class="skids-head"><h3>Loaded (' + fmt(loaded.length) + ')</h3>' +
@@ -1039,10 +1046,7 @@
       '<div class="log-head"><h2>Loader log</h2>' +
       '<button class="log-btn" type="button" id="btnLogReport">Download log report</button>' +
       guideBtn("log", "Guide: loader log", "sm on-light") + '</div>' +
-      '<p class="log-note">' + (entries.length
-        ? "Every loader handover is recorded here and in the downloaded report — first loader and continuing loader both stay on the record."
-        : "No loader handover yet. If the first loader cannot continue and another username takes over a transfer, both loaders are recorded here and in the downloaded log report.") +
-      '</p>' + rows;
+      rows;
     var btn = document.getElementById("btnLogReport");
     if(btn) btn.addEventListener("click", downloadLogReport);
   }
@@ -1098,7 +1102,7 @@
     a.click();
     a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-    showToast("Loader log report downloaded", true);
+    showToast("Downloaded", true);
   }
 
   function render(){
@@ -1125,18 +1129,14 @@
 
     if(!transfers.length){
       board.innerHTML = '<div class="empty">' + guideBtn("empty", "Guide: no transfers loading", "sm on-light guide-corner") +
-        '<div class="big">No transfers actively loading</div>' +
-        'Completed and not-started transfers are cleared from this board automatically. As soon as loading starts, the username and transfer appear here.</div>';
-      foot.textContent = "Updates the moment a skid is loaded";
+        '<div class="big">No transfers actively loading</div></div>';
       return;
     }
 
     var visible = transfers.filter(matches);
     if(!visible.length){
       board.innerHTML = '<div class="empty">' + guideBtn("search", "Guide: search", "sm on-light guide-corner") +
-        '<div class="big">Nothing matches</div>' +
-        'No actively loading transfer matches this search. Clear the search to see all loading transfers.</div>';
-      foot.textContent = "";
+        '<div class="big">Nothing matches</div></div>';
       return;
     }
 
@@ -1163,7 +1163,9 @@
 
     board.innerHTML = order.map(function(key){
       var group = groups[key];
-      var name = group.known ? group.name : "Loader username not recorded";
+      /* Username only. No detail text on the board — what a missing
+         username means is explained in the ? user guide only. */
+      var name = group.known ? group.name : "—";
       var list = group.list.slice().sort(function(a, b){
         return (rank[a.status] - rank[b.status]) || ((b.updatedMs || 0) - (a.updatedMs || 0));
       });
@@ -1173,27 +1175,15 @@
       var gTotCases = list.reduce(function(a,t){ return a + t.totalCases; }, 0);
       var gPct = pct(gLoad, gTot);
       var lastMs = Math.max.apply(null, list.map(function(t){ return t.updatedMs || 0; }));
-      var doneCount = list.filter(function(t){ return t.status === "complete"; }).length;
-      var handoverFrom = [];
-      list.forEach(function(t){
-        if(t.chain.length > 1){
-          t.chain.slice(0, -1).forEach(function(e){
-            if(handoverFrom.indexOf(e.name) === -1) handoverFrom.push(e.name);
-          });
-        }
-      });
 
       return '<section class="loader" aria-label="' + (group.known ? "Username " + esc(name) : "Loader username not recorded") + '">' +
         '<div class="loader-head">' +
           '<div class="avatar" style="background:' + avatarColor(name) + '" aria-hidden="true">' + esc(group.known ? initials(name) : "?") + '</div>' +
           '<div class="loader-meta"><div class="loader-name">' + esc(name) + '</div>' +
           '<div class="loader-sub">' +
-            (group.known ? "Current loader · " : "Saved without a username — the loader's login username appears here as soon as loading is saved under it · ") +
             fmt(list.length) + (list.length === 1 ? " transfer" : " transfers") +
-            (doneCount ? " · " + fmt(doneCount) + " complete" : "") +
-            (handoverFrom.length ? " · continued from " + esc(handoverFrom.join(", ")) : "") +
-            " · " + fmt(gLoad) + " / " + fmt(gTot) + " skids · " + fmt(gCases) + " / " + fmt(gTotCases) + " cases" +
-            (lastMs ? " · last update " + esc(ago(lastMs)) : "") +
+            " · " + fmt(gLoad) + "/" + fmt(gTot) + " skids · " + fmt(gCases) + "/" + fmt(gTotCases) + " cases" +
+            (lastMs ? " · " + esc(agoShort(lastMs)) : "") +
           '</div></div>' +
           '<div class="loader-pct"><div class="n">' + gPct + '%</div><div class="l">Loaded</div></div>' +
           guideBtn("loader", "Guide: loader group", "sm on-light") +
@@ -1203,9 +1193,6 @@
       '</section>';
     }).join("");
 
-    foot.textContent = "Showing " + visible.length + " actively loading " +
-      (visible.length === 1 ? "transfer" : "transfers") +
-      " · completed & not-started cleared automatically · updates the moment a skid is loaded";
   }
 
   function setLive(state, msg){
@@ -1284,7 +1271,7 @@
     fetching = true;
     var icon = document.getElementById("refreshIcon");
     icon.classList.add("spin");
-    if(!lastOkAt) setLive("loading", "Loading transfers…");
+    if(!lastOkAt) setLive("loading", "");
 
     /* Whole row, so a username stored in any column is seen. */
     var url = SUPABASE_URL + "/rest/v1/transfers?select=*&order=updated_at.desc&limit=200";
@@ -1328,31 +1315,22 @@
         lastOkAt = Date.now();
         banner.className = "banner";
         banner.textContent = "";
-        setLive("ok", "Updated " + clockTime(lastOkAt) + " · " + transfers.length +
-          (transfers.length === 1 ? " transfer" : " transfers") + " actively loading" +
-          " · updates the moment a skid is loaded." +
-          (lastLoadMsg ? " " + lastLoadMsg + "." : ""));
+        setLive("ok", "Updated " + clockTime(lastOkAt));
         render();
         if(manual){
-          var cleared = allTransfers.length - transfers.length;
-          showToast(cleared > 0
-            ? "Refreshed — cleared " + fmt(cleared) + " completed / not-started " +
-              (cleared === 1 ? "transfer" : "transfers") + ". Showing only actively loading."
-            : "Refreshed — showing only actively loading transfers.", true);
+          showToast("Refreshed", true);
         }
       })
       .catch(function(){
         if(lastOkAt){
-          setLive("err", "Last updated " + clockTime(lastOkAt) + " (" + ago(lastOkAt) + ").");
-          banner.textContent = "Could not refresh just now — showing the last update from " +
-            clockTime(lastOkAt) + ". Retrying automatically.";
+          setLive("err", "Updated " + clockTime(lastOkAt));
+          banner.textContent = "Could not refresh";
         }else{
-          setLive("err", "Could not load transfers.");
-          banner.textContent = "Could not load transfers. Tap Refresh to try again — retrying automatically.";
+          setLive("err", "");
+          banner.textContent = "Could not load transfers";
           if(!transfers.length){
             board.innerHTML = '<div class="empty">' + guideBtn("offline", "Guide: transfers could not be loaded", "sm on-light guide-corner") +
-              '<div class="big">Transfers could not be loaded</div>' +
-              'Tap Refresh to try again.</div>';
+              '<div class="big">Transfers could not be loaded</div></div>';
           }
         }
         banner.className = "banner show";
@@ -1535,7 +1513,7 @@
       "<li>The card shows the handover chain: <b>Started loading</b> (first username) \u2192 <b>Continued loading \u00b7 now</b> (current username), with the skids and cases each loader loaded.</li>" +
       "</ol>" +
       '<p class="guide-note">Every handover is recorded in the <b>Loader log</b> below the board, and in the downloaded log report: both usernames, the handover time, and how much was loaded before the handover.</p>' +
-      "<p>If a card says <b>\u201cLoader username not recorded\u201d</b>, that transfer was saved without a username. The loader's name appears as soon as loading is saved under their signed-in username.</p>"},
+      "<p>If the username shows <b>\u201c\u2014\u201d</b> (and the card says <b>\u201cLoader username not recorded\u201d</b>), that transfer was saved without a username. The loader's username appears there as soon as loading is saved under their signed-in username.</p>"},
     totals: {title: "How to use: live totals", html:
       "<p>These five boxes are the totals for <b>every transfer actively loading right now</b>:</p>" +
       "<ol>" +
@@ -1558,7 +1536,8 @@
       "<p>Each group belongs to one <b>current loader username</b>. Every transfer that username is loading sits inside their group, so several loaders loading several transfers at once all show side by side.</p>" +
       "<ol>" +
       "<li>The name and circle are the <b>username loading right now</b>.</li>" +
-      "<li>Under the name: how many transfers, skids and cases, and when it last updated. <b>\u201cContinued from\u201d</b> names the first loader when this loader took over.</li>" +
+      "<li>Under the username, one short line only: <b>transfer count \u00b7 skids loaded/total \u00b7 cases loaded/total \u00b7 last update</b> \u2014 for example <b>1 transfer \u00b7 17/26 skids \u00b7 843/1,233 cases \u00b7 46m ago</b>.</li>" +
+      "<li>If the username shows <b>\u201c\u2014\u201d</b>, that transfer was saved without a username. The loader\u2019s login username appears there as soon as loading is saved under it.</li>" +
       "<li>The percentage and bar on the right are that loader's <b>overall loaded progress</b>.</li>" +
       "</ol>" +
       '<p class="guide-note">The moment a different username loads the next skid on a transfer, the transfer moves to that username\u2019s group \u2014 that is a <b>loader handover</b>, and both names stay on the card and in the Loader log.</p>'},
@@ -1648,14 +1627,14 @@
   });
   /* Refresh the moment internet returns. */
   window.addEventListener("online", function(){
-    showToast("Refreshing…", true);
+    showToast("Refreshing", true);
     load(false);
     connectRealtime();
   });
   window.addEventListener("offline", function(){
     dot.className = "dot err";
     liveLabel.textContent = "Offline";
-    banner.textContent = "Offline. This board will update automatically.";
+    banner.textContent = "Offline";
     banner.className = "banner show";
   });
 })();

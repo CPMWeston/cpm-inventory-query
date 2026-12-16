@@ -437,8 +437,6 @@
   .savebox{border:2px solid var(--accent);background:var(--accent-soft);border-radius:14px;padding:12px;margin-top:12px}
   .savebox .listhead{margin-top:0;color:var(--ink)}
   .savefname{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-  .savesteps{margin:8px 0 0;padding-left:28px;font-size:24px;line-height:1.4}
-  .savesteps li{margin:5px 0}
   .savestatus{margin-top:10px;font-size:24px;font-weight:700;border-top:1px solid var(--line);padding-top:8px;line-height:1.35}
   /* Autosave bar on Step 2: live status of the automatic save that
      runs after every skid, plus the one-tap file save for iPhone. */
@@ -511,7 +509,6 @@
     <div class="shortcut-sheet">
       <button class="screen-qbtn" type="button" data-guide-target="guideHeader" aria-label="Open the user guide — loader name" aria-haspopup="dialog">?</button>
       <h2 id="loaderTitle">Loader name</h2>
-      <p>No login found. Enter your username so you are the current loader — if another loader started this transfer, the handover to you is recorded in its loader log. Cancel keeps the loader already recorded.</p>
       <div class="field"><label for="loaderInput">Username</label>
         <input id="loaderInput" autocomplete="username" autocapitalize="none" placeholder="Username" maxlength="40" /></div>
       <div class="btnrow okcancel">
@@ -578,7 +575,7 @@
       <video id="video1" class="noir" playsinline muted autoplay></video>
       <img id="reportImg" class="hidden noir" alt="Captured shipping report photo" />
       <div class="frame" id="frame1"></div>
-      <div class="cammsg" id="cammsg1"><div>Camera off — tap to open.</div></div>
+      <div class="cammsg" id="cammsg1"><div>Camera off</div></div>
     </div>
     <div class="zoompills" id="zoomPills1" role="group" aria-label="Report camera zoom">
       <span class="zlab">Zoom</span>
@@ -599,12 +596,12 @@
       <button class="btn primary big" id="btnCapOk" type="button">OK</button>
     </div>
     <div class="tapbar hidden" id="tapBar">
-      <div class="tapmsg" id="tapMsg">Section 1 of 4 — fill the frame with the TOP of the report, then tap the camera screen.</div>
+      <div class="tapmsg" id="tapMsg">Section 1 of 4</div>
       <button class="btn danger" id="btnTapCancel" type="button">Cancel</button>
     </div>
     <div id="multiBar" class="hidden">
       <div class="sthumbs" id="sectionThumbs"></div>
-      <div class="status" id="sectionCount" style="margin-top:4px">Section photos: 0 of 4</div>
+      <div class="status" id="sectionCount" style="margin-top:4px">0 of 4</div>
       <div class="btnrow">
         <button class="btn" id="btnAddSection" type="button">Add next section</button>
         <button class="btn danger" id="btnClearSections" type="button">Clear</button>
@@ -676,7 +673,7 @@
     <div class="banner" id="banner">
       <div class="big" id="bannerBig">Ready to read</div>
       <div class="pid" id="bannerPid"></div>
-      <div class="why" id="bannerWhy">Tap the camera screen to read a tag.</div>
+      <div class="why" id="bannerWhy"></div>
     </div>
 
     <div class="cambox" id="cambox2">
@@ -684,7 +681,7 @@
       <span class="cambadge">48MP · EV +2.0 · NOIR</span>
       <video id="video2" class="noir" playsinline muted autoplay></video>
       <div class="frame"></div>
-      <div class="cammsg" id="cammsg2"><div>Camera off — tap the camera screen to read a tag.</div></div>
+      <div class="cammsg" id="cammsg2"><div>Camera off</div></div>
     </div>
     <div class="zoompills" id="zoomPills2" role="group" aria-label="Skid scan camera zoom">
       <span class="zlab">Zoom</span>
@@ -706,7 +703,6 @@
       <button class="btn" id="btnTestOk" type="button">Test ✓</button>
       <button class="btn" id="btnTestBad" type="button">Test ✗</button>
     </div>
-    <p class="note">Sounds at maximum. Keep the phone volume up too.</p>
 
     <div class="manualrow">
       <input id="manualPid" inputmode="numeric" autocomplete="off" placeholder="PID…" aria-label="Pallet ID" />
@@ -727,10 +723,10 @@
 
     <h3 class="listhead">Loader log</h3>
     <ul class="loaderlog" id="loaderLogList"></ul>
-    <div class="empty-note" id="loaderLogEmpty">No loader yet — the log starts when loading starts.</div>
+    <div class="empty-note" id="loaderLogEmpty">No loader yet.</div>
 
     <div class="autosavebar" id="autosaveBar">
-      <div class="autosave-status" id="autosaveStatus">Autosave runs after every skid you load — the full transfer (all fields + loaded skids) is kept up to date in the app.</div>
+      <div class="autosave-status" id="autosaveStatus"></div>
       <button class="btn" id="btnAutosaveFile" type="button">Save autosave file</button>
     </div>
 
@@ -766,7 +762,6 @@
     <div class="savebox" id="saveBox">
       <h3 class="listhead">Save the finished file</h3>
       <div class="savefname" id="saveFileName"></div>
-      <ol class="savesteps" id="saveSteps"></ol>
       <div class="savestatus" id="saveStatus"></div>
     </div>
 
@@ -790,6 +785,7 @@
     <button class="screen-qbtn" type="button" data-guide-target="" aria-label="Open the user guide — back to the top of the guide" aria-haspopup="dialog">?</button>
     <h2 id="guideTitle">User guide</h2>
     <p><b>Every screen has a small circled ? at its upper right corner</b> — Open transfers, each step, and every popup. Tap it any time to open this guide at that screen's section; closing the guide brings you back to the screen or popup you were on.</p>
+    <p><b>All guides and instructions are in this user guide only.</b> Commands on every screen show no details — buttons and labels only, so the GUI stays clean. Tap the circled <b>?</b> any time for the guide.</p>
     <p>Transfer checks a shipping report against the skids you actually load. Work through the three steps: capture the report, read each skid tag as it goes on the trailer, then finish and file the list.</p>
 
     <h3 id="guideHomeShortcut">Add Transfer Verification to Home Shortcut</h3>
@@ -863,7 +859,7 @@
     <h3 id="guideStep3">Step 3 — Finish and file it</h3>
     <ol>
       <li>When every skid is loaded — or you're done — tap <b>Finish</b>. The sheet shows how many skids and cases were loaded and lists any <b>missing</b> skids. Check missing skids before the trailer leaves.</li>
-      <li>Save the finished file: on iPhone tap <b>“Save to CPM Files / WMS”</b> and file it into <b>CPM Files → WMS → &lt;transfer number&gt;</b>. <b>Download report</b> puts the same list in Downloads instead. The report photo — or the section photos — is saved along with it.</li>
+      <li>Save the finished file: on iPhone tap <b>“Save to CPM Files / WMS”</b> — the share sheet opens with the file; tap <b>“Save to Files”</b>, open <b>CPM Files</b>, then <b>WMS</b>. If there is no folder named with the <b>transfer number</b> inside WMS, create it (tap <b>⋯ → New Folder</b>, name it the transfer number, open it), then tap <b>Save</b> at the top right. The file lands in <b>CPM Files / WMS / &lt;transfer number&gt; /</b>. <b>Download report</b> puts the same list in <b>Downloads</b> instead — move it from Files → Downloads into CPM Files / WMS / &lt;transfer number&gt; / yourself. The report photo — or the section photos — is saved along with it.</li>
       <li>Once <b>all skids are loaded</b>, a <b>Print report</b> button appears on the finish screen — it is not shown while skids are still missing. Tap it to print a <b>confirmation report</b> for that transfer only: the transfer number, ship date, warehouses, <b>Door / Reefer / Trailer</b>, the <b>loader handover log</b> (each loader's username, start/continue time, skids and cases loaded, and handover to the next username), and the full list of <b>loaded skid IDs</b> with each skid's best-before, quantity and loaded time, plus the totals (skids loaded and total cases). It prints using the phone's print sheet — on iPhone, the Print option in the share sheet — and the printout shows only the report.</li>
       <li><b>Copy</b> copies the summary as text, to paste anywhere.</li>
       <li><b>Finish &amp; close this transfer</b> files this transfer and moves you to the next open one.</li>
@@ -1372,7 +1368,7 @@ function renderTransferList(){
   var cnt=$("openCount"); if(cnt) cnt.textContent=transfers.length;
   wrap.innerHTML="";
   if(!transfers.length){
-    wrap.innerHTML='<div class="empty-note">No open transfers. Tap + Add transfer to start one.</div>';
+    wrap.innerHTML='<div class="empty-note">No open transfers.</div>';
     return;
   }
   transfers.forEach(function(t){
@@ -1419,7 +1415,7 @@ function renderTransferList(){
     card.querySelector(".tx").addEventListener("click",function(e){
       e.stopPropagation();
       closeTransferById(t.id, false);
-      toast("Closed transfer "+(no||"")+" — the others stay open");
+      toast("Closed transfer "+(no||""));
     });
     wrap.appendChild(card);
   });
@@ -1500,11 +1496,11 @@ function loadTransfer(t){
       $("cammsg1").classList.add("hidden");
     }catch(e){
       $("reportImg").classList.add("hidden"); $("video1").classList.remove("hidden");
-      $("cammsg1").innerHTML="<div>Camera off — tap to open.</div>"; $("cammsg1").classList.remove("hidden");
+      $("cammsg1").innerHTML="<div>Camera off</div>"; $("cammsg1").classList.remove("hidden");
     }
   }else{
     $("reportImg").classList.add("hidden"); $("video1").classList.remove("hidden");
-    $("cammsg1").innerHTML="<div>Camera off — tap to open.</div>"; $("cammsg1").classList.remove("hidden");
+    $("cammsg1").innerHTML="<div>Camera off</div>"; $("cammsg1").classList.remove("hidden");
   }
   updateRoute();
   $("mTransfer").textContent=t.transferNo||"—";
@@ -1539,7 +1535,7 @@ function addTransfer(){
   var t=newTransferObj();
   transfers.push(t);
   loadTransfer(t);
-  toast("New transfer — tap REPORT to load its report");
+  toast("New transfer");
   cameraGranted().then(function(g){ if(g) openReportCamera(); });
 }
 function closeTransferById(id, advanceToSummaryRec){
@@ -1777,7 +1773,7 @@ function playVerdictSequence(kind, opts){
         /* Context still will not run (no gesture has unlocked it
            yet): tell the user the one tap that unlocks sound. Do
            NOT schedule tones into the frozen context. */
-        toast("Sound blocked — tap Test ✓");
+        toast("Sound blocked");
         finishAfter(400);
       });
     },350);
@@ -2696,7 +2692,7 @@ function renderSectionStrip(){
     th.appendChild(d);
   });
   var cnt=$("sectionCount");
-  if(cnt) cnt.textContent="Section photos: "+sectionPhotos.length+" of "+MAX_SECTIONS+(sectionPhotos.length? " — top to bottom" : "");
+  if(cnt) cnt.textContent=sectionPhotos.length+" of "+MAX_SECTIONS;
   var rd=$("btnReadSections"); if(rd) rd.disabled=!sectionPhotos.length;
   var ad=$("btnAddSection"); if(ad) ad.disabled=sectionPhotos.length>=MAX_SECTIONS;
 }
@@ -2712,12 +2708,12 @@ function addSectionPhoto(blob){
   if(n>=MAX_SECTIONS){
     /* A full set reads by itself — the sections merge and run
        through OCR with no “Read” button to tap. */
-    $("ocrStatus").innerHTML="<b>All "+MAX_SECTIONS+" sections captured.</b> Reading them together…";
-    toast(MAX_SECTIONS+" sections captured — reading them together");
+    $("ocrStatus").innerHTML="<b>All "+MAX_SECTIONS+" sections captured.</b> Reading…";
+    toast(MAX_SECTIONS+" sections captured");
     runSectionsOCR();
     return;
   }
-  $("ocrStatus").innerHTML="<b>Section "+n+" of "+MAX_SECTIONS+" saved.</b> Move down the report, overlap a row or two, and tap “Add next section”. The sections read by themselves once all "+MAX_SECTIONS+" are in.";
+  $("ocrStatus").innerHTML="<b>Section "+n+" of "+MAX_SECTIONS+" saved.</b>";
   toast("Section "+n+" saved");
 }
 function handleReportPhoto(blob){
@@ -2772,7 +2768,7 @@ $("btnAddSection").addEventListener("click",function(){ openReportCamera(); });
 $("btnClearSections").addEventListener("click",function(){
   sectionPhotos=[]; capturedBlob=null;
   renderSectionStrip();
-  toast("Section photos cleared — still in section mode");
+  toast("Section photos cleared");
 });
 /* ---------------- 4-tap section capture ----------------
    The way report capture works, built for a long report on bond
@@ -2804,7 +2800,7 @@ function startTapSections(){
   pendingPhoto=null; pendingSource=null; hideCapActions();
   renderSectionStrip();
   showTapBar();
-  tapMsg("Section 1 of "+MAX_SECTIONS+" — fill the frame with the TOP of the report, then tap the camera screen.");
+  tapMsg("Section 1 of "+MAX_SECTIONS);
   /* The whole-page guide frame (Transfer # header band) does not
      apply to close-up sections — the tap bar gives the directions. */
   $("frame1").classList.remove("guide");
@@ -2825,7 +2821,7 @@ function cancelTapSections(){
   stopCamera();
   $("video1").classList.add("hidden"); $("reportImg").classList.add("hidden");
   $("frame1").classList.remove("guide");
-  $("cammsg1").innerHTML="<div>Camera off — tap to open.</div>";
+  $("cammsg1").innerHTML="<div>Camera off</div>";
   $("cammsg1").classList.remove("hidden");
   toast(sectionPhotos.length? "Section capture stopped — "+sectionPhotos.length+" section(s) kept below" : "Section capture stopped");
 }
@@ -2848,15 +2844,15 @@ function grabSectionFrame(done){
 function grabSectionFromVideo(done){
   var v=$("video1"), c=$("canvas1");
   var w=v.videoWidth, h=v.videoHeight;
-  if(!w||!h){ toast("Camera not ready — wait a moment, then tap again"); done(null); return; }
+  if(!w||!h){ toast("Camera not ready"); done(null); return; }
   if(reportZoomMode==="digital" && reportZoom>1){
     var cw=Math.floor(w/reportZoom), ch=Math.floor(h/reportZoom);
     c.width=cw; c.height=ch;
     c.getContext("2d").drawImage(v,Math.floor((w-cw)/2),Math.floor((h-ch)/2),cw,ch,0,0,cw,ch);
-  } else if(!grabFrame(v,c)){ toast("Camera not ready — tap again"); done(null); return; }
+  } else if(!grabFrame(v,c)){ toast("Camera not ready"); done(null); return; }
   c.toBlob(function(b){
     if(b) done(b);
-    else { toast("That photo could not be saved — tap again"); done(null); }
+    else { toast("Photo could not be saved"); done(null); }
   },"image/jpeg",0.92);
 }
 function tapSectionCaptured(blob){
@@ -2876,7 +2872,7 @@ function tapSectionCaptured(blob){
     runSectionsOCR();
     return;
   }
-  tapMsg("Section "+(n+1)+" of "+MAX_SECTIONS+" — move down the report, overlap a row or two, then tap the camera screen.");
+  tapMsg("Section "+(n+1)+" of "+MAX_SECTIONS);
   toast("Section "+n+" of "+MAX_SECTIONS+" saved");
 }
 $("btnTapCancel").addEventListener("click",cancelTapSections);
@@ -3043,17 +3039,16 @@ function applyReportRead(res, exact){
        table — not one running paragraph. Same facts, same wording,
        same order as the paragraph it replaces. */
     var lines=[
-      '<div class="rs-line">'+(tn? "Transfer #"+esc(tn) : "Transfer # not read — type it below.")+'</div>',
+      '<div class="rs-line">'+(tn? "Transfer #"+esc(tn) : "Transfer # not read")+'</div>',
       '<div class="rs-line">'+rows.length+" skids"+'</div>',
       '<div class="rs-line">'+tot+" cases"+'</div>',
       '<div class="rs-line">WH '+esc(whVal($("fFrom").value)+" → "+whVal($("fTo").value))+'</div>',
-      '<div class="rs-note">Check below.</div>'
     ];
     var prods="";
     if(exact){
       var repTotal=extractReportTotal(text);
       if(repTotal && tot===repTotal) lines.push('<div class="rs-line">Report total '+repTotal+" cases ✓</div>");
-      if(repTotal && tot!==repTotal) lines.push('<div class="rs-line">⚠ Rows add to '+tot+" cases but the report total is "+repTotal+" — check the rows.</div>");
+      if(repTotal && tot!==repTotal) lines.push('<div class="rs-line">⚠ Rows '+tot+" cases · report total "+repTotal+"</div>");
       var blocks=extractProductBlocks(text, rows);
       if(blocks.length){
         prods='<div class="rs-prods"><div class="rs-note">Products:</div>'+blocks.map(function(b){
@@ -3066,17 +3061,17 @@ function applyReportRead(res, exact){
       }
     }else{
       var exp=expectedSkids(text, rows);
-      if(exp && rows.length<exp) lines.push('<div class="rs-line">⚠ '+rows.length+" of "+exp+" skids read — retake closer or add the missing rows.</div>");
-      if(exp && rows.length>exp) lines.push('<div class="rs-line">⚠ '+rows.length+" rows read but the report total says "+exp+" — check for a wrong row.</div>");
-      if(fixed) lines.push('<div class="rs-line">'+fixed+" row"+(fixed>1?"s":"")+" auto-fixed — check the amber row"+(fixed>1?"s":"")+".</div>");
+      if(exp && rows.length<exp) lines.push('<div class="rs-line">⚠ '+rows.length+" of "+exp+" skids read</div>");
+      if(exp && rows.length>exp) lines.push('<div class="rs-line">⚠ '+rows.length+" rows · report total "+exp+"</div>");
+      if(fixed) lines.push('<div class="rs-line">'+fixed+" row"+(fixed>1?"s":"")+" auto-fixed.</div>");
     }
     st.innerHTML=lines.join("")+prods;
     toast(rows.length+" skids read from the report");
     saveCaptureToFolder();
   }else if(tn){
-    st.innerHTML="<b>Transfer #"+esc(tn)+" read from the header</b> — but no skid rows. Retake closer for the table, or add the rows below.";
+    st.innerHTML="<b>Transfer #"+esc(tn)+"</b> — no skid rows.";
   }else{
-    st.innerHTML="<b>None found.</b> Retake closer — fill the frame and keep the top-left corner (Transfer #) in shot.";
+    st.innerHTML="<b>None found.</b>";
   }
 }
 function runReportOCR(source){
@@ -3089,7 +3084,7 @@ function runReportOCR(source){
     })
     .catch(function(err){
       pw.classList.add("hidden");
-      st.innerHTML="<b>Couldn't read it.</b> Type rows below.";
+      st.innerHTML="<b>Couldn't read it.</b>";
     });
 }
 
@@ -3164,7 +3159,7 @@ function readPdfReport(file){
   var lib=(typeof pdfjsLib!=="undefined")? pdfjsLib : null;
   if(!lib){
     pw.classList.add("hidden");
-    st.innerHTML="<b>PDF reader didn't load.</b> Check the connection, then pick the PDF again.";
+    st.innerHTML="<b>PDF reader didn't load.</b>";
     return;
   }
   try{ lib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"; }catch(e){}
@@ -3359,7 +3354,7 @@ function snapFromVideo(){
      and the blob is the saved copy of the same frame. */
   c.toBlob(function(b){
     if(b) setPendingPhoto(b, c);
-    else { toast("That photo could not be saved — take it again"); openReportCamera(); }
+    else { toast("Photo could not be saved"); openReportCamera(); }
   },"image/jpeg",0.92);
 }
 function openPdfReport(f){
@@ -3440,7 +3435,7 @@ function handleReportFiles(picked){
     renderSectionStrip();
     /* Picked sections read by themselves — merged into one read,
        no "Read sections" tap. */
-    $("ocrStatus").innerHTML="<b>"+sectionPhotos.length+" section photos picked.</b> Reading them together…";
+    $("ocrStatus").innerHTML="<b>"+sectionPhotos.length+" section photos.</b> Reading…";
     toast(sectionPhotos.length+" section photos — reading them together");
     runSectionsOCR();
     return;
@@ -3465,14 +3460,14 @@ function handleReportFiles(picked){
     readText.then(function(text){
       var rows=parseReportText(text);
       if(rows.length) applyReportRead({text:text, rows:rows, headerText:"", digits:""}, true);
-      else $("ocrStatus").innerHTML="<b>No skid rows found in that file.</b> Tap REPORT and take a photo, select a photo from the gallery, or choose a file.";
+      else $("ocrStatus").innerHTML="<b>No skid rows found in that file.</b>";
     }).catch(function(){
-      $("ocrStatus").innerHTML="<b>Couldn't open that file.</b> Tap REPORT and take a photo, select a photo from the gallery, or choose a file.";
+      $("ocrStatus").innerHTML="<b>Couldn't open that file.</b>";
     });
     return;
   }
   if(!isImageFile(f)){
-    $("ocrStatus").innerHTML="<b>That file can't be read as a report.</b> Tap REPORT and take a photo, select a photo from the gallery, or choose a file.";
+    $("ocrStatus").innerHTML="<b>That file can't be read as a report.</b>";
     toast("That file can't be read as a report");
     return;
   }
@@ -3688,7 +3683,7 @@ function loadSharedFolder(force){
       list.appendChild(b);
     });
   }).catch(function(){
-    sharedFolderStatus("Couldn't load the list — check the connection.");
+    sharedFolderStatus("Couldn't load the list.");
     var b=document.createElement("button");
     b.type="button"; b.className="btn"; b.style.marginTop="6px";
     b.textContent="Try again";
@@ -3700,7 +3695,7 @@ function openSharedTransfer(row, btn){
   var data=null;
   try{ data=sharedTransferData(row); }catch(e){}
   if(!data || !data.skids || !data.skids.length){
-    sharedFolderStatus("Transfer "+esc(String((row&&row.transfer_number)||""))+" has no skid list saved yet.");
+    sharedFolderStatus("Transfer "+esc(String((row&&row.transfer_number)||""))+" — no skid list.");
     return;
   }
   /* A row saved in any other shape (the flat example format) is
@@ -3757,13 +3752,13 @@ function openSharedTransfer(row, btn){
     showStep(2); renderVerify();
     unlockAudio(); /* the tap that picked the transfer unlocks the verdict sounds */
     var done=state.expected.filter(function(r){ return r.loaded; }).length;
-    resumeStatus("<b>Loaded transfer "+esc(state.transferNo||"")+" </b> — "+done+" of "+state.expected.length+" skids already loaded. Loading continues on Step 2.");
+    resumeStatus("<b>Loaded transfer "+esc(state.transferNo||"")+"</b> — "+done+" of "+state.expected.length+" loaded.");
     toast("Transfer "+(state.transferNo||"")+" loaded — "+done+" of "+state.expected.length+" loaded");
   }else{
     setLoaderLog(getActive(), data.loaderLog);
     setRows(data.skids);
     showStep(1);
-    resumeStatus("<b>Loaded transfer "+esc(data.transfer||"")+" </b> — "+data.skids.length+" skids. Check the rows, then tap <b>Start Loading</b>.");
+    resumeStatus("<b>Loaded transfer "+esc(data.transfer||"")+"</b> — "+data.skids.length+" skids.");
     toast(data.skids.length+" skids loaded");
   }
   var at2=getActive();
@@ -3981,36 +3976,12 @@ function saveMode(){
 }
 function setSaveStatus(msg){ var el=$("saveStatus"); if(el) el.textContent=msg; }
 function renderSavePanel(rec){
-  var no=rec.transfer||"";
-  var fname=finishFileName(no);
+  /* No details on screen: file name + short status only.
+     The filing steps are in the user guide (Step 3). */
+  var fname=finishFileName(rec.transfer||"");
   shownSaveHandled=false;
   var fn=$("saveFileName"); if(fn) fn.textContent="File: "+fname;
-  var ol=$("saveSteps"); if(!ol) return;
-  ol.innerHTML="";
-  var mode=saveMode(), items=[];
-  if(mode==="folder"){
-    items=[
-      "Finishing writes this file straight into WMS / "+(no||"<transfer #>")+" / — the transfer-number folder is created if it is missing.",
-      "A copy also downloads as "+fname+"."
-    ];
-  }else if(mode==="share"){
-    items=[
-      "Tap “Save to CPM Files / WMS” below — the share sheet opens with "+fname+".",
-      "In the share sheet, tap “Save to Files”.",
-      "Open CPM Files, then open WMS.",
-      "If there is no folder named "+(no||"the transfer number")+" inside WMS, create it: tap the ⋯ button, tap “New Folder”, name it "+(no||"the transfer number")+", then open it.",
-      "Tap “Save” at the top right. The file lands in CPM Files / WMS / "+(no||"<transfer #>")+" /."
-    ];
-  }else{
-    items=[
-      "Tap “Download report” below — the file downloads as "+fname+".",
-      "Open the Files app → Downloads, and move "+fname+" into CPM Files / WMS / "+(no||"<transfer #>")+" / — create the "+(no||"transfer-number")+" folder inside WMS first if it isn't there."
-    ];
-  }
-  items.forEach(function(s){ var li=document.createElement("li"); li.textContent=s; ol.appendChild(li); });
-  if(mode==="share") setSaveStatus("Not saved yet — follow the steps above. Until then "+fname+" is not in CPM Files.");
-  else if(mode==="folder") setSaveStatus("Saves into WMS / "+(no||"<transfer #>")+" / when you finish.");
-  else setSaveStatus("Not saved yet — download "+fname+" and move it as the steps say.");
+  setSaveStatus("Not saved yet.");
 }
 function shareFinishFile(rec, onDone){
   /* Open the share sheet with the finished file. The promise
@@ -4024,19 +3995,19 @@ function shareFinishFile(rec, onDone){
   if(!f || !(navigator.share && navigator.canShare && navigator.canShare({files:[f]}))){
     download(fname, txt);
     shownSaveHandled=true;
-    setSaveStatus("Sharing isn't available here, so "+fname+" downloaded instead — it is in Downloads, not in CPM Files. Move it into CPM Files / WMS / "+no+" / (create the "+no+" folder inside WMS if it isn't there).");
+    setSaveStatus("Downloaded — "+fname);
     if(onDone) onDone("downloaded");
     return;
   }
-  setSaveStatus("Share sheet open — tap “Save to Files”, then CPM Files → WMS → "+no+" → Save.");
+  setSaveStatus("Share sheet open.");
   navigator.share({files:[f], title:"Transfer "+(rec.transfer||"")}).then(function(){
     shownSaveHandled=true;
-    setSaveStatus("Share finished. "+fname+" is in CPM Files / WMS / "+no+" / ONLY if you tapped “Save to Files” and picked that folder — the app cannot look inside the Files app to check. If you picked something else, use Download report and move the file in.");
+    setSaveStatus("Share finished.");
     if(onDone) onDone("shared");
   }, function(){
     download(fname, txt);
     shownSaveHandled=true;
-    setSaveStatus("The share sheet closed without saving, so "+fname+" downloaded instead — find it in Files → Downloads and move it into CPM Files / WMS / "+no+" / (create the "+no+" folder inside WMS if it isn't there).");
+    setSaveStatus("Downloaded — "+fname);
     if(onDone) onDone("downloaded");
   });
 }
@@ -4052,21 +4023,21 @@ function attemptFinishSave(rec, fromTap){
   if(mode==="folder"){
     download(fname, txt);
     shownSaveHandled=true;
-    setSaveStatus("Saving into WMS / "+no+" / …");
+    setSaveStatus("Saving…");
     writeToTransferFolder(fname, txt, rec.transfer).then(function(ok){
-      if(ok) setSaveStatus("Saved into WMS / "+no+" / "+fname+" — and a copy downloaded as "+fname+".");
-      else setSaveStatus("The WMS folder write FAILED. "+fname+" downloaded instead — it is in Downloads. Move it into CPM Files / WMS / "+no+" / (create the "+no+" folder inside WMS if it isn't there).");
+      if(ok) setSaveStatus("Saved — "+fname);
+      else setSaveStatus("WMS write failed. Downloaded — "+fname);
     });
     return;
   }
   if(mode==="share"){
     if(fromTap){ shareFinishFile(rec); return; }
-    setSaveStatus("Not saved yet — tap “Save to CPM Files / WMS” below and follow the steps. That is what puts "+fname+" into CPM Files / WMS / "+no+" /.");
+    setSaveStatus("Not saved yet.");
     return;
   }
   download(fname, txt);
   shownSaveHandled=true;
-  setSaveStatus("Downloaded as "+fname+" — it is in Downloads, NOT in CPM Files yet. Move it into CPM Files / WMS / "+no+" / (create the "+no+" folder inside WMS if it isn't there).");
+  setSaveStatus("Downloaded — "+fname);
 }
 
 /* ---------------- Step navigation ---------------- */
@@ -4092,7 +4063,7 @@ function showStep(n){
        while this step is open — it does not need the camera. */
     if(!tagReadBusy && !handsFree){
       $("cammsg2").classList.remove("hidden");
-      $("cammsg2").innerHTML="<div>Camera off — tap the camera screen to read a tag.</div>";
+      $("cammsg2").innerHTML="<div>Camera off</div>";
     }
   }
 }
@@ -4197,17 +4168,17 @@ function autosaveTransfer(t){
     txtName:autosaveFileName(data.transfer), jsonName:progressFileName(data.transfer) };
   var no=data.transfer||"";
   if(typeof saveRoot!=="undefined" && saveRoot && fsOK()){
-    setAutosaveStatus("Autosaving transfer "+no+" to WMS/"+(no||"…")+"/ … "+rec.loaded.length+" of "+list.length+" loaded.");
+    setAutosaveStatus("Autosaving…");
     Promise.all([
       writeToTransferFolder(t._autosave.txtName, txt, no),
       writeToTransferFolder(t._autosave.jsonName, t._autosave.jsonTxt, no)
     ]).then(function(r){
-      if(r.some(function(x){ return x; })) setAutosaveStatus("Autosaved transfer "+no+" to WMS/"+no+"/ at "+t._autosave.at+" — "+rec.loaded.length+" of "+list.length+" loaded. Both files resume from Step 1.");
-      else setAutosaveStatus("Autosaved transfer "+no+" in the app at "+t._autosave.at+" — "+rec.loaded.length+" of "+list.length+" loaded. The WMS folder write failed; its card above shows its live progress.");
+      if(r.some(function(x){ return x; })) setAutosaveStatus("Autosaved "+t._autosave.at+" — "+rec.loaded.length+" of "+list.length+" loaded.");
+      else setAutosaveStatus("Autosaved "+t._autosave.at+" — "+rec.loaded.length+" of "+list.length+" loaded. WMS write failed.");
     });
     return;
   }
-  setAutosaveStatus("Autosaved in the app at "+t._autosave.at+" — Transfer "+no+": "+rec.loaded.length+" of "+list.length+" loaded, all fields kept. Its card in Open transfers shows its live progress.");
+  setAutosaveStatus("Autosaved "+t._autosave.at+" — "+rec.loaded.length+" of "+list.length+" loaded.");
 }
 
 /* ---------------- Supervisor monitor link (background only) ----------------
@@ -4743,7 +4714,7 @@ function ocrTagStill(c){
 }
 function showTagCamOff(){
   $("cammsg2").classList.remove("hidden");
-  $("cammsg2").innerHTML="<div>Camera off — tap the camera screen to read the next tag.</div>";
+  $("cammsg2").innerHTML="<div>Camera off</div>";
 }
 function readOneTag(){
   /* Tap-to-read, one tag at a time. The camera is OFF while the step
@@ -4758,11 +4729,11 @@ function readOneTag(){
      rejection, it just asks for another tap. */
   if(handsFree) return; /* inert guard — the flag is never set now */
   if(tagReadBusy || !state.expected.length) return;
-  if(typeof Tesseract==="undefined"){ toast("Reader still loading — type the PID or use voice."); return; }
+  if(typeof Tesseract==="undefined"){ toast("Reader still loading"); return; }
   ensureAudio();
   tagReadBusy=true; state.scanning=true;
   var mySeq=++tagReadSeq;
-  setBanner("","Reading…","","Hold the tag flat, inside the frame.");
+  setBanner("","Reading…","","");
   startCamera($("video2"), $("cammsg2"), $("cambox2")).then(function(ok){
     if(mySeq!==tagReadSeq) return; /* step left / transfer switched mid-open */
     if(!ok){ tagReadBusy=false; state.scanning=false; return; }
@@ -4786,7 +4757,7 @@ function snapTag(mySeq){
   $("video2").style.transform="";
   if(!c){
     tagReadBusy=false; state.scanning=false;
-    setBanner("warn","COULDN'T READ","","The camera gave no picture — tap the camera screen to try again.");
+    setBanner("warn","COULDN'T READ","","No picture.");
     showTagCamOff();
     return;
   }
@@ -4796,12 +4767,12 @@ function snapTag(mySeq){
     if(mySeq!==tagReadSeq) return;
     tagReadBusy=false; state.scanning=false;
     if(pid){ checkPid(pid,"camera OCR"); }
-    else setBanner("warn","COULDN'T READ","","No 7-digit number in that photo — tap the camera screen to try again.");
+    else setBanner("warn","COULDN'T READ","","No 7-digit number.");
     showTagCamOff();
   }).catch(function(){
     if(mySeq!==tagReadSeq) return;
     tagReadBusy=false; state.scanning=false;
-    setBanner("warn","COULDN'T READ","","That photo could not be read — tap the camera screen to try again.");
+    setBanner("warn","COULDN'T READ","","Photo could not be read.");
     showTagCamOff();
   });
 }
@@ -4856,7 +4827,7 @@ function stopScanning(){
   stopCamera();
   $("video2").style.transform="";
   $("cammsg2").classList.remove("hidden");
-  $("cammsg2").innerHTML="<div>Camera off — tap the camera screen to read a tag.</div>";
+  $("cammsg2").innerHTML="<div>Camera off</div>";
 }
 /* Test plays the verdict sound — correct chime / error sound
    only, no voice — exactly as a real correct/wrong skid read
@@ -4967,7 +4938,7 @@ $("btnBack1").addEventListener("click",function(){
   stopScanning(); showStep(1);
   /* Back on the Report step the camera is off — tap the box to open. */
   if($("reportImg").classList.contains("hidden")){
-    $("cammsg1").innerHTML="<div>Camera off — tap to open.</div>";
+    $("cammsg1").innerHTML="<div>Camera off</div>";
     $("cammsg1").classList.remove("hidden");
     pendingPhoto=null; pendingSource=null; hideCapActions();
   }
@@ -5015,9 +4986,9 @@ function finishTransfer(){
   renderTransferList();
   attemptFinishSave(rec, false);
   var mode=saveMode();
-  if(mode==="share") toast("Transfer "+(rec.transfer||"")+" done — tap “Save to CPM Files / WMS” below to file its list");
-  else if(mode==="folder") toast("Transfer "+(rec.transfer||"")+" done — saving into WMS/"+(rec.transfer||"")+"/");
-  else toast("Transfer "+(rec.transfer||"")+" done — its file is in Downloads; see the steps on this sheet");
+  if(mode==="share") toast("Transfer "+(rec.transfer||"")+" done");
+  else if(mode==="folder") toast("Transfer "+(rec.transfer||"")+" done");
+  else toast("Transfer "+(rec.transfer||"")+" done");
 }
 function clearWorking(){
   state.expected=[]; state.rejected=[]; state.transferNo=""; state.shipDate="";
@@ -5050,8 +5021,8 @@ function renderSummary(rec){
   var total=rec.loaded.length+rec.missing.length;
   $("sumProg").style.width=(total? Math.round(rec.loaded.length/total*100):0)+"%";
   $("finishSub").innerHTML = rec.missing.length===0
-    ? "<b>All loaded ✓</b> File the finished list — follow “Save the finished file” below."
-    : "<b>"+rec.missing.length+" missing.</b> Check before the trailer leaves.";
+    ? "<b>All loaded ✓</b>"
+    : "<b>"+rec.missing.length+" missing.</b>";
   renderSavePanel(rec);
   var ll=$("sumLoadedList"); ll.innerHTML="";
   rec.loaded.forEach(function(r){
@@ -5119,7 +5090,7 @@ $("btnDownloadReport").addEventListener("click",function(){
   var fname="transfer-verification-"+(rec.transfer||"report")+".txt";
   download(fname, resumableFileText(rec));
   shownSaveHandled=true;
-  setSaveStatus("Downloaded as "+fname+" — it is in Downloads, NOT in CPM Files. Move it into CPM Files / WMS / "+(rec.transfer||"<transfer #>")+" / (create that folder inside WMS if it isn't there).");
+  setSaveStatus("Downloaded — "+fname);
   toast("Downloaded "+fname+" — in Downloads");
 });
 $("btnShareReport").addEventListener("click",function(){
@@ -5128,8 +5099,8 @@ $("btnShareReport").addEventListener("click",function(){
 $("btnCopySummary").addEventListener("click",function(){
   var txt=recordText(shownRecord||currentRecord(false));
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(function(){ toast("Summary copied"); },function(){ toast("Copy blocked — download the report instead"); });
-  } else toast("Copy not available — download the report instead");
+    navigator.clipboard.writeText(txt).then(function(){ toast("Summary copied"); },function(){ toast("Copy blocked"); });
+  } else toast("Copy not available");
 });
 $("btnPrintReport").addEventListener("click",function(){
   /* Print the confirmation report for the transfer whose finish
@@ -5145,7 +5116,7 @@ $("btnPrintReport").addEventListener("click",function(){
      instead, which offers Print there too. */
   var rec=shownRecord||currentRecord(false);
   if(!rec || !rec.loaded.length || (rec.missing && rec.missing.length)){
-    toast("Print report appears once every skid is loaded");
+    toast("Not all loaded yet");
     return;
   }
   renderSummary(rec);
@@ -5154,7 +5125,7 @@ $("btnPrintReport").addEventListener("click",function(){
     throw new Error("print unavailable");
   }catch(e){
     if(typeof shareFinishFile==="function"){ shareFinishFile(rec); }
-    else toast("Print is not available here — use Download report instead");
+    else toast("Print not available");
   }
 });
 /* ---------------- Autosave, retain & resume ----------------
@@ -5323,38 +5294,38 @@ function autosaveProgress(){
   var loadedN=data.skids.filter(function(s){ return s.loaded; }).length;
   var no=data.transfer||"";
   if(saveRoot && fsOK()){
-    setAutosaveStatus("Autosaving to WMS/"+(no||"…")+"/ … "+loadedN+" of "+data.skids.length+" loaded.");
+    setAutosaveStatus("Autosaving…");
     Promise.all([
       writeToTransferFolder(lastAutosave.txtName, txt, no),
       writeToTransferFolder(lastAutosave.jsonName, lastAutosave.jsonTxt, no)
     ]).then(function(r){
-      if(r.some(function(x){ return x; })) setAutosaveStatus("Autosaved to WMS/"+no+"/ at "+lastAutosave.at+" — "+loadedN+" of "+data.skids.length+" loaded. Both files resume from Step 1.");
-      else setAutosaveStatus("Autosaved in the app at "+lastAutosave.at+" — "+loadedN+" of "+data.skids.length+" loaded. The WMS folder write failed; tap “Save autosave file” to keep a copy in Files.");
+      if(r.some(function(x){ return x; })) setAutosaveStatus("Autosaved "+lastAutosave.at+" — "+loadedN+" of "+data.skids.length+" loaded.");
+      else setAutosaveStatus("Autosaved "+lastAutosave.at+" — "+loadedN+" of "+data.skids.length+" loaded. WMS write failed.");
     });
     return;
   }
-  setAutosaveStatus("Autosaved in the app at "+lastAutosave.at+" — "+loadedN+" of "+data.skids.length+" loaded, all fields kept. This phone does not let a web page write into Files by itself: tap “Save autosave file” and Save to Files to keep the latest copy ("+lastAutosave.txtName+") in Files.");
+  setAutosaveStatus("Autosaved "+lastAutosave.at+" — "+loadedN+" of "+data.skids.length+" loaded.");
 }
 function saveAutosaveFile(){
   autosaveProgress();
-  if(!lastAutosave){ toast("Nothing to save yet — read the report and load a skid first"); return; }
+  if(!lastAutosave){ toast("Nothing to save yet"); return; }
   var a=lastAutosave;
   var f=null;
   try{ f=new File([a.txt], a.txtName, {type:"text/plain"}); }catch(e){ f=null; }
   if(f && navigator.share && navigator.canShare && navigator.canShare({files:[f]})){
     navigator.share({files:[f], title:"Transfer "+(a.data.transfer||"")+" autosave"}).then(function(){
-      setAutosaveStatus("Autosave file shared at "+nowTime()+" — "+a.txtName+" is in Files only if you tapped “Save to Files”. Resume it any time from Step 1 → “Resume loading”.");
-      toast("Autosave file shared — resume it from Step 1");
+      setAutosaveStatus("Autosave file shared "+nowTime()+".");
+      toast("Autosave file shared");
     }, function(){
       download(a.txtName, a.txt);
-      setAutosaveStatus("Share closed — the autosave downloaded instead as "+a.txtName+" (Files → Downloads). Resume it from Step 1 → “Resume loading”.");
-      toast("Autosave downloaded instead — resume it from Step 1");
+      setAutosaveStatus("Autosave downloaded — "+a.txtName);
+      toast("Autosave downloaded");
     });
     return;
   }
   download(a.txtName, a.txt);
-  setAutosaveStatus("Autosave downloaded as "+a.txtName+" at "+nowTime()+" — resume it from Step 1 → “Resume loading”.");
-  toast("Autosave file downloaded — resume it from Step 1");
+  setAutosaveStatus("Autosave downloaded "+nowTime()+" — "+a.txtName);
+  toast("Autosave file downloaded");
 }
 $("btnSaveProgress").addEventListener("click",function(){ saveAutosaveFile(); });
 $("btnAutosaveFile").addEventListener("click",function(){ saveAutosaveFile(); });
@@ -5398,12 +5369,12 @@ function saveLoadingData(){
     updateRoute(); refreshStep1();
   }
   if(!state.expected.length){
-    resumeStatus("<b>Nothing to save yet.</b> Capture or load the report first, then tap <b>Save loading</b> to save the loading data you will continue from.");
-    toast("Nothing to save yet — capture the report first");
+    resumeStatus("<b>Nothing to save yet.</b>");
+    toast("Nothing to save yet");
     return;
   }
   saveAutosaveFile();
-  resumeStatus("<b>Save the loading data file</b> — if the share sheet opened, tap <b>Save to Files</b>. Continue later with <b>Resume loading</b> and pick that saved file — loaded skids stay marked loaded.");
+  resumeStatus("<b>Loading data ready to save.</b>");
 }
 $("btnSaveLoading").addEventListener("click",function(){ saveLoadingData(); });
 /* Locking the screen or switching apps hides the page: autosave at
@@ -5498,8 +5469,8 @@ $("fileResume").addEventListener("change",function(e){
          in Files cannot be opened or resumed — say exactly that instead
          of a generic failure. */
       if(/^\s*<!doctype html/i.test(raw) || /<title>Transfer Verification/i.test(raw)){
-        resumeStatus("<b>That is Transfer.html — the app itself.</b> iPhone Files cannot open it as an app. Close Files, open Transfer from its link or home-screen icon, then pick the <b>transfer-…-autosave.txt</b>, <b>transfer-progress-….json</b> or <b>transfer-…-loaded.txt</b> file here.");
-        toast("That's the app file — open Transfer from its link or icon instead");
+        resumeStatus("<b>That is Transfer.html — the app itself.</b>");
+        toast("That's the app file");
         e.target.value=""; return;
       }
       /* Three ways in, in order of exactness: (1) the embedded
@@ -5549,12 +5520,12 @@ $("fileResume").addEventListener("change",function(e){
         showStep(2); renderVerify();
         unlockAudio(); /* the resume file pick is the gesture that unlocks the verdict sounds */
         var done=state.expected.filter(function(r){ return r.loaded; }).length;
-        resumeStatus("<b>Resumed transfer "+esc(state.transferNo||"")+"</b> — "+done+" of "+state.expected.length+" skids already loaded. Loading continues on Step 2.");
+        resumeStatus("<b>Resumed transfer "+esc(state.transferNo||"")+"</b> — "+done+" of "+state.expected.length+" loaded.");
         toast("Resumed — "+done+" of "+state.expected.length+" loaded");
       }else{
         setLoaderLog(getActive(), data.loaderLog);
         setRows(data.skids);
-        resumeStatus("<b>Restored "+data.skids.length+" skids</b> from that file — check the rows, then tap <b>Start Loading</b>.");
+        resumeStatus("<b>Restored "+data.skids.length+" skids.</b>");
         toast(data.skids.length+" skids restored");
       }
       var at2=getActive();
@@ -5566,13 +5537,13 @@ $("fileResume").addEventListener("change",function(e){
       if(data.progress || data.skids.some(function(sk){ return sk.loaded; })) maybePromptLoader();
       renderTransferList();
     }catch(err){
-      resumeStatus("<b>That file could not be resumed.</b> Pick the <b>transfer-…-autosave.txt</b> file, the <b>transfer-progress-….json</b> file from Save progress, or the finished <b>transfer-…-loaded.txt</b> report. Photos, PDFs and Transfer.html cannot be resumed here.");
-      toast("That file could not be resumed — pick the autosave .txt, the progress .json or the loaded .txt");
+      resumeStatus("<b>That file could not be resumed.</b>");
+      toast("That file could not be resumed");
     }
     e.target.value="";
   };
   rd.onerror=function(){
-    resumeStatus("<b>That file could not be read.</b> Pick the <b>transfer-…-autosave.txt</b>, <b>transfer-progress-….json</b> or <b>transfer-…-loaded.txt</b> file saved by this app.");
+    resumeStatus("<b>That file could not be read.</b>");
     toast("That file could not be read");
     e.target.value="";
   };
@@ -5598,8 +5569,8 @@ $("btnNew").addEventListener("click",function(){
       shownRecord=null; lastRecord=null;
       if(transfers.length){ loadTransfer(transfers[0]); restampTransfer(transfers[0]); }
       else { var nt2=newTransferObj(); transfers.push(nt2); loadTransfer(nt2); }
-      if(result==="shared") toast("Moved on — transfer "+(srec.transfer||"")+"'s file is filed only if you saved it into CPM Files / WMS / "+(srec.transfer||"")+" /");
-      else toast("Moved on — "+finishFileName(srec.transfer)+" is in Downloads; move it into CPM Files / WMS / "+(srec.transfer||"")+" /");
+      if(result==="shared") toast("Moved on");
+      else toast("Moved on");
       cameraGranted().then(function(g){ if(g && currentStep===1) openReportCamera(); });
     });
     return;
@@ -5612,8 +5583,8 @@ $("btnNew").addEventListener("click",function(){
       shareFinishFile(rec, function(result){
         closeTransferById(act.id, false);
         lastRecord=null; shownRecord=null;
-        if(result==="shared") toast("Transfer "+(rec.transfer||"")+" closed — its file is filed only if you saved it into CPM Files / WMS / "+(rec.transfer||"")+" /");
-        else toast("Transfer "+(rec.transfer||"")+" closed — "+finishFileName(rec.transfer)+" is in Downloads; move it into CPM Files / WMS / "+(rec.transfer||"")+" /");
+        if(result==="shared") toast("Transfer "+(rec.transfer||"")+" closed");
+        else toast("Transfer "+(rec.transfer||"")+" closed");
         cameraGranted().then(function(g){ if(g && currentStep===1) openReportCamera(); });
       });
       return;
@@ -5628,7 +5599,7 @@ $("btnNew").addEventListener("click",function(){
     }else{
       download(finishFileName(rec.transfer), resumableFileText(rec));
       closeTransferById(act.id, false);
-      toast("Transfer "+(rec.transfer||"")+" closed — "+finishFileName(rec.transfer)+" downloaded to Downloads, not into CPM Files yet");
+      toast("Transfer "+(rec.transfer||"")+" closed");
     }
   }else if(transfers.length){
     loadTransfer(transfers[0]);
@@ -5663,7 +5634,7 @@ window.addEventListener("pageshow",function(){
   popup.addEventListener("click",function(e){ if(e.target===popup) closeLoaderPopup(); });
   function saveLoader(){
     var name=cleanLoaderName(input.value);
-    if(!name){ toast("Enter your username, or Cancel to stay Unknown"); try{ input.focus(); }catch(e){} return; }
+    if(!name){ toast("Enter your username"); try{ input.focus(); }catch(e){} return; }
     try{ window.sessionStorage.setItem(LOADER_MANUAL_KEY, name); }catch(e){}
     renderLoader();
     closeLoaderPopup();
