@@ -827,7 +827,7 @@
     height:46px;padding:4px 2px 4px 6px;border-radius:0;width:100%;
     display:flex;align-items:center;
   }
-  .racklabelrow.rackbaylabel{height:26px;background:var(--surface)}
+  .racklabelrow.rackbaylabel{height:36px;background:var(--surface)}
   .rackscroll{
     flex:1 1 auto;min-width:0;max-width:100%;
     overflow-x:auto;overflow-y:hidden;
@@ -844,7 +844,7 @@
     gap:4px;align-items:stretch;height:46px;padding:4px 6px 4px 2px;
     border-radius:0;
   }
-  .rackrow.rackbayrow{height:26px;padding-top:2px;padding-bottom:2px;align-items:center}
+  .rackrow.rackbayrow{height:36px;padding-top:2px;padding-bottom:2px;align-items:center}
   .racklabelrow.rackbaylabel,.rackrow.rackbayrow{margin-bottom:4px}
   /* Same background within each level box (Back + Front), different
      between Top / Middle / Floor; the pair sits flush as one box. */
@@ -860,7 +860,10 @@
   .rackrow.row-top-front,.rackrow.row-middle-front,.rackrow.row-floor-front{border-radius:0 0 10px 0}
   .rackbay{
     font-family:"IBM Plex Mono",ui-monospace,monospace;
-    font-size:14.5px;font-weight:600;text-align:center;color:var(--rack-label-3);padding:1px 0;
+    font-size:21px;font-weight:800;text-align:center;color:var(--ink);padding:1px 0;line-height:1.1;
+  }
+  .rackbaylabel .rackrowlabel{
+    font-size:20px;font-weight:800;color:var(--ink);line-height:1.1;
   }
   .rackrowlabel{
     font-size:13.5px;font-weight:700;color:var(--ink-2);white-space:nowrap;
@@ -903,9 +906,9 @@
   @media (max-width:560px){
     .racklabels{flex-basis:56px;width:56px;min-width:56px}
     .racklabelrow{height:44px;padding:3px 1px 3px 5px}
-    .racklabelrow.rackbaylabel{height:26px}
+    .racklabelrow.rackbaylabel{height:36px}
     .rackrow{grid-template-columns:repeat(var(--cols,7),minmax(42px,1fr));gap:3px;height:44px;padding:3px 4px 3px 1px}
-    .rackrow.rackbayrow{height:26px}
+    .rackrow.rackbayrow{height:36px}
     .rackrowlabel{font-size:12.5px}
     .rackcell{min-height:36px}
     .viewtoggle button{font-size:16.5px}
